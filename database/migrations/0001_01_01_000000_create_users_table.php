@@ -12,18 +12,13 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-        $table->id();
+        $table->uuid('id')->primary()->unique();
+        $table->foreignUuid('role_id')->nullable()->constrained('roles')->nullOnDelete();
+        $table->foreignUuid('unit_id')->nullable()->constrained('units')->nullOnDelete();
         $table->string('name');
         $table->string('email')->unique();
         $table->timestamp('email_verified_at')->nullable();
         $table->string('password');
-        
-        // --- 3 Baris Baru yang Wajib Ditambahkan ---
-        $table->enum('role', ['admin', 'user'])->default('user');
-        $table->string('nim_nidn')->nullable();
-        $table->string('phone_number')->nullable();
-        // ------------------------------------------
-
         $table->rememberToken();
         $table->timestamps();
     });
