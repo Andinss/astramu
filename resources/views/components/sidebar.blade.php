@@ -1,0 +1,85 @@
+<aside id="app-sidebar"
+    class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-50 flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
+    <div class="flex flex-col min-h-0 flex-1">
+        <!-- Logo & Brand -->
+        <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+            <a class="flex items-center gap-3 min-w-0" href="{{ route('dashboard') }}">
+                <img alt="ASTRA Universitas Ma'soem" class="h-9 w-auto object-contain shrink-0"
+                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNoShgWgMuDAaS1zqCry5IuszynL7XwobHKC_VbJiadAV79g3uZIsD7G-S3F0ZDyALC18ieltXj_KZd9UGX5YP4J54MefOwve74zVI6HgRLzvEd58HkEyeih86xiHs3xAieCRI4DumZwNVBRwZq7FSS8Qt0MvkXfuu1yipkoiTYF5fe_AsWrVDpSTCjrrrXT78jaM-EKtQXVM8sW8C_2jeBkAhbVRJMwjd_ME4HpISar39OzoKv8bY57gYOLQupQtU">
+                <div class="flex flex-col min-w-0">
+                    <span
+                        class="text-[14px] font-bold text-slate-900 tracking-tight leading-tight flex items-center gap-1.5">
+                        ASTRA
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span>
+                    </span>
+                    <span
+                        class="text-[11px] text-slate-500 font-medium leading-tight truncate">Universitas
+                        Ma'soem</span>
+                </div>
+            </a>
+
+            <!-- Tombol tutup sidebar -->
+            <button type="button" data-sidebar-close aria-label="Tutup menu navigasi"
+                class="shrink-0 p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <i class="ri-close-line text-[20px]"></i>
+            </button>
+        </div>
+
+        <!-- Navigasi -->
+        <nav class="flex flex-col px-3 py-4 space-y-1 overflow-y-auto flex-1">
+            @php
+                $menu = [
+                    ['label' => 'Dashboard', 'icon' => 'ri-dashboard-line', 'route' => 'dashboard', 'match' => ['dashboard']],
+                    ['label' => 'Inventaris', 'icon' => 'ri-archive-2-line', 'route' => 'data-inventory', 'match' => ['data-inventory', 'inventory.create']],
+                    ['label' => 'Persediaan', 'icon' => 'ri-stack-line', 'route' => 'data-supplie', 'match' => ['data-supplie', 'supplie.create']],
+                    ['label' => 'Pengajuan Barang', 'icon' => 'ri-shopping-cart-2-line', 'route' => 'data-item-request', 'match' => ['data-item-request', 'item-request.create']],
+                    ['label' => 'Peminjaman', 'icon' => 'ri-calendar-line', 'route' => 'data-booking', 'match' => ['data-booking', 'booking.create']],
+                    ['label' => 'Ruangan', 'icon' => 'ri-door-open-line', 'route' => 'data-room', 'match' => ['data-room', 'room.create']],
+                    ['label' => 'Keluhan', 'icon' => 'ri-error-warning-line', 'route' => 'data-complaint', 'match' => ['data-complaint', 'complaint.create']],
+                    ['label' => 'Arsip Surat', 'icon' => 'ri-mail-check-line', 'route' => 'data-archive', 'match' => ['data-archive', 'archive.create']],
+                    ['label' => 'Pengguna', 'icon' => 'ri-user-3-line', 'route' => 'data-user', 'match' => ['data-user', 'user.create']],
+                    ['label' => 'Hak Akses', 'icon' => 'ri-git-repository-private-line', 'route' => 'data-role', 'match' => ['data-role', 'role.create']],
+                    ['label' => 'Log Audit', 'icon' => 'ri-history-line', 'route' => 'data-log-audit', 'match' => ['data-log-audit']],
+                    ['label' => 'Pengaturan', 'icon' => 'ri-settings-3-line', 'route' => null, 'match' => []],
+                ];
+            @endphp
+
+            @foreach ($menu as $item)
+                @php
+                    $url = $item['route'] ? route($item['route']) : '#';
+                    $isActive = collect($item['match'])->contains(
+                        fn (string $name) => request()->routeIs($name)
+                    );
+                @endphp
+
+                <a href="{{ $url }}"
+                    @if ($isActive) aria-current="page" @endif
+                    @class([
+                        'flex items-center gap-3 rounded-lg text-sm transition-colors',
+                        'relative pl-3 pr-3.5 py-2.5 bg-blue-600 text-white font-semibold shadow-sm' => $isActive,
+                        'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => ! $isActive,
+                    ])>
+                    @if ($isActive)
+                        <span class="w-1.5 h-6 rounded-full bg-amber-500 inline-block shrink-0"></span>
+                    @endif
+                    <i class="{{ $item['icon'] }} text-[20px] shrink-0"></i>
+                    <span class="truncate">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+        </nav>
+    </div>
+
+
+    <div class="shrink-0 border-t border-slate-100 p-3">
+       
+
+        <form method="POST" action="#">
+            @csrf
+            <button type="submit"
+                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
+                <i class="ri-logout-box-r-line text-[20px]"></i>
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+</aside>
