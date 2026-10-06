@@ -1,86 +1,76 @@
 @extends('layouts.auth')
 
 @section('title', 'Masuk')
-@section('icon', 'account_balance')
-@section('card_title', 'SIMPRU')
-@section('card_subtitle', 'Sistem Informasi Manajemen Peminjaman Ruangan')
+
 
 @section('content')
+            <div
+                class="w-full max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col my-auto">
 
-    {{-- Pesan Error --}}
-    @if(session('error'))
-        <div class="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm font-bold rounded-lg text-center">
-            {{ session('error') }}
-        </div>
-    @endif
-
-    <form action="/login-process" method="POST" class="space-y-5">
-        @csrf
-
-        {{-- Username --}}
-        <div class="space-y-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-variant px-1">Nama Pengguna</label>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span class="material-symbols-outlined text-outline-color text-xl">person</span>
+                <div class="flex flex-col items-center text-center mb-4 mt-6">
+                    <img  src="{{ asset('logo/logo.png') }}"
+                        class="h-[8vh] w-auto object-contain mx-auto mb-4">
                 </div>
-                <input class="block w-full pl-12 pr-4 py-3 bg-[#e5e9eb] border-none rounded-lg text-sm focus:ring-2 focus:ring-[#002045]/20 outline-none"
-                       name="username" type="text" placeholder="Masukkan nama pengguna" required>
-            </div>
-        </div>
 
-        {{-- Password --}}
-        <div class="space-y-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-variant px-1">Kata Sandi</label>
-            <div class="relative">
-                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <span class="material-symbols-outlined text-outline-color text-xl">lock</span>
+                <form class="flex flex-col gap-4" id="astramu-login-form"
+                    action="{{ route('login') }}" method="POST">
+
+                    @csrf
+
+                    <div class="flex flex-col gap-1.5">
+                        <label class="text-[14px] text-slate-900 text-left" for="identity-input">Code Unit</label>
+                        <div class="relative flex items-center">
+                            <i class="ri-id-card-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
+                            <input
+                                class="w-full h-11 pl-11 pr-4 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
+                                id="identity-input" placeholder="Masukkan Code Unit" required
+                                type="text" name="username" value="{{ old('username') }}">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col gap-1.5">
+                        <div class="flex items-center justify-between">
+                            <label class="text-[14px] text-slate-900" for="password-input">Kata Sandi</label>
+                            <a class="text-[13px] text-blue-700 hover:underline font-medium transition-colors"
+                                href="#">Lupa Kata Sandi?</a>
+                        </div>
+                        <div class="relative flex items-center">
+                            <i class="ri-lock-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
+                            <input
+                                class="w-full h-11 pl-11 pr-11 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
+                                id="password-input" placeholder="Masukkan kata sandi"  required type="password" name="password" value="{{ old('password') }}">
+                            <button aria-label="Tampilkan atau sembunyikan kata sandi"
+                                class="absolute right-3 text-slate-400 hover:text-slate-900 flex items-center justify-center p-1 rounded transition-colors"
+                                id="toggle-password-btn" onclick="togglePasswordVisibility()" type="button">
+                                <i class="ri-eye-line text-[20px]" id="password-toggle-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="cf-turnstile float-end" data-sitekey="{{ config('services.turnstile.site_key') }}"
+                            data-theme="light"></div>
+                    <button
+                        class="btn-loading mt-2 h-11 w-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                        id="login-submit-button" type="submit">
+                        <span>Masuk ke Sistem</span>
+                        <i class="ri-arrow-right-line text-[18px]"></i>
+                    </button>
+                </form>
+
+                <div
+                    class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[13px] text-slate-500">
+                    <span>Kendala masuk sistem?</span>
+                    <a class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5" href="#">
+                        <span>Bantuan IT</span>
+                        <i class="ri-external-link-line text-[14px]"></i>
+                    </a>
                 </div>
-                <input class="block w-full pl-12 pr-12 py-3 bg-[#e5e9eb] border-none rounded-lg text-sm focus:ring-2 focus:ring-[#002045]/20 outline-none"
-                       id="password" name="password" type="password" placeholder="••••••••" required>
-                <button type="button" onclick="togglePassword()"
-                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-[#002045]">
-                    <span id="toggleIcon" class="material-symbols-outlined">visibility</span>
-                </button>
             </div>
-        </div>
+   
 
-        {{-- Link Register --}}
-        <div class="text-sm text-gray-600">
-            Belum punya akun?
-            <a href="/register" class="font-medium text-[#002045] hover:underline ml-1">Daftar sekarang</a>
-        </div>
-
-        {{-- Tombol Login --}}
-        <button class="w-full bg-primary-gradient text-white font-headline font-bold py-3.5 rounded-lg shadow-md hover:brightness-110 active:scale-[0.98] transition-all flex items-center justify-center gap-2"
-                type="submit">
-            Masuk
-            <span class="material-symbols-outlined text-lg">arrow_forward</span>
-        </button>
-
-        {{-- Forgot Password --}}
-        <div class="flex justify-end">
-            <a href="/forget-password" class="text-sm font-medium text-[#002045] hover:underline">
-                Lupa Kata Sandi?
-            </a>
-        </div>
-
-    </form>
 
 @endsection
 
 @push('scripts')
-<script>
-    function togglePassword() {
-        const input = document.getElementById('password');
-        const icon = document.getElementById('toggleIcon');
-        if (input.type === 'password') {
-            input.type = 'text';
-            icon.textContent = 'visibility_off';
-        } else {
-            input.type = 'password';
-            icon.textContent = 'visibility';
-        }
-    }
-</script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 @endpush

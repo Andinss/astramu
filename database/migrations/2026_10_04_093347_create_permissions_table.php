@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('permissions', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
-            $table->string('name')->unique();
+            $table->string('name');
+            $table->string('module');
+            $table->string('display_name')->unique();
+            $table->string('action')->unique();
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

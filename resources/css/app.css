@@ -123,3 +123,14 @@
       }
     }
   }
+
+/* ------------------------------------------------------------------
+   Toast Magic — warna tipe info mengikuti biru primer AstraMU
+   (blue-600). Tanpa layer dan dengan spesifikitas html:root supaya
+   menimpa aturan :root dari stylesheet paket yang lebih akhir.
+------------------------------------------------------------------ */
+
+html:root {
+  --toast-magic-info: #2563eb;
+  --toast-magic-info-rgb: 37, 99, 235;
+}

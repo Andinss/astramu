@@ -3,98 +3,91 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 
 class AuthController extends Controller
 {
     // Menampilkan form login
-    public function login()
+    public function index()
     {
         return view('auth.login');
     }
 
-    // Memproses form login
-    public function loginProcess(Request $request)
+ 
+      public function login(Request $request)
     {
+         $turnstileResponse = $request->input('cf-turnstile-response');
 
-        $credentials = $request->validate([
-            'username' => 'required',
-            'password' => 'required'
+        if (! $turnstileResponse) {
+            ToastMagic::error('Error', 'Verifikasi keamanan belum dilakukan.');
+
+            return back();
+        }
+
+        $verify = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
+            'secret' => config('services.turnstile.secret_key'),
+            'response' => $turnstileResponse,
+            'remoteip' => $request->ip(),
         ]);
-        
-        // ... (biarkan sisa kode di bawahnya apa adanya)
 
-        // 2. Coba login (Cek apakah yang diinput itu email)
-        if (Auth::attempt(['email' => $request->username, 'password' => $request->password])) {
+        $result = $verify->json();
+
+        if (! ($result['success'] ?? false)) {
+            ToastMagic::error('Error', 'Verifikasi keamanan gagal.');
+
+            return back();
+        }
+        $credentials = $request->validate([
+            'username' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9_.\s-]+$/'],
+            'password' => ['required', 'string', 'min:8'],
+        ]);
+
+        if (Auth::attempt($credentials)) {
             $request->session()->regenerate();
 
-            // 3. Cek role, lempar ke dashboard yang sesuai
-            if (Auth::user()->role === 'admin') {
-                return redirect()->intended('/admin/dashboard');
-            } else {
-                return redirect()->intended('/user/dashboard');
+            $user = Auth::user();
+            $nama_role = $user->role->name;
+
+            switch ($nama_role) {
+                case 'SuperAdmin':
+                    ToastMagic::info('Success', 'Selamat Datang '.$user->username);
+
+                    return redirect()->route('dashboard');
+
+                case 'User':
+                    ToastMagic::info('Success', 'Selamat Datang '.$user->username);
+
+                    return redirect()->route('user.dashboard');
+
+                default:
+                    Auth::logout();
+                    ToastMagic::error('Error', 'Role tidak dikenali');
+
+                    return redirect()->route('login');
             }
         }
 
-        // Jika gagal login
-        return back()->with('error', 'Nama pengguna atau kata sandi salah!');
+        ToastMagic::error('Error', 'Login Gagal Periksa Password Dan Username Anda !');
+
+        return back();
     }
 
-    // Menampilkan form register
-    public function register()
+
+   public function logout(Request $request)
     {
-        return view('auth.register');
-    }
-
-    // Memproses pendaftaran
-    public function registerProcess(Request $request)
-    {
-        // 1. Validasi sangat ketat di server
-        // 1. Validasi sangat ketat di server
-        $validated = $request->validate([
-            'name'                  => 'required|string|max:255',
-            // Tambahkan :rfc,dns di bawah ini
-            'email'                 => 'required|email:rfc,dns|unique:users,email',
-            'id_number'             => 'required|string|unique:users,identity_number',
-            'role'                  => 'required|string',
-            'password'              => 'required|string|min:8|confirmed', 
-        ], [
-            'name.required'         => 'Nama lengkap tidak boleh kosong.',
-            'email.required'        => 'Email wajib diisi.',
-            // Tambahkan pesan error format email ini
-            'email.email'           => 'Format email tidak valid atau domain tidak ditemukan.',
-            'email.unique'          => 'Email ini sudah terdaftar.',
-            'id_number.required'    => 'NIM/NIDN wajib diisi.',
-            'id_number.unique'      => 'NIM/NIDN ini sudah terdaftar.',
-            'role.required'         => 'Silakan pilih peran/jabatan Anda.',
-            'password.required'     => 'Kata sandi tidak boleh kosong.',
-            'password.min'          => 'Kata sandi minimal 8 karakter.',
-            'password.confirmed'    => 'Konfirmasi kata sandi tidak cocok.',
-        ]);
-
-        // 2. Simpan ke database
-        $user = \App\Models\User::create([
-            'name'            => $validated['name'],
-            'email'           => $validated['email'],
-            'identity_number' => $validated['id_number'],
-            'role'            => $validated['role'],
-            'password'        => bcrypt($validated['password']),
-            'is_active'       => true, 
-        ]);
-
-        // 3. Arahkan ke halaman sukses
-        return redirect('/register-success')->with('success', 'Akun berhasil dibuat!');
-    }
-
-    // Proses Logout
-    public function logout(Request $request)
-    {
+        // Logout
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        
-        return redirect('/login');
+
+        // Redirect
+        ToastMagic::success('Success', 'Terimakasih !');
+
+        return redirect()->route('login.view');
     }
 }
+
