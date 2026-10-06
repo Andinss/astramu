@@ -1,90 +1,77 @@
 <?php
 
+use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\AuthController; 
-use App\Http\Controllers\UserController;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
-
-Route::redirect('/', '/login');
+use App\Http\Controllers\CategorieController;
+use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ItemRequestController;
+use App\Http\Controllers\LetterArchiveController;
+use App\Http\Controllers\LogAuditController;
+use App\Http\Controllers\PermissionController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\RoomController;
+use App\Http\Controllers\SupplieController;
+use App\Http\Controllers\UnitController;
+use App\Http\Controllers\UserController;
 
 // Rute Login
 Route::get('/login', [AuthController::class, 'login'])->name('login');
-Route::post('/login-process', [AuthController::class, 'loginProcess']);
-
-Route::get('/register', [AuthController::class, 'register']);
-Route::post('/register-process', [AuthController::class, 'registerProcess']);
-
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
-Route::get('/register', function () {
-    return view('auth.register');
-});
+// Bookings
+Route::get('/bookings', [BookingController::class, 'index'])->name('data-booking');
+Route::get('/booking/detail/{id}', [BookingController::class, 'show'])->name('booking.detail');
 
-Route::get('/register-success', function () {
-    return view('auth.register-success');
-});
+// Inventory
+Route::get('/inventories', [InventoryController::class, 'index'])->name('data-inventory');
+Route::get('/inventories/create', [InventoryController::class, 'create'])->name('inventory.create');
 
-Route::get('/forget-password', function () {
-    return view('auth.forget-password');
-});
+// Supplie
+Route::get('/supplies', [SupplieController::class, 'index'])->name('data-supplie');
+Route::get('/supplies/create', [SupplieController::class, 'create'])->name('supplie.create');
 
-Route::get('/forget-password-success', function () {
-    return view('auth.forget-password-success');
-});
+// Unit
+Route::get('/units', [UnitController::class, 'index'])->name('data-unit');
+Route::get('/units/create', [UnitController::class, 'create'])->name('unit.create');
 
-use App\Http\Controllers\AdminController;
+// Room 
+Route::get('/rooms', [RoomController::class, 'index'])->name('data-room');
+Route::get('/rooms/create', [RoomController::class, 'create'])->name('room.create');
 
-// ==========================================
-// ADMIN ROUTES (Ruang Kendali SIMPRU)
-// ==========================================
-Route::prefix('admin')->group(function () {
-    Route::get('/dashboard', [AdminController::class, 'dashboard']);
-    Route::get('/ruangan', [AdminController::class, 'ruangan']);
-    Route::post('/ruangan/store', [AdminController::class, 'storeRuangan']);
-    Route::delete('/ruangan/{id}', [AdminController::class, 'deleteRuangan']);
-    Route::put('/ruangan/{id}', [AdminController::class, 'updateRuangan']);
-    Route::get('/permohonan', [AdminController::class, 'permohonan']);
-    Route::post('/detail-permohonan', [AdminController::class, 'prosesPermohonan']); // Untuk tombol Setujui/Tolak
-    Route::get('/jadwal', [AdminController::class, 'jadwal']);
-    Route::get('/users', [AdminController::class, 'users']);
-    Route::get('/laporan', [AdminController::class, 'laporan']);
-    Route::get('/permohonan', [AdminController::class, 'permohonan']);
-    Route::get('/detail-permohonan/{id}', [AdminController::class, 'detailPermohonan']);
-    Route::post('/proses-permohonan/{id}', [AdminController::class, 'prosesPermohonan']);
-    Route::post('/users/store', [AdminController::class, 'storeUser']);
-    Route::put('/users/{id}', [AdminController::class, 'updateUser']);
-    Route::put('/users/{id}/role', [AdminController::class, 'changeRole']);
-    Route::put('/users/{id}/toggle-status', [AdminController::class, 'toggleStatus']);
-    Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
-    Route::get('/settings', [AdminController::class, 'settings']);
-    
-    // Rute statis
-    Route::get('/notifikasi', function () { return view('admin.notifikasi'); });
-    Route::get('/detail-permohonan', function () { return view('admin.detail-permohonan'); });
-    Route::get('/roles', function () { return view('admin.roles'); });
-    Route::get('/roles/create', function () { return redirect('/admin/roles'); });
-    Route::get('/roles/edit', function () { return redirect('/admin/roles'); });
-    Route::post('/roles/create', function () { return redirect('/admin/roles'); });
-    Route::post('/roles/edit', function () { return redirect('/admin/roles'); });
-});
+// Category
+Route::get('/categories', [CategorieController::class, 'index'])->name('data-category');
+Route::get('/categories/create', [CategorieController::class, 'create'])->name('category.create');
 
-// ==========================================
-// USER ROUTES (Mahasiswa/Peminjam)
-// ==========================================
-Route::prefix('user')->group(function () {
-    Route::get('/dashboard', [UserController::class, 'dashboard']);
-    Route::get('/riwayat', [UserController::class, 'riwayat']);
-    Route::get('/profil', [UserController::class, 'profil']);
-    
-    // Rute Booking / Ajukan
-    Route::get('/ajukan', [BookingController::class, 'ajukan']);
-    Route::get('/ajukan-detail', [BookingController::class, 'ajukanDetail']); // Mengarah ke Controller
-    Route::post('/ajukan-proses', [BookingController::class, 'ajukanProses']);
-    Route::post('/ajukan-konfirmasi', [BookingController::class, 'ajukanKonfirmasi']);
-    Route::post('/ajukan-proses', [BookingController::class, 'ajukanProses']);
-    
-    // Rute statis tambahan
-    Route::get('/ajukan-konfirmasi', function () { return view('user.ajukan-konfirmasi'); });
-    Route::get('/riwayat-detail/{id}', [UserController::class, 'riwayatDetail']);
-    Route::get('/notifikasi', [UserController::class, 'notifikasi']);
-});
+// Complaint
+Route::get('/complaints', [ComplaintController::class, 'index'])->name('data-complaint');
+Route::get('/complaints/create', [ComplaintController::class, 'create'])->name('complaint.create');
+
+// User
+Route::get('/users', [UserController::class, 'index'])->name('data-user');
+Route::get('/users/create', [UserController::class, 'create'])->name('user.create');
+
+// Role
+Route::get('/roles', [RoleController::class, 'index'])->name('data-role');
+Route::get('/roles/create', [RoleController::class, 'create'])->name('role.create');
+
+// Permission
+Route::get('/permissions', [PermissionController::class, 'index'])->name('data-permission');
+Route::get('/permissions/create', [PermissionController::class, 'create'])->name('permission.create');
+
+//Archive
+Route::get('/archives', [LetterArchiveController::class, 'index'])->name('data-archive');
+Route::get('/archives/create', [LetterArchiveController::class, 'create'])->name('archive.create');
+
+//ItemRequest
+Route::get('/item-requests', [ItemRequestController::class, 'index'])->name('data-item-request');
+Route::get('/item-requests/create', [ItemRequestController::class, 'create'])->name('item-request.create');
+
+// LogAudit
+Route::get('/log-audits', [LogAuditController::class, 'index'])->name('data-log-audit');
+Route::get('/log-audits/create', [LogAuditController::class, 'create'])->name('log-audit.create');
