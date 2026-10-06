@@ -17,19 +17,7 @@
 
     {!! ToastMagic::styles() !!}
 
-    <script>
-        // Terapkan status sidebar sebelum render supaya tidak ada "flash"
-        // sidebar tertutup / terbuka saat halaman dimuat.
-        (function () {
-            try {
-                if (localStorage.getItem('astramu:sidebar') !== 'closed' && window.innerWidth >= 1024) {
-                    document.documentElement.classList.add('sidebar-open');
-                }
-            } catch (e) {
-                document.documentElement.classList.add('sidebar-open');
-            }
-        })();
-    </script>
+
 </head>
 
 <body>
@@ -47,7 +35,19 @@
     </div>
 
     {!! ToastMagic::scripts() !!}
-
+    <script>
+        // Terapkan status sidebar sebelum render supaya tidak ada "flash"
+        // sidebar tertutup / terbuka saat halaman dimuat.
+        (function () {
+            try {
+                if (localStorage.getItem('astramu:sidebar') !== 'closed' && window.innerWidth >= 1024) {
+                    document.documentElement.classList.add('sidebar-open');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('sidebar-open');
+            }
+        })();
+    </script>
     @stack('scripts')
 </body>
 

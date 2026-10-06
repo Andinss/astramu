@@ -145,7 +145,7 @@
                             title="Ubah Pengajuan" type="button">
                             <i class="ri-edit-line text-[18px]"></i>
                         </button>
-                        <button class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                        <button class="btn-confirm-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                             title="Hapus" type="button">
                             <i class="ri-delete-bin-line text-[18px]"></i>
                         </button>

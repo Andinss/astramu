@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('inventories', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
-            $table->foreignUuid('item_request_detail_id')->constrained('itemrequestdetails')->nullOnDelete();
-            $table->foreignUuid('item_category_id')->constrained('itemcategories')->nullOnDelete();
+            $table->foreignUuid('item_request_detail_id')->constrained('item_request_details')->nullOnDelete();
+            $table->foreignUuid('item_category_id')->constrained('item_categories')->nullOnDelete();
             $table->foreignUuid('user_id')->constrained('users')->nullOnDelete();
             $table->string('name');
             $table->decimal('purchase_price', 10, 2);

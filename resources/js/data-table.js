@@ -100,11 +100,10 @@ function createSearchBar(cfg, state, els) {
     const wrap = document.createElement('div');
     wrap.className = 'relative flex-1 min-w-[280px] max-w-md';
 
-    const icon = document.createElement('span');
+    // Ikon kiri — pakai <i> Remix langsung
+    const icon = document.createElement('i');
     icon.className =
-        'absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400';
-    icon.innerHTML =
-        '<span class="material-symbols-outlined text-[19px]"><i class="ri-search-2-line"></i></span>';
+        'ri-search-2-line absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-[19px]';
     wrap.appendChild(icon);
 
     const input = document.createElement('input');
@@ -112,16 +111,16 @@ function createSearchBar(cfg, state, els) {
     input.placeholder = cfg.placeholder;
     input.setAttribute('aria-label', 'Cari data');
     input.className =
-        'w-full h-10 pl-10 pr-9 bg-slate-50 text-slate-800 rounded-lg border border-slate-200 placeholder:text-slate-400 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all font-medium';
+        'w-full h-10 pl-10 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all';
     wrap.appendChild(input);
 
+    // Tombol clear — pakai <i> Remix langsung
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.setAttribute('aria-label', 'Bersihkan pencarian');
     clearBtn.className =
-        'hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600';
-    clearBtn.innerHTML =
-        '<span class="material-symbols-outlined cursor-pointer text-[16px]"><i class="ri-close-line"></i></span>';
+        'hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer';
+    clearBtn.innerHTML = '<i class="ri-close-line text-[16px]"></i>';
     wrap.appendChild(clearBtn);
 
     // Badge "Total: N label"

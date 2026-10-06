@@ -73,10 +73,10 @@
     <div class="shrink-0 border-t border-slate-100 p-3">
        
 
-        <form method="POST" action="#">
+        <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit"
-                class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
+                class="btn-loading w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">
                 <i class="ri-logout-box-r-line text-[20px]"></i>
                 <span>Logout</span>
             </button>
