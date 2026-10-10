@@ -17,7 +17,6 @@ return new class extends Migration
             $table->string('module');
             $table->string('display_name')->unique();
             $table->string('action')->unique();
-            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }

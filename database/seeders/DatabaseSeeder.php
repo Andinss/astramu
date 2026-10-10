@@ -31,6 +31,7 @@ class DatabaseSeeder extends Seeder
             'role_id' => $adminRole->id,
             'name' => 'Administrator',
             'username' => 'Adminastramu',
+            'code_user' => '00012026',
             'email' => 'admin@example.com',
             'email_verified_at' => Carbon::now(),
             'password' => Hash::make('@dmin@stramu2026'),

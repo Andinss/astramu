@@ -16,7 +16,10 @@ return new class extends Migration
         $table->foreignUuid('role_id')->nullable()->constrained('roles')->nullOnDelete();
         $table->foreignUuid('unit_id')->nullable()->constrained('units')->nullOnDelete();
         $table->string('name');
+        $table->string('code_user');
         $table->string('username');
+        $table->boolean('is_active')->default(true);
+        $table->boolean('is_reset_password')->default(false);
         $table->string('email')->unique();
         $table->timestamp('email_verified_at')->nullable();
         $table->string('password');

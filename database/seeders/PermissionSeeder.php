@@ -21,7 +21,7 @@ class PermissionSeeder extends Seeder
 
         $modules = [
             'dashboard' => ['label' => 'Dashboard', 'actions' => ['view']],
-            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
+            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'create', 'edit', 'delete']],
             'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete']],
             'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -54,7 +54,6 @@ class PermissionSeeder extends Seeder
                     'module' => $module,
                     'display_name' => $actionLabels[$action] . ' ' . $config['label'],
                     'action' => $action . '_' . $module,
-                    'is_active' => true,
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

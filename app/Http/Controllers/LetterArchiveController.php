@@ -14,4 +14,7 @@ class LetterArchiveController extends Controller
     {
         return view('archives.create');
     }
+    public function show(){
+        return view('archives.show');
+    }
 }

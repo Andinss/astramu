@@ -17,12 +17,11 @@ class AuthController extends Controller
         return view('auth.login');
     }
 
- 
-      public function login(Request $request)
+    public function login(Request $request)
     {
-         $turnstileResponse = $request->input('cf-turnstile-response');
+        $turnstileResponse = $request->input('cf-turnstile-response');
 
-        if (! $turnstileResponse) {
+        if (!$turnstileResponse) {
             ToastMagic::error('Error', 'Verifikasi keamanan belum dilakukan.');
 
             return back();
@@ -36,7 +35,7 @@ class AuthController extends Controller
 
         $result = $verify->json();
 
-        if (! ($result['success'] ?? false)) {
+        if (!($result['success'] ?? false)) {
             ToastMagic::error('Error', 'Verifikasi keamanan gagal.');
 
             return back();
@@ -47,6 +46,17 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
+            $user = Auth::user();
+
+            if (!$user->is_active) {
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                ToastMagic::error('Akun Nonaktif', 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
+
+                return redirect()->route('login');
+            }
             $request->session()->regenerate();
 
             $user = Auth::user();
@@ -54,12 +64,12 @@ class AuthController extends Controller
 
             switch ($nama_role) {
                 case 'SuperAdmin':
-                    ToastMagic::info('Success', 'Selamat Datang '.$user->username);
+                    ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->name);
 
-                    return redirect()->route('dashboard');
+                    return redirect()->route('dashboard-admin');
 
                 case 'User':
-                    ToastMagic::info('Success', 'Selamat Datang '.$user->username);
+                    ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->username);
 
                     return redirect()->route('user.dashboard');
 
@@ -76,8 +86,7 @@ class AuthController extends Controller
         return back();
     }
 
-
-   public function logout(Request $request)
+    public function logout(Request $request)
     {
         // Logout
         Auth::logout();
@@ -90,4 +99,3 @@ class AuthController extends Controller
         return redirect()->route('login.view');
     }
 }
-

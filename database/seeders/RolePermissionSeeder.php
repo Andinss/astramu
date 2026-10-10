@@ -13,29 +13,55 @@ class RolePermissionSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Run the database seeds.
+     * Atur ulang hak akses tiap peran berdasarkan daftar modul.
+     * Seeder ini aman dijalankan ulang (hapus lalu insert ulang).
      */
     public function run(): void
     {
-        $adminRole = DB::table('roles')->where('name', 'SuperAdmin')->first();
-
-        if (!$adminRole) {
-            return;
-        }
+        // null = seluruh izin yang tersedia.
+        $assignments = [
+            'SuperAdmin' => null,
+            'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'rooms', 'archives'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'archives', 'log-audits'],
+            'Dosen' => ['dashboard', 'bookings'],
+            'Auditor' => ['dashboard', 'inventories', 'complaints', 'log-audits'],
+        ];
 
         $now = Carbon::now();
-        $assignments = [];
 
-        foreach (DB::table('permissions')->pluck('id') as $permissionId) {
-            $assignments[] = [
-                'id' => (string) Str::uuid(),
-                'role_id' => $adminRole->id,
-                'permission_id' => $permissionId,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ];
+        foreach ($assignments as $roleName => $modules) {
+            $role = DB::table('roles')->where('name', $roleName)->first();
+
+            if (! $role) {
+                continue;
+            }
+
+            $permissionQuery = DB::table('permissions');
+
+            if ($modules === null) {
+                $permissions = $permissionQuery->get();
+            } else {
+                $permissions = $permissionQuery->whereIn('module', $modules)->get();
+            }
+
+            DB::table('role_permissions')->where('role_id', $role->id)->delete();
+
+            $rows = [];
+
+            foreach ($permissions as $permission) {
+                $rows[] = [
+                    'id' => (string) Str::uuid(),
+                    'role_id' => $role->id,
+                    'permission_id' => $permission->id,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+
+            if (! empty($rows)) {
+                DB::table('role_permissions')->insert($rows);
+            }
         }
-
-        DB::table('role_permissions')->insert($assignments);
     }
 }

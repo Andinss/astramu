@@ -188,7 +188,7 @@ function createFooter(cfg, state, els) {
     cfg.pageSizes.forEach((size) => {
         const opt = document.createElement('option');
         opt.value = String(size);
-        opt.textContent = size + ' per halaman';
+        opt.textContent = size ;
         if (size === cfg.pageSize) opt.selected = true;
         perPage.appendChild(opt);
     });

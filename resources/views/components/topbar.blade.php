@@ -28,7 +28,7 @@
                     class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuDf4BPKDciCrdXCl1Jx6Sqt-3i_FbDGJaaxA-FiHgNd5OZ1DtfRaMJr-AeUmkaWE1Z5lM87jWvG9S9W5gogDe7d9hcrj31_qtkfMLJfqdeEHL5YQG1nkqaLMxK_1_NBWD1g2GCnuhVgnwOL_jIe0i1NJHNXl3xLNF1khmPkR0LE-idjVJQmJDKN10fsI0jAAyNUXFHeiqfR4rwMuvZC3bLEaJzRyCPAdIXe7ixTHAApHYhWcRsYoo8aA0zQVSL3zOSU">
                 <div class="flex flex-col text-left hidden sm:flex">
-                    <span class="text-sm font-semibold text-slate-800 leading-tight">Biro Sarpras</span>
+                    <span class="text-sm font-semibold text-slate-800 leading-tight">   {{ auth()->user()->name }}</span>
                     <span class="text-[11px] text-slate-500 leading-tight">Ma'soem University</span>
                 </div>
                 <i class="ri-arrow-down-s-line text-slate-400 text-[18px]"></i>
@@ -42,7 +42,7 @@
                         class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuDf4BPKDciCrdXCl1Jx6Sqt-3i_FbDGJaaxA-FiHgNd5OZ1DtfRaMJr-AeUmkaWE1Z5lM87jWvG9S9W5gogDe7d9hcrj31_qtkfMLJfqdeEHL5YQG1nkqaLMxK_1_NBWD1g2GCnuhVgnwOL_jIe0i1NJHNXl3xLNF1khmPkR0LE-idjVJQmJDKN10fsI0jAAyNUXFHeiqfR4rwMuvZC3bLEaJzRyCPAdIXe7ixTHAApHYhWcRsYoo8aA0zQVSL3zOSU">
                     <div class="min-w-0">
-                        <p class="text-sm font-semibold text-slate-800 leading-tight truncate">Biro Sarpras</p>
+                        <p class="text-sm font-semibold text-slate-800 leading-tight truncate">   {{ auth()->user()->name }}</p>
                         <p class="text-[11px] text-slate-500 leading-tight truncate">Ma'soem University</p>
                     </div>
                 </div>

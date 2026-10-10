@@ -38,9 +38,9 @@
                     ['label' => 'Keluhan', 'icon' => 'ri-error-warning-line', 'route' => 'data-complaint', 'match' => ['data-complaint', 'complaint.create']],
                     ['label' => 'Arsip Surat', 'icon' => 'ri-mail-check-line', 'route' => 'data-archive', 'match' => ['data-archive', 'archive.create']],
                     ['label' => 'Pengguna', 'icon' => 'ri-user-3-line', 'route' => 'data-user', 'match' => ['data-user', 'user.create']],
+                    ['label' => 'Unit', 'icon' => 'ri-team-line', 'route' => 'data-unit', 'match' => ['data-unit','unit.create']],
                     ['label' => 'Hak Akses', 'icon' => 'ri-git-repository-private-line', 'route' => 'data-role', 'match' => ['data-role', 'role.create']],
                     ['label' => 'Log Audit', 'icon' => 'ri-history-line', 'route' => 'data-log-audit', 'match' => ['data-log-audit']],
-                    ['label' => 'Pengaturan', 'icon' => 'ri-settings-3-line', 'route' => null, 'match' => []],
                 ];
             @endphp
 
@@ -56,12 +56,9 @@
                     @if ($isActive) aria-current="page" @endif
                     @class([
                         'flex items-center gap-3 rounded-lg text-sm transition-colors',
-                        'relative pl-3 pr-3.5 py-2.5 bg-blue-600 text-white font-semibold shadow-sm' => $isActive,
+                        'px-3.5 py-2.5 bg-blue-600 text-white font-semibold shadow-sm' => $isActive,
                         'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => ! $isActive,
                     ])>
-                    @if ($isActive)
-                        <span class="w-1.5 h-6 rounded-full bg-amber-500 inline-block shrink-0"></span>
-                    @endif
                     <i class="{{ $item['icon'] }} text-[20px] shrink-0"></i>
                     <span class="truncate">{{ $item['label'] }}</span>
                 </a>
