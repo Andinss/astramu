@@ -102,7 +102,24 @@ if (profileButton && profileMenu) {
 }
 
 /* ------------------------------------------------------------------
-   Tombol submit loading state
+   Tombol mata password — tampilkan / sembunyikan kata sandi
+------------------------------------------------------------------ */
+
+const passwordInput = document.getElementById('password-input');
+const passwordToggleButton = document.getElementById('toggle-password-btn');
+const passwordToggleIcon = document.getElementById('password-toggle-icon');
+
+if (passwordInput && passwordToggleButton && passwordToggleIcon) {
+    passwordToggleButton.addEventListener('click', () => {
+        const isPassword = passwordInput.type === 'password';
+        passwordInput.type = isPassword ? 'text' : 'password';
+        passwordToggleIcon.classList.toggle('ri-eye-line', !isPassword);
+        passwordToggleIcon.classList.toggle('ri-eye-off-line', isPassword);
+    });
+}
+
+/* ------------------------------------------------------------------
+    Tombol submit loading state
    Semua <button type="submit" class="btn-loading"> otomatis
    disable + tampilkan spinner saat form-nya di-submit, dan
    submit ganda pada form yang sama diblokir.
@@ -231,7 +248,61 @@ const dismissConfirmToast = () => {
     }
 };
 
-const showConfirmToast = (message, onConfirm) => {
+/* ------------------------------------------------------------------
+   Konfirmasi toast umum (window.confirmToast)
+   Versi general dari konfirmasi hapus di atas — judul, pesan, ikon,
+   warna, teks tombol, dan callback bisa diatur dari view mana pun.
+   Warna bawaan sama (oranye #f97316) seperti btn-confirm-delete.
+
+   Contoh pemakaian:
+     confirmToast({
+         title: 'Konfirmasi Tindakan',
+         message: 'Yakin melanjutkan aksi ini?',
+         icon: 'ri-question-line',      // opsional
+         color: '#f97316',              // opsional, default oranye
+         confirmText: 'Ya, Lanjutkan',  // opsional
+         cancelText: 'Batal',           // opsional
+         timeout: 10000,                // opsional, ms
+         onConfirm: () => { doSomething(); },
+         onCancel: () => {},
+     });
+------------------------------------------------------------------ */
+
+// Ubah warna hex (#RRGGBB) menjadi triplet rgb "R, G, B" milik CSS var.
+const hexToRgb = (hex) => {
+    const clean = String(hex).replace('#', '');
+    const full = clean.length === 3
+        ? clean.split('').map((c) => c + c).join('')
+        : clean;
+    const value = parseInt(full, 16);
+    return `${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}`;
+};
+
+const DEFAULT_CONFIRM_COLOR = '#f97316';
+
+const confirmToast = (options = {}) => {
+    const {
+        title = 'Konfirmasi Tindakan',
+        message = 'Yakin melanjutkan aksi ini?',
+        icon = 'ri-question-line',
+        color = DEFAULT_CONFIRM_COLOR,
+        confirmText = 'Ya, Lanjutkan',
+        cancelText = 'Batal',
+        onConfirm = () => {},
+        onCancel = () => {},
+        timeout = CONFIRM_TIMEOUT_MS,
+    } = options;
+
+    const handleCancel = () => {
+        onCancel();
+        dismissConfirmToast();
+    };
+
+    const handleConfirm = () => {
+        dismissConfirmToast();
+        onConfirm();
+    };
+
     dismissConfirmToast();
 
     // Menumpuk ke container toast paket supaya desain,
@@ -245,16 +316,14 @@ const showConfirmToast = (message, onConfirm) => {
     confirmCard.setAttribute('aria-live', 'assertive');
 
     // Posisi sendiri di kanan bawah (toast biasa tetap di kanan atas)
-    // dan warna oranye — variabel diwarisi ikon, progress bar,
-    // dan tombol "Ya, Hapus" sekaligus.
+    // dan warna oranye bawaan — variabel diwarisi ikon, progress bar,
+    // dan tombol konfirmasi sekaligus.
     confirmCard.style.position = 'fixed';
     confirmCard.style.bottom = '30px';
     confirmCard.style.right = '20px';
-    confirmCard.style.setProperty('--toast-magic-info', '#f97316');
-    confirmCard.style.setProperty('--toast-magic-info-rgb', '249, 115, 22');
-    confirmCard.style.setProperty(
-        '--tm-toast-duration', CONFIRM_TIMEOUT_MS + 'ms'
-    );
+    confirmCard.style.setProperty('--toast-magic-info', color);
+    confirmCard.style.setProperty('--toast-magic-info-rgb', hexToRgb(color));
+    confirmCard.style.setProperty('--tm-toast-duration', timeout + 'ms');
 
     const relative = document.createElement('div');
     relative.className = 'toast-magic-relative';
@@ -268,25 +337,25 @@ const showConfirmToast = (message, onConfirm) => {
     const iconContainer = document.createElement('span');
     iconContainer.className = 'toast-body-icon-container toast-text-info';
 
-    const icon = document.createElement('i');
-    icon.className = 'ri-delete-bin-line';
-    icon.setAttribute('aria-hidden', 'true');
-    iconContainer.appendChild(icon);
+    const iconEl = document.createElement('i');
+    iconEl.className = icon;
+    iconEl.setAttribute('aria-hidden', 'true');
+    iconContainer.appendChild(iconEl);
 
     const text = document.createElement('div');
     text.className = 'toast-body-container';
 
-    const title = document.createElement('div');
-    title.className = 'toast-body-title';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'toast-body-title';
     const heading = document.createElement('h4');
-    heading.textContent = 'Konfirmasi Hapus';
-    title.appendChild(heading);
+    heading.textContent = title;
+    titleWrap.appendChild(heading);
 
     const description = document.createElement('p');
     description.className = 'toast-body-description';
     description.textContent = message;
 
-    text.appendChild(title);
+    text.appendChild(titleWrap);
     text.appendChild(description);
 
     const end = document.createElement('div');
@@ -296,7 +365,7 @@ const showConfirmToast = (message, onConfirm) => {
     closeBtn.type = 'button';
     closeBtn.className = 'toast-close-btn';
     closeBtn.setAttribute('aria-label', 'Tutup konfirmasi');
-    closeBtn.addEventListener('click', dismissConfirmToast);
+    closeBtn.addEventListener('click', handleCancel);
 
     const closeIcon = document.createElement('i');
     closeIcon.className = 'ri-close-line';
@@ -311,25 +380,22 @@ const showConfirmToast = (message, onConfirm) => {
     relative.appendChild(center);
     confirmCard.appendChild(relative);
 
-    // Aksi Batal / Ya, Hapus memakai gaya toast-custom-btn.
+    // Aksi Batal / Ya, Lanjutkan memakai gaya toast-custom-btn.
     const actions = document.createElement('div');
     actions.className = 'mt-3 flex items-center justify-end gap-2';
 
     const cancel = document.createElement('button');
     cancel.type = 'button';
-    cancel.className = 'toast-custom-btn';
+    cancel.className = 'toast-custom-btn confirm-toast-btn';
     cancel.style.setProperty('--toast-custom-btn-bg-rgb', '100, 116, 139');
-    cancel.textContent = 'Batal';
-    cancel.addEventListener('click', dismissConfirmToast);
+    cancel.textContent = cancelText;
+    cancel.addEventListener('click', handleCancel);
 
     const confirm = document.createElement('button');
     confirm.type = 'button';
-    confirm.className = 'toast-custom-btn toast-btn-bg-info';
-    confirm.textContent = 'Ya, Hapus';
-    confirm.addEventListener('click', () => {
-        dismissConfirmToast();
-        onConfirm();
-    });
+    confirm.className = 'toast-custom-btn toast-btn-bg-info confirm-toast-btn';
+    confirm.textContent = confirmText;
+    confirm.addEventListener('click', handleConfirm);
 
     actions.appendChild(cancel);
     actions.appendChild(confirm);
@@ -340,9 +406,42 @@ const showConfirmToast = (message, onConfirm) => {
     // Animasi masuk — jeda 300ms seperti toast biasa.
     window.setTimeout(() => confirmCard.classList.add('show'), 300);
 
-    confirmTimer = setTimeout(dismissConfirmToast, CONFIRM_TIMEOUT_MS);
+    confirmTimer = setTimeout(dismissConfirmToast, timeout);
+
+    // Kembalikan card agar pemanggil bisa menutup manual bila perlu.
+    return confirmCard;
 };
 
+// Tersedia global supaya bisa dipanggil langsung dari view mana pun.
+window.confirmToast = confirmToast;
+
+// Pertahankan handler btn-confirm-delete (delegasi ke confirmToast).
+const showConfirmToast = (message, onConfirm) => {
+    confirmToast({
+        title: 'Konfirmasi Hapus',
+        message,
+        icon: 'ri-delete-bin-line',
+        confirmText: 'Ya, Hapus',
+        onConfirm,
+    });
+};
+
+// Jalankan aksi asli elemen setelah konfirmasi disetujui — dipakai
+// bersama oleh btn-confirm-delete dan btn-confirm-action.
+const runConfirmedTrigger = (trigger) => {
+    const form = trigger.form || trigger.closest('form');
+
+    if (trigger.matches('[type="submit"]') && form) {
+        form.requestSubmit(trigger);
+    } else if (trigger.tagName === 'A' && trigger.href && trigger.href !== '#') {
+        window.location.href = trigger.href;
+    } else {
+        trigger.dataset.confirmed = '1';
+        trigger.click();
+    }
+};
+
+// Handler btn-confirm-delete (aksi hapus khusus).
 document.addEventListener('click', (event) => {
     const trigger =
         event.target.closest && event.target.closest('.btn-confirm-delete');
@@ -364,15 +463,49 @@ document.addEventListener('click', (event) => {
         trigger.getAttribute('data-confirm-message') || CONFIRM_DEFAULT_MESSAGE;
 
     showConfirmToast(message, () => {
-        const form = trigger.form || trigger.closest('form');
+        runConfirmedTrigger(trigger);
+    });
+}, true);
 
-        if (trigger.matches('[type="submit"]') && form) {
-            form.requestSubmit(trigger);
-        } else if (trigger.tagName === 'A' && trigger.href && trigger.href !== '#') {
-            window.location.href = trigger.href;
-        } else {
-            trigger.dataset.confirmed = '1';
-            trigger.click();
-        }
+/* ------------------------------------------------------------------
+   Konfirmasi umum (btn-confirm-action)
+   Cukup taro class `btn-confirm-action` pada tombol/link — toast
+   konfirmasi oranye (ikon tanda tanya) muncul otomatis saat diklik.
+   Pengaturan lewat attribute:
+     data-confirm-message, data-confirm-title,
+     data-confirm-text (tombol "ya"), data-confirm-cancel.
+   Setelah "Ya, Lanjutkan" — tombol type=submit di-submit, link
+   dinavigasi, atau tombol biasa di-click ulang.
+------------------------------------------------------------------ */
+document.addEventListener('click', (event) => {
+    const trigger =
+        event.target.closest && event.target.closest('.btn-confirm-action');
+
+    if (!trigger) return;
+
+    // Klik ulang setelah pengguna menekan "Ya, Lanjutkan" —
+    // biarkan handler asli tombol jalan.
+    if (trigger.dataset.confirmed === '1') {
+        delete trigger.dataset.confirmed;
+        return;
+    }
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    confirmToast({
+        title:
+            trigger.getAttribute('data-confirm-title') || 'Konfirmasi Tindakan',
+        message:
+            trigger.getAttribute('data-confirm-message') ||
+            'Yakin melanjutkan aksi ini?',
+        confirmText:
+            trigger.getAttribute('data-confirm-text') || 'Ya, Lanjutkan',
+        cancelText:
+            trigger.getAttribute('data-confirm-cancel') || 'Batal',
+        onConfirm: () => {
+            runConfirmedTrigger(trigger);
+        },
     });
 }, true);

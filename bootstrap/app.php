@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\Authenticate;
+use App\Http\Middleware\ForceResetPassword;
 use App\Http\Middleware\Role;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => Role::class,
             'auth' => Authenticate::class,
+            'forceresetpassword' => ForceResetPassword::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

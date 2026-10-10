@@ -14,6 +14,8 @@ return new class extends Migration
         Schema::create('units', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->string('name');
+            $table->string('code_unit');
+            $table->boolean('is_active')->default(true);
             $table->string('description')->nullable();
             $table->timestamps();
         });

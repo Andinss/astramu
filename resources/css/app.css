@@ -81,7 +81,7 @@
       transform: translateX(-100%);
       transition: transform 0.3s ease-in-out;
     }
-
+    /* Sidebar terbuka penuh. */
     .sidebar-open #app-sidebar {
       transform: translateX(0);
     }
@@ -133,4 +133,24 @@
 html:root {
   --toast-magic-info: #2563eb;
   --toast-magic-info-rgb: 37, 99, 235;
+}
+
+/* ------------------------------------------------------------------
+   Toast Magic — hilangkan border saat hover pada tombol-tombol toast
+   konfirmasi (class `confirm-toast-btn`: tombol "Batal" dan
+   "Ya, Hapus" / "Ya, Lanjutkan" dari btn-confirm-delete dan
+   btn-confirm-action). Sebagai pengganti border, saat diklik
+   background tombol dinaikkan opacity-nya. Specificity sengaja
+   lebih tinggi dari rule paket (.toast-container .toast-custom-btn:hover)
+   supaya menang meski stylesheet ToastMagic dimuat setelah file ini.
+------------------------------------------------------------------ */
+
+.toast-container .toast-custom-btn.confirm-toast-btn:hover {
+  border: 1px solid transparent;
+}
+
+/* Feedback saat diklik — warna background tombol dinaikkan opacity-nya
+   (Batal & Ya, Hapus / Ya, Lanjutkan) sebagai pengganti border hover. */
+.toast-container .toast-custom-btn.confirm-toast-btn:active {
+  background-color: rgba(var(--toast-custom-btn-bg-rgb), 0.55);
 }
