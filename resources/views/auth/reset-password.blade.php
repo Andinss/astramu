@@ -17,7 +17,7 @@
         </div>
 
         <form class="flex flex-col gap-4" id="astramu-reset-form"
-            action="" method="POST">
+            action="{{ route('reset-password.update') }}" method="POST">
 
             @csrf
 
@@ -53,8 +53,7 @@
                     <input
                         class="w-full h-11 pl-11 pr-11 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
                         id="password-confirm-input" placeholder="Ulangi kata sandi baru" required type="password"
-                        minlength="8" autocomplete="new-password"
-                        {{-- ⚠️ TIDAK ada name="" → tidak dikirim ke server --}}>
+                        minlength="8" autocomplete="new-password" name="password_confirmation">
                     <button aria-label="Tampilkan atau sembunyikan kata sandi"
                         class="absolute right-3 text-slate-400 hover:text-slate-900 flex items-center justify-center p-1 rounded transition-colors"
                         id="toggle-confirm-btn" type="button">

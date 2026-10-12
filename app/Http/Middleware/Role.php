@@ -36,7 +36,7 @@ class Role
                 return redirect()->route('dashboard');
 
             case 'User':
-                return redirect()->route('user.dashboard');
+                return redirect()->route('dashboard');
 
             default:
                 Auth::logout();

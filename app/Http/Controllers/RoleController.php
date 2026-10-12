@@ -13,6 +13,12 @@ use Illuminate\Validation\Rule;
 
 class RoleController extends Controller
 {
+    /**
+     * Modul yang tidak boleh ditampilkan sebagai pilihan hak akses di form
+     * karena halamannya memang tidak ada (tidak ada controller/view).
+     * 'permissions' = menu "Izin" yang sudah dihapus dari sidebar.
+     */
+    protected array $hiddenModules = ['permissions'];
 
     public function index()
     {
@@ -38,7 +44,7 @@ class RoleController extends Controller
     {
         return view('roles.create', [
             'role' => null,
-            'modules' => Permission::availableModules(),
+            'modules' => $this->assignableModules(),
             'selected' => [],
         ]);
     }
@@ -74,7 +80,7 @@ class RoleController extends Controller
     {
         return view('roles.edit', [
             'role' => $role,
-            'modules' => Permission::availableModules(),
+            'modules' => $this->assignableModules(),
             'selected' => $role->permissions->pluck('name')->all(),
         ]);
     }
@@ -107,10 +113,18 @@ class RoleController extends Controller
     }
 
  
-    public function destroy(Role $role)
+    public function destroy(Request $request, Role $role)
     {
+        $wantsJson = $request->expectsJson();
+
         if ($role->name === 'SuperAdmin') {
-            ToastMagic::error('Gagal Menghapus', 'Peran SuperAdmin dilindungi dan tidak boleh dihapus.');
+            $message = 'Peran SuperAdmin dilindungi dan tidak boleh dihapus.';
+
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
 
             return redirect()->route('data-role');
         }
@@ -118,10 +132,13 @@ class RoleController extends Controller
         $userCount = $role->users()->count();
 
         if ($userCount > 0) {
-            ToastMagic::error(
-                'Gagal Menghapus',
-                'Peran "' . $role->name . '" masih digunakan oleh ' . $userCount . ' pengguna.'
-            );
+            $message = 'Peran "' . $role->name . '" masih digunakan oleh ' . $userCount . ' pengguna.';
+
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
 
             return redirect()->route('data-role');
         }
@@ -129,12 +146,32 @@ class RoleController extends Controller
         $role->dropPermissions();
         $role->delete();
 
-        ToastMagic::success('Berhasil', 'Peran "' . $role->name . '" berhasil dihapus.');
+        $message = 'Peran "' . $role->name . '" berhasil dihapus.';
+
+        if ($wantsJson) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-role');
     }
 
  
+    /**
+     * Daftar modul yang boleh ditampilkan sebagai pilihan hak akses di form.
+     * Modul yang halamannya tidak ada (mis. "Izin") dibuang agar tidak muncul.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function assignableModules(): array
+    {
+        return array_values(array_filter(
+            Permission::availableModules(),
+            fn (array $module) => ! in_array($module['key'], $this->hiddenModules, true)
+        ));
+    }
+
     private function makeRoleValidator(Request $request, ?Role $role = null): \Illuminate\Validation\Validator
     {
         $rules = [
@@ -152,7 +189,7 @@ class RoleController extends Controller
                 'required',
                 'string',
                 'distinct',
-                Rule::in(Permission::where('is_active', true)->pluck('name')->all()),
+                Rule::in(Permission::pluck('name')->all()),
             ],
         ];
 

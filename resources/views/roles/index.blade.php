@@ -121,8 +121,6 @@
                     class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                     <th class="py-3.5 px-5">PERAN</th>
                     <th class="py-3.5 px-5">DESKRIPSI</th>
-                    <th class="py-3.5 px-5">LEMBAGA</th>
-                    <th class="py-3.5 px-5">JABATAN</th>
                     <th class="py-3.5 px-5 text-center">JUMLAH USER</th>
                     <th class="py-3.5 px-5">HAK AKSES</th>
                     <th class="py-3.5 px-5 text-center">STATUS</th>
@@ -148,22 +146,7 @@
                                 <span class="text-xs text-slate-500 font-normal">Kode: {{ $role->slug }}</span>
                             </div>
                         </td>
-                        <td class="py-3.5 px-5 whitespace-nowrap">
-                            @if ($role->institution)
-                                <span
-                                    class="px-2.5 py-0.5 border rounded text-xs font-medium {{ $institutionBadges[$loop->index % count($institutionBadges)] }}">
-                                    {{ $role->institution }}
-                                </span>
-                            @else
-                                <span class="text-xs text-slate-400">-</span>
-                            @endif
-                        </td>
-                        <td class="py-3.5 px-5">
-                            <div class="flex flex-col">
-                                <span class="font-medium text-slate-800 leading-snug">{{ $role->position ?: '-' }}</span>
-                                <span class="text-xs text-slate-500 font-normal">Diperbarui {{ $role->updated_at?->format('d M Y') }}</span>
-                            </div>
-                        </td>
+                  
                         <td class="py-3.5 px-5 whitespace-nowrap text-center text-slate-700 font-medium">
                             {{ $role->users_count }}
                         </td>
@@ -206,16 +189,13 @@
                                     <i class="ri-edit-line text-[18px]"></i>
                                 </a>
 
-                                <form action="{{ route('role.destroy', $role) }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="_method" value="DELETE">
-                                    <button
-                                        class="btn-confirm-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                        title="Hapus" type="submit"
+                                <button
+                                        class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                        title="Hapus" type="button"
+                                        data-url="{{ route('role.destroy', $role) }}"
                                         data-confirm-message="Hapus peran ini beserta seluruh hak aksesnya?">
                                         <i class="ri-delete-bin-line text-[18px]"></i>
                                     </button>
-                                </form>
                             </div>
                         </td>
                     </tr>

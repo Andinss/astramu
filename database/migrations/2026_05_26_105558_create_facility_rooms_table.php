@@ -13,8 +13,8 @@ return new class extends Migration
 {
     Schema::create('facility_rooms', function (Blueprint $table) {
         $table->uuid('id')->primary()->unique();
-        $table->foreignUuid('facilities_id')->constrained('facilities')->nullOnDelete();
-        $table->foreignUuid('room_id')->constrained('rooms')->nullOnDelete();
+        $table->foreignUuid('facilities_id')->constrained('facilities')->cascadeOnDelete();
+        $table->foreignUuid('room_id')->constrained('rooms')->cascadeOnDelete();
         $table->integer('quantity');
         $table->timestamps();
     });

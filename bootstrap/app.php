@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\ForceResetPassword;
+use App\Http\Middleware\Permission;
 use App\Http\Middleware\Role;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,10 +18,15 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->validateCsrfTokens(except: [
             'callback',
         ]);
+
+        // Force reset password + cek akun aktif berlaku untuk semua route web.
+        $middleware->web(append: [ForceResetPassword::class]);
+
         $middleware->alias([
             'role' => Role::class,
             'auth' => Authenticate::class,
-            'forceresetpassword' => ForceResetPassword::class
+            'forceresetpassword' => ForceResetPassword::class,
+            'permission' => Permission::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

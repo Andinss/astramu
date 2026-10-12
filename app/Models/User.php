@@ -53,6 +53,8 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_active' => 'boolean',
+            'is_reset_password' => 'boolean',
         ];
     }
 
@@ -60,9 +62,68 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
+    public function room()
+    {
+        return $this->hasMany(Room::class, 'user_id','id');
+    }
+    
+    public function facility()
+    {
+        return $this->hasMany(Facility::class, 'user_id','id');
+    }
 
     public function unit()
     {
         return $this->belongsTo(Unit::class);
+    }
+
+    /**
+     * Daftar permission yang dimiliki role user ini.
+     */
+    public function permissions()
+    {
+        return $this->role?->permissions ?? collect();
+    }
+
+    /**
+     * Apakah user punya satu permission tertentu (contoh: "users.view").
+     * SuperAdmin selalu dianggap punya semua permission.
+     */
+    public function hasPermission(string $name): bool
+    {
+        if ($this->role?->name === 'SuperAdmin') {
+            return true;
+        }
+
+        return $this->permissions()->contains('name', $name);
+    }
+
+    /**
+     * Apakah user punya salah satu dari sekian permission.
+     *
+     * @param  array<int, string>  $names
+     */
+    public function hasAnyPermission(array $names): bool
+    {
+        foreach ($names as $name) {
+            if ($this->hasPermission($name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Apakah user punya akses ke satu modul tertentu (untuk keperluan sidebar).
+     * SuperAdmin selalu dianggap punya semua modul.
+     */
+    public function hasModule(string $module): bool
+    {
+        if ($this->role?->name === 'SuperAdmin') {
+            return true;
+        }
+
+        return $this->permissions()->contains('module', $module);
     }
 }

@@ -56,6 +56,11 @@ class Permission extends Model
             'icon' => 'ri-door-open-line',
             'description' => 'Data gedung & ruangan',
         ],
+        'facilities' => [
+            'label' => 'Fasilitas',
+            'icon' => 'ri-tools-line',
+            'description' => 'Data fasilitas pada tiap ruangan',
+        ],
         'complaints' => [
             'label' => 'Keluhan',
             'icon' => 'ri-error-warning-line',
