@@ -1,4 +1,4 @@
-// import './bootstrap';
+import './bootstrap';
 import './data-table';
 import ApexCharts from 'apexcharts';
 
@@ -311,19 +311,24 @@ const confirmToast = (options = {}) => {
         document.querySelector('.toast-container') || document.body;
 
     confirmCard = document.createElement('div');
-    confirmCard.className = 'toast-item toast-info';
+    confirmCard.className = 'toast-item toast-info confirm-toast-card';
     confirmCard.setAttribute('role', 'alertdialog');
     confirmCard.setAttribute('aria-live', 'assertive');
 
-    // Posisi sendiri di kanan bawah (toast biasa tetap di kanan atas)
-    // dan warna oranye bawaan — variabel diwarisi ikon, progress bar,
-    // dan tombol konfirmasi sekaligus.
+    // Posisi & lebar diatur dari resources/css/app.css lewat class
+    // `confirm-toast-card` (responsive: menempel kiri-kanan di layar
+    // kecil). Cukup `position: fixed` di sini; inset dikendalikan CSS.
     confirmCard.style.position = 'fixed';
-    confirmCard.style.bottom = '30px';
-    confirmCard.style.right = '20px';
     confirmCard.style.setProperty('--toast-magic-info', color);
     confirmCard.style.setProperty('--toast-magic-info-rgb', hexToRgb(color));
     confirmCard.style.setProperty('--tm-toast-duration', timeout + 'ms');
+
+    // Kartu dibuat ringkas: padding & jarak antar elemen lebih kecil
+    // dari toast info biasa.
+    confirmCard.style.setProperty('--tm-space-container', '0.7rem');
+    confirmCard.style.setProperty('--tm-space-icon-gap', '0.5rem');
+    confirmCard.style.setProperty('--tm-space-content-gap', '0.2rem');
+    confirmCard.style.setProperty('--tm-space-close-gap', '0.4rem');
 
     const relative = document.createElement('div');
     relative.className = 'toast-magic-relative';
@@ -382,7 +387,7 @@ const confirmToast = (options = {}) => {
 
     // Aksi Batal / Ya, Lanjutkan memakai gaya toast-custom-btn.
     const actions = document.createElement('div');
-    actions.className = 'mt-3 flex items-center justify-end gap-2';
+    actions.className = 'mt-2 flex items-center justify-end gap-2';
 
     const cancel = document.createElement('button');
     cancel.type = 'button';
@@ -509,3 +514,337 @@ document.addEventListener('click', (event) => {
         },
     });
 }, true);
+
+/* ------------------------------------------------------------------
+   Hapus AJAX via axios (btn-ajax-delete)
+   Class reusable — cukup taro `btn-ajax-delete` pada tombol plus
+   attribute `data-url` (endpoint DELETE). Klik memunculkan toast
+   konfirmasi; setelah "Ya, Hapus" data dihapus lewat axios tanpa
+   reload halaman, baris terdekat dihapus dari tabel, dan toast
+   sukses/gagal datang dari ToastMagic sisi klien.
+
+   Attribute opsional:
+     data-url              = URL DELETE (wajib)
+     data-confirm-message  = pesan toast konfirmasi
+     data-remove           = selector elemen yang dihapus dari DOM
+                             setelah sukses (default: tr terdekat)
+------------------------------------------------------------------ */
+document.addEventListener('click', (event) => {
+    const trigger =
+        event.target.closest && event.target.closest('.btn-ajax-delete');
+
+    if (!trigger) return;
+
+    const url = trigger.getAttribute('data-url');
+
+    if (!url) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    const message =
+        trigger.getAttribute('data-confirm-message') || CONFIRM_DEFAULT_MESSAGE;
+
+    confirmToast({
+        title: 'Konfirmasi Hapus',
+        message,
+        icon: 'ri-delete-bin-line',
+        confirmText: 'Ya, Hapus',
+        onConfirm: async () => {
+            // Cegah klik ganda selama permintaan berjalan.
+            trigger.disabled = true;
+            trigger.classList.add('opacity-50', 'pointer-events-none');
+
+            try {
+                // Kirim sebagai POST + spoofing _method=DELETE.
+                // axios.delete() mengirim method DELETE polos, sedangkan
+                // Laravel hanya mengenali DELETE yang datang dari POST
+                // (form _method / header override) sehingga router menolak
+                // dengan pesan "Supported methods: GET, HEAD, POST".
+                const { data } = await window.axios.post(url, {
+                    _method: 'DELETE',
+                });
+
+                if (window.toastMagic) {
+                    const heading = data.title || 'Berhasil';
+                    const description = data.message || 'Data berhasil dihapus.';
+                    window.toastMagic.success(heading, description);
+                }
+
+                const removeSelector =
+                    trigger.getAttribute('data-remove') || 'tr';
+                const row = trigger.closest(removeSelector);
+
+                if (row) {
+                    row.remove();
+                }
+            } catch (error) {
+                if (window.toastMagic) {
+                    const data = error.response?.data;
+                    window.toastMagic.error(
+                        data?.title || 'Gagal Menghapus',
+                        data?.message || 'Terjadi kesalahan saat menghapus data.'
+                    );
+                }
+            } finally {
+                trigger.disabled = false;
+                trigger.classList.remove('opacity-50', 'pointer-events-none');
+            }
+        },
+    });
+}, true);
+
+/* ------------------------------------------------------------------
+   Upload gambar dengan preview + tombol remove (data-image-upload)
+   Class reusable — cukup bungkus area upload dengan `data-image-upload`.
+   Elemen preview (thumbnail, nama file, ukuran) dan tombol remove dibuat
+   oleh JS, jadi markup view tetap tipis dan seragam di semua form.
+   Drag & drop pada dropzone juga ditangani kelas ini.
+
+   Kontrak markup:
+     <div class="flex flex-col gap-4" data-image-upload>
+         <label class="..." data-image-dropzone>
+             <input type="file" name="..." accept="image/*"
+                    data-image-input class="hidden">
+             ...
+         </label>
+     </div>
+
+   Attribute opsional pada wrapper:
+     data-image-alt = alt thumbnail preview (default: "Preview gambar")
+
+   Event yang bisa ditangkap view:
+     image:change  → detail: { file } (null saat dibersihkan)
+     image:remove  → saat tombol remove ditekan
+
+   Inisialisasi ulang untuk konten yang dimasukkan dinamis:
+     ImageUploadField.init(container)
+
+   Catatan: perintah show/hide dropzone memakai inline style display
+   (bukan class `hidden`) karena dropzone punya class `flex` — urutan
+   utility display di CSS bisa membuat class `hidden` kalah menimpa.
+------------------------------------------------------------------ */
+
+const formatImageSize = (bytes) => {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
+
+    const units = ['B', 'KB', 'MB', 'GB'];
+    let value = bytes;
+    let unit = 0;
+
+    while (value >= 1024 && unit < units.length - 1) {
+        value /= 1024;
+        unit += 1;
+    }
+
+    return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
+};
+
+class ImageUploadField {
+    /** Pasang semua wrapper [data-image-upload] yang belum diinisialisasi. */
+    static init(root = document) {
+        if (!root || !root.querySelectorAll) return 0;
+
+        const pending = Array.from(root.querySelectorAll('[data-image-upload]'))
+            .filter((wrapper) => !wrapper.dataset.imageUploadReady);
+
+        pending.forEach((wrapper) => {
+            wrapper.dataset.imageUploadReady = '1';
+            new ImageUploadField(wrapper);
+        });
+
+        return pending.length;
+    }
+
+    constructor(wrapper, options = {}) {
+        this.wrapper = wrapper;
+        this.options = options;
+        this.input =
+            wrapper.querySelector('[data-image-input]') ||
+            wrapper.querySelector('input[type="file"]');
+        this.dropzone =
+            options.dropzone ||
+            wrapper.querySelector('[data-image-dropzone]') ||
+            wrapper.querySelector('label');
+
+        if (!this.input) return;
+
+        this.objectUrl = null;
+        this.preview = null;
+
+        this.bindEvents();
+        this.wrapper.imageUpload = this;
+    }
+
+    bindEvents() {
+        this.input.addEventListener('change', () => this.render());
+
+        // Reset form (tombol "Batal"/"Reset") ikut membersihkan preview.
+        const form = this.input.form;
+        if (form) {
+            form.addEventListener('reset', () => this.clear());
+        }
+
+        if (!this.dropzone) return;
+
+        this.dropzone.addEventListener('dragenter', (event) => {
+            event.preventDefault();
+            this.dropzone.style.borderColor = '#2563eb';
+        });
+
+        this.dropzone.addEventListener('dragover', (event) => {
+            event.preventDefault();
+        });
+
+        // relatedTarget dicek supaya border tidak kedip saat kursor
+        // melewati ikon/teks di dalam dropzone.
+        this.dropzone.addEventListener('dragleave', (event) => {
+            if (!this.dropzone.contains(event.relatedTarget)) {
+                this.dropzone.style.borderColor = '';
+            }
+        });
+
+        this.dropzone.addEventListener('drop', (event) => {
+            event.preventDefault();
+            this.dropzone.style.borderColor = '';
+
+            const file = event.dataTransfer?.files?.[0];
+            if (!file) return;
+
+            // Masukkan file hasil drop ke input supaya submit biasa jalan.
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            this.input.files = transfer.files;
+            this.render();
+        });
+    }
+
+    /** Isi input dengan file tertentu (mis. dari luar input file). */
+    setFile(file) {
+        if (!file || !this.input) return;
+
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        this.input.files = transfer.files;
+        this.render();
+    }
+
+    /** Render preview dari file yang sedang dipilih, atau bersihkan. */
+    render() {
+        if (!this.input) return;
+
+        const file = this.input.files?.[0] || null;
+
+        if (!file) {
+            this.clear();
+            return;
+        }
+
+        if (!this.preview) this.preview = this.buildPreview();
+
+        this.revokeUrl();
+        this.objectUrl = URL.createObjectURL(file);
+
+        this.preview.querySelector('[data-preview-image]').src = this.objectUrl;
+        this.preview.querySelector('[data-preview-name]').textContent = file.name;
+        this.preview.querySelector('[data-preview-size]').textContent =
+            formatImageSize(file.size);
+
+        if (this.dropzone) this.dropzone.style.display = 'none';
+
+        if (!this.preview.isConnected) {
+            if (this.dropzone) {
+                this.dropzone.insertAdjacentElement('afterend', this.preview);
+            } else {
+                this.wrapper.appendChild(this.preview);
+            }
+        }
+
+        this.wrapper.dispatchEvent(
+            new CustomEvent('image:change', { detail: { file } })
+        );
+    }
+
+    /** Buang preview + file yang dipilih, kembalikan dropzone. */
+    clear() {
+        if (!this.input) return;
+
+        this.input.value = '';
+        this.revokeUrl();
+
+        if (this.preview && this.preview.isConnected) {
+            this.preview.remove();
+        }
+
+        if (this.dropzone) this.dropzone.style.display = '';
+    }
+
+    revokeUrl() {
+        if (this.objectUrl) {
+            URL.revokeObjectURL(this.objectUrl);
+            this.objectUrl = null;
+        }
+    }
+
+    buildPreview() {
+        const preview = document.createElement('div');
+        preview.className =
+            'flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200';
+        preview.setAttribute('data-image-preview', '');
+
+        const info = document.createElement('div');
+        info.className = 'flex items-center gap-3 min-w-0';
+
+        const image = document.createElement('img');
+        image.alt = this.wrapper.dataset.imageAlt || 'Preview gambar';
+        image.className =
+            'w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0';
+        image.setAttribute('data-preview-image', '');
+
+        const meta = document.createElement('div');
+        meta.className = 'flex flex-col min-w-0';
+
+        const name = document.createElement('span');
+        name.className = 'text-[13px] font-semibold text-slate-900 truncate';
+        name.setAttribute('data-preview-name', '');
+
+        const size = document.createElement('span');
+        size.className = 'text-[11px] text-slate-500';
+        size.setAttribute('data-preview-size', '');
+
+        meta.appendChild(name);
+        meta.appendChild(size);
+        info.appendChild(image);
+        info.appendChild(meta);
+
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className =
+            'shrink-0 w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 flex items-center justify-center transition-colors';
+        remove.title = 'Hapus foto yang dipilih';
+        remove.setAttribute('aria-label', 'Hapus foto yang dipilih');
+        remove.innerHTML = '<i class="ri-close-line text-[18px]" aria-hidden="true"></i>';
+        remove.addEventListener('click', () => {
+            this.clear();
+            this.wrapper.dispatchEvent(new CustomEvent('image:remove', { bubbles: true }));
+            this.wrapper.dispatchEvent(
+                new CustomEvent('image:change', { detail: { file: null } })
+            );
+        });
+
+        preview.appendChild(info);
+        preview.appendChild(remove);
+
+        return preview;
+    }
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => ImageUploadField.init());
+} else {
+    ImageUploadField.init();
+}
+
+// Global supaya konten yang dimuat dinamis bisa diinisialisasi ulang.
+window.ImageUploadField = ImageUploadField;

@@ -154,3 +154,39 @@ html:root {
 .toast-container .toast-custom-btn.confirm-toast-btn:active {
   background-color: rgba(var(--toast-custom-btn-bg-rgb), 0.55);
 }
+
+/* ------------------------------------------------------------------
+   Toast konfirmasi (confirm-toast-card) — posisi & lebar responsif.
+   Kartu dibangun di JS (confirmToast) dengan class `confirm-toast-card`
+   dan `position: fixed`; bottom/right dilepas dari inline style supaya
+   bisa diatur per-ukuran-layar di sini. Specificity (0,2,1) menang atas
+   rule paket `.toast-container .toast-item` (0,2,0) meski stylesheet
+   paket dimuat belakangan.
+------------------------------------------------------------------ */
+
+body .toast-item.toast-info.confirm-toast-card {
+  bottom: 30px;
+  right: 20px;
+  width: auto;
+  max-width: 370px;
+}
+
+body .toast-item.toast-info.confirm-toast-card .toast-custom-btn {
+  white-space: nowrap;
+}
+
+@media (max-width: 575px) {
+  body .toast-item.toast-info.confirm-toast-card {
+    bottom: 16px;
+    right: 16px;
+    left: 16px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+  }
+
+  body .toast-item.toast-info.confirm-toast-card .toast-body-description {
+    white-space: normal;
+  }
+}

@@ -55,30 +55,15 @@ class AuthController extends Controller
 
                 ToastMagic::error('Akun Nonaktif', 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
 
-                return redirect()->route('login');
+                return redirect()->route('login.view');
             }
             $request->session()->regenerate();
 
-            $user = Auth::user();
-            $nama_role = $user->role->name;
+            // Semua role diarahkan ke dashboard yang sama.
+            // Tampilan & menu disesuaikan oleh permission, bukan nama role.
+            ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->name);
 
-            switch ($nama_role) {
-                case 'SuperAdmin':
-                    ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->name);
-
-                    return redirect()->route('dashboard-admin');
-
-                case 'User':
-                    ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->username);
-
-                    return redirect()->route('user.dashboard');
-
-                default:
-                    Auth::logout();
-                    ToastMagic::error('Error', 'Role tidak dikenali');
-
-                    return redirect()->route('login');
-            }
+            return redirect()->route('dashboard');
         }
 
         ToastMagic::error('Error', 'Login Gagal Periksa Password Dan Username Anda !');

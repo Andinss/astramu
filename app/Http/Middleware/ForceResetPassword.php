@@ -5,6 +5,7 @@ namespace App\Http\Middleware;
 use Closure;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class ForceResetPassword
@@ -36,10 +37,32 @@ class ForceResetPassword
      */
     public function handle(Request $request, Closure $next): Response
     {
+        // Pengaman anti-loop: halaman reset password itu sendiri tidak diblokir.
+        if ($request->is('reset-password*')) {
+            return $next($request);
+        }
+
+        /** @var \App\Models\User|null $user */
         $user = $request->user();
 
-        // Tamu / belum wajib reset password → lanjut biasa.
-        if ($user === null || ! (bool) $user->is_reset_password) {
+        // Tamu → biarkan (biarkan auth middleware yang mengurus).
+        if ($user === null) {
+            return $next($request);
+        }
+
+        // User login tapi sudah dinonaktifkan → paksa logout.
+        if (! $user->is_active) {
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            ToastMagic::error('Akun Nonaktif', 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
+
+            return redirect()->route('login.view');
+        }
+
+        // Belum wajib reset → lanjut biasa.
+        if (! (bool) $user->is_reset_password) {
             return $next($request);
         }
 

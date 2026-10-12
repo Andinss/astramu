@@ -26,6 +26,7 @@ class PermissionSeeder extends Seeder
             'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
             'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'facilities' => ['label' => 'Fasilitas', 'actions' => ['view', 'create', 'edit', 'delete']],
             'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
             'complaints' => ['label' => 'Keluhan', 'actions' => ['view', 'create', 'edit', 'delete']],
             'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete']],

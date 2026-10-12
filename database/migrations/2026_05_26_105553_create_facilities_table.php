@@ -13,7 +13,13 @@ return new class extends Migration
 {
     Schema::create('facilities', function (Blueprint $table) {
         $table->uuid('id')->primary()->unique();
+        $table->foreignUuid('user_id')->constrained('users')->nullOnDelete();
         $table->string('name');
+        $table->string('code');
+        $table->string('quantity');
+        $table->string('merk');
+        $table->string('image_facility')->nullable();
+        $table->boolean('is_active')->default(true);
         $table->string('description')->nullable();
         $table->timestamps();
     });

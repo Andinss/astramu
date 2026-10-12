@@ -28,20 +28,31 @@
         <!-- Navigasi -->
         <nav class="flex flex-col px-3 py-4 space-y-1 overflow-y-auto flex-1">
             @php
+                /** @var \App\Models\User|null $authUser */
+                $authUser = auth()->user();
+
+                // tiap item punya 'module' → hanya tampil jika user punya akses modul itu.
                 $menu = [
-                    ['label' => 'Dashboard', 'icon' => 'ri-dashboard-line', 'route' => 'dashboard', 'match' => ['dashboard']],
-                    ['label' => 'Inventaris', 'icon' => 'ri-archive-2-line', 'route' => 'data-inventory', 'match' => ['data-inventory', 'inventory.create']],
-                    ['label' => 'Persediaan', 'icon' => 'ri-stack-line', 'route' => 'data-supplie', 'match' => ['data-supplie', 'supplie.create']],
-                    ['label' => 'Pengajuan Barang', 'icon' => 'ri-shopping-cart-2-line', 'route' => 'data-item-request', 'match' => ['data-item-request', 'item-request.create']],
-                    ['label' => 'Peminjaman', 'icon' => 'ri-calendar-line', 'route' => 'data-booking', 'match' => ['data-booking', 'booking.create']],
-                    ['label' => 'Ruangan', 'icon' => 'ri-door-open-line', 'route' => 'data-room', 'match' => ['data-room', 'room.create']],
-                    ['label' => 'Keluhan', 'icon' => 'ri-error-warning-line', 'route' => 'data-complaint', 'match' => ['data-complaint', 'complaint.create']],
-                    ['label' => 'Arsip Surat', 'icon' => 'ri-mail-check-line', 'route' => 'data-archive', 'match' => ['data-archive', 'archive.create']],
-                    ['label' => 'Pengguna', 'icon' => 'ri-user-3-line', 'route' => 'data-user', 'match' => ['data-user', 'user.create']],
-                    ['label' => 'Unit', 'icon' => 'ri-team-line', 'route' => 'data-unit', 'match' => ['data-unit','unit.create']],
-                    ['label' => 'Hak Akses', 'icon' => 'ri-git-repository-private-line', 'route' => 'data-role', 'match' => ['data-role', 'role.create']],
-                    ['label' => 'Log Audit', 'icon' => 'ri-history-line', 'route' => 'data-log-audit', 'match' => ['data-log-audit']],
+                    ['module' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'ri-dashboard-line', 'route' => 'dashboard', 'match' => ['dashboard']],
+                    ['module' => 'inventories', 'label' => 'Inventaris', 'icon' => 'ri-archive-2-line', 'route' => 'data-inventory', 'match' => ['data-inventory', 'inventory.create']],
+                    ['module' => 'supplies', 'label' => 'Persediaan', 'icon' => 'ri-stack-line', 'route' => 'data-supplie', 'match' => ['data-supplie', 'supplie.create']],
+                    ['module' => 'item-requests', 'label' => 'Pengajuan Barang', 'icon' => 'ri-shopping-cart-2-line', 'route' => 'data-item-request', 'match' => ['data-item-request', 'item-request.create']],
+                    ['module' => 'bookings', 'label' => 'Peminjaman', 'icon' => 'ri-calendar-line', 'route' => 'data-booking', 'match' => ['data-booking', 'booking.create', 'booking.detail']],
+                    ['module' => 'log-audits', 'label' => 'Fasilitas', 'icon' => 'ri-home-office-line', 'route' => 'data-facility', 'match' => ['data-facility', 'facility.create']],
+                    ['module' => 'rooms', 'label' => 'Ruangan', 'icon' => 'ri-door-open-line', 'route' => 'data-room', 'match' => ['data-room', 'room.create']],
+                    ['module' => 'complaints', 'label' => 'Keluhan', 'icon' => 'ri-error-warning-line', 'route' => 'data-complaint', 'match' => ['data-complaint', 'complaint.create']],
+                    ['module' => 'categories', 'label' => 'Kategori', 'icon' => 'ri-list-check-2', 'route' => 'data-category', 'match' => ['data-category', 'category.create']],
+                    ['module' => 'archives', 'label' => 'Arsip Surat', 'icon' => 'ri-mail-check-line', 'route' => 'data-archive', 'match' => ['data-archive', 'archive.create', 'archive.show']],
+                    ['module' => 'users', 'label' => 'Pengguna', 'icon' => 'ri-user-3-line', 'route' => 'data-user', 'match' => ['data-user', 'user.create', 'user.edit']],
+                    ['module' => 'units', 'label' => 'Unit', 'icon' => 'ri-team-line', 'route' => 'data-unit', 'match' => ['data-unit', 'unit.create', 'unit.edit']],
+                    ['module' => 'roles', 'label' => 'Hak Akses', 'icon' => 'ri-git-repository-private-line', 'route' => 'data-role', 'match' => ['data-role', 'role.create', 'role.edit']],
+                    ['module' => 'log-audits', 'label' => 'Log Audit', 'icon' => 'ri-history-line', 'route' => 'data-log-audit', 'match' => ['data-log-audit', 'log-audit.create']],
                 ];
+
+                // Sembunyikan menu yang tidak diizinkan permission user.
+                $menu = array_values(
+                    array_filter($menu, fn (array $item) => $authUser && $authUser->hasModule($item['module']))
+                );
             @endphp
 
             @foreach ($menu as $item)
