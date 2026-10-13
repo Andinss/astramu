@@ -14,10 +14,16 @@ return new class extends Migration
         Schema::create('supplies', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('user_id')->constrained('users')->nullOnDelete();
+            $table->string('code')->unique();
             $table->string('name');
-            $table->integer('quantity');
-            $table->string('price');
-            $table->decimal('average_price', 10, 2);
+            $table->string('category');
+            $table->string('brand')->nullable();
+            $table->string('quantity');
+            $table->string('unit');
+            $table->decimal('price', 15, 2)->unsigned()->default(0);
+            $table->date('acquired_at')->nullable();
+            $table->text('description')->nullable();
+            $table->string('image_supply')->nullable();
             $table->timestamps();
         });
     }
