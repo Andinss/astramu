@@ -143,7 +143,7 @@
                             <button
                                 class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                                 title="Hapus" type="button" data-url="{{ route('supplie.destroy', $supply) }}"
-                                data-confirm-message="Hapus persediaan ini?">
+                                data-confirm-message="Hapus persediaan ini beserta seluruh riwayat permintaannya?">
                                 <i class="ri-delete-bin-line text-[18px]"></i>
                             </button>
                         </div>

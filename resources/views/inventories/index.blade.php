@@ -155,7 +155,7 @@
                             <button
                                 class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
                                 title="Hapus" type="button" data-url="{{ route('inventory.destroy', $inventory) }}"
-                                data-confirm-message="Hapus inventaris ini?">
+                                data-confirm-message="Hapus inventaris ini beserta seluruh data terkait?">
                                 <i class="ri-delete-bin-line text-[18px]"></i>
                             </button>
                         </div>
