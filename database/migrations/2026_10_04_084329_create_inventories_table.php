@@ -13,14 +13,18 @@ return new class extends Migration
     {
         Schema::create('inventories', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
-            $table->foreignUuid('item_request_detail_id')->constrained('item_request_details')->nullOnDelete();
-            $table->foreignUuid('item_category_id')->constrained('item_categories')->nullOnDelete();
             $table->foreignUuid('user_id')->constrained('users')->nullOnDelete();
-            $table->string('name');
-            $table->decimal('purchase_price', 10, 2);
+            $table->foreignUuid('room_id')->nullable()->constrained('rooms')->nullOnDelete();
             $table->string('code')->unique();
-            $table->string('description')->nullable();
-            $table->integer('quantity');
+            $table->string('name');
+            $table->string('category');
+            $table->string('brand')->nullable();
+            $table->string('serial_number')->nullable();
+            $table->string('pic_name')->nullable();
+            $table->enum('condition', ['baik', 'rusak_ringan', 'rusak_berat'])->default('baik');
+            $table->date('acquired_at')->nullable();
+            $table->decimal('price', 15, 2)->unsigned()->default(0);
+            $table->string('image_inventory')->nullable();
             $table->timestamps();
         });
     }
