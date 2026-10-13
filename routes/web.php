@@ -61,13 +61,23 @@ Route::prefix('dashboard')
         Route::get('/bookings', [BookingController::class, 'index'])->middleware('permission:bookings.view')->name('data-booking');
         Route::get('/booking/detail/{id}', [BookingController::class, 'show'])->middleware('permission:bookings.view')->name('booking.detail');
 
-        // Inventory
+       // Inventory
         Route::get('/inventories', [InventoryController::class, 'index'])->middleware('permission:inventories.view')->name('data-inventory');
         Route::get('/inventories/create', [InventoryController::class, 'create'])->middleware('permission:inventories.create')->name('inventory.create');
+        Route::post('/inventories', [InventoryController::class, 'store'])->middleware('permission:inventories.create')->name('inventory.store');
+        Route::get('/inventories/{inventory}', [InventoryController::class, 'show'])->middleware('permission:inventories.view')->name('inventory.show');
+        Route::get('/inventories/{inventory}/edit', [InventoryController::class, 'edit'])->middleware('permission:inventories.edit')->name('inventory.edit');
+        Route::put('/inventories/{inventory}', [InventoryController::class, 'update'])->middleware('permission:inventories.edit')->name('inventory.update');
+        Route::delete('/inventories/{inventory}', [InventoryController::class, 'destroy'])->middleware('permission:inventories.delete')->name('inventory.destroy');
 
         // Supplie
         Route::get('/supplies', [SupplieController::class, 'index'])->middleware('permission:supplies.view')->name('data-supplie');
         Route::get('/supplies/create', [SupplieController::class, 'create'])->middleware('permission:supplies.create')->name('supplie.create');
+        Route::post('/supplies', [SupplieController::class, 'store'])->middleware('permission:supplies.create')->name('supplie.store');
+        Route::get('/supplies/{supply}', [SupplieController::class, 'show'])->middleware('permission:supplies.view')->name('supplie.show');
+        Route::get('/supplies/{supply}/edit', [SupplieController::class, 'edit'])->middleware('permission:supplies.edit')->name('supplie.edit');
+        Route::put('/supplies/{supply}', [SupplieController::class, 'update'])->middleware('permission:supplies.edit')->name('supplie.update');
+        Route::delete('/supplies/{supply}', [SupplieController::class, 'destroy'])->middleware('permission:supplies.delete')->name('supplie.destroy');
 
         // Unit
         Route::get('/units', [UnitController::class, 'index'])->middleware('permission:units.view')->name('data-unit');
