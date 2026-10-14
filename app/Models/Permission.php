@@ -46,6 +46,11 @@ class Permission extends Model
             'icon' => 'ri-shopping-cart-2-line',
             'description' => 'Permintaan pengadaan barang',
         ],
+        'my-item-requests' => [
+            'label' => 'Pengajuan Saya',
+            'icon' => 'ri-file-list-3-line',
+            'description' => 'Pengajuan kebutuhan barang oleh pengguna',
+        ],
         'bookings' => [
             'label' => 'Peminjaman',
             'icon' => 'ri-calendar-line',

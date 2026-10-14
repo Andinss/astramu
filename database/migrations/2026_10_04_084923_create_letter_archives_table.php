@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignUuid('user_id')->constrained('users')->nullOnDelete();
             $table->string('letter_number');
             $table->string('letter_title');
+            $table->date('date_archive');
             $table->string('letter_file')->nullable();
             $table->timestamps();
         });
