@@ -62,6 +62,10 @@ class User extends Authenticatable
     {
         return $this->belongsTo(Role::class);
     }
+    public function archive()
+    {
+        return $this->hasMany(LetterArchive::class,'user_id','id');
+    }
     public function room()
     {
         return $this->hasMany(Room::class, 'user_id','id');

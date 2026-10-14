@@ -596,37 +596,46 @@ document.addEventListener('click', (event) => {
 }, true);
 
 /* ------------------------------------------------------------------
-   Upload gambar dengan preview + tombol remove (data-image-upload)
-   Class reusable — cukup bungkus area upload dengan `data-image-upload`.
-   Elemen preview (thumbnail, nama file, ukuran) dan tombol remove dibuat
-   oleh JS, jadi markup view tetap tipis dan seragam di semua form.
-   Drag & drop pada dropzone juga ditangani kelas ini.
+   Upload berkas dengan preview + tombol remove (data-file-upload)
+   Class reusable untuk input type="file" — cukup bungkus area upload
+   dengan `data-file-upload`. Elemen preview (thumbnail/ikon, nama file,
+   ukuran) dan tombol remove dibuat oleh JS, jadi markup view tetap tipis
+   dan seragam di semua form. Drag & drop pada dropzone juga ditangani
+   kelas ini.
 
    Kontrak markup:
-     <div class="flex flex-col gap-4" data-image-upload>
-         <label class="..." data-image-dropzone>
-             <input type="file" name="..." accept="image/*"
-                    data-image-input class="hidden">
+     <div class="flex flex-col gap-4" data-file-upload>
+         <label class="..." data-file-dropzone>
+             <input type="file" name="..." accept="..." data-file-input class="hidden">
              ...
          </label>
      </div>
 
+   Alias khusus gambar (dipakai form ruangan):
+     data-image-upload, data-image-dropzone, data-image-input
+
+   Preview menyesuaikan jenis berkas:
+     • gambar (jpg/png/webp/...) → thumbnail <img>
+     • pdf/doc/docx/...          → ikon berkas (pdf merah, doc biru, dll.)
+
    Attribute opsional pada wrapper:
-     data-image-alt = alt thumbnail preview (default: "Preview gambar")
+     data-file-alt / data-image-alt = alt thumbnail (default: "Preview gambar")
 
    Event yang bisa ditangkap view:
-     image:change  → detail: { file } (null saat dibersihkan)
-     image:remove  → saat tombol remove ditekan
+     file:change  → detail: { file } (null saat dibersihkan)
+     file:remove  → saat tombol remove ditekan
+     (alias lama: image:change / image:remove — ikut di-dispatch)
 
    Inisialisasi ulang untuk konten yang dimasukkan dinamis:
-     ImageUploadField.init(container)
+     FileUploadField.init(container)
 
-   Catatan: perintah show/hide dropzone memakai inline style display
-   (bukan class `hidden`) karena dropzone punya class `flex` — urutan
-   utility display di CSS bisa membuat class `hidden` kalah menimpa.
+   Catatan: perintah show/hide dropzone & ganti jenis preview memakai
+   inline style display (bukan class `hidden`) karena elemennya punya
+   class `flex` — urutan utility display di CSS bisa membuat class
+   `hidden` kalah menimpa.
 ------------------------------------------------------------------ */
 
-const formatImageSize = (bytes) => {
+const formatFileSize = (bytes) => {
     if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
 
     const units = ['B', 'KB', 'MB', 'GB'];
@@ -641,17 +650,55 @@ const formatImageSize = (bytes) => {
     return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
 };
 
-class ImageUploadField {
-    /** Pasang semua wrapper [data-image-upload] yang belum diinisialisasi. */
+// Ikon Remix + warna kotak preview untuk berkas non-gambar, per ekstensi.
+const FILE_ICONS = {
+    pdf: 'ri-file-pdf-2-line',
+    doc: 'ri-file-word-2-line',
+    docx: 'ri-file-word-2-line',
+    xls: 'ri-file-excel-2-line',
+    xlsx: 'ri-file-excel-2-line',
+    csv: 'ri-file-excel-2-line',
+    zip: 'ri-file-zip-line',
+    rar: 'ri-file-zip-line',
+    ppt: 'ri-file-ppt-2-line',
+    pptx: 'ri-file-ppt-2-line',
+    default: 'ri-file-text-line',
+};
+
+const FILE_ICON_STYLES = {
+    pdf: 'bg-red-50 border-red-200 text-red-600',
+    doc: 'bg-blue-50 border-blue-200 text-blue-600',
+    docx: 'bg-blue-50 border-blue-200 text-blue-600',
+    xls: 'bg-green-50 border-green-200 text-green-600',
+    xlsx: 'bg-green-50 border-green-200 text-green-600',
+    csv: 'bg-green-50 border-green-200 text-green-600',
+    default: 'bg-slate-100 border-slate-200 text-slate-600',
+};
+
+const getFileExtension = (file) => {
+    const match = /\.([a-z0-9]+)$/i.exec(file?.name || '');
+    return match ? match[1].toLowerCase() : '';
+};
+
+const isImageFile = (file) => {
+    if (!file) return false;
+    return file.type
+        ? file.type.startsWith('image/')
+        : /\.(png|jpe?g|gif|webp|avif|bmp|svg)$/i.test(file.name || '');
+};
+
+class FileUploadField {
+    /** Pasang semua wrapper [data-file-upload] / [data-image-upload] yang belum diinisialisasi. */
     static init(root = document) {
         if (!root || !root.querySelectorAll) return 0;
 
-        const pending = Array.from(root.querySelectorAll('[data-image-upload]'))
-            .filter((wrapper) => !wrapper.dataset.imageUploadReady);
+        const pending = Array.from(
+            root.querySelectorAll('[data-file-upload], [data-image-upload]')
+        ).filter((wrapper) => !wrapper.dataset.fileUploadReady);
 
         pending.forEach((wrapper) => {
-            wrapper.dataset.imageUploadReady = '1';
-            new ImageUploadField(wrapper);
+            wrapper.dataset.fileUploadReady = '1';
+            new FileUploadField(wrapper);
         });
 
         return pending.length;
@@ -661,10 +708,12 @@ class ImageUploadField {
         this.wrapper = wrapper;
         this.options = options;
         this.input =
+            wrapper.querySelector('[data-file-input]') ||
             wrapper.querySelector('[data-image-input]') ||
             wrapper.querySelector('input[type="file"]');
         this.dropzone =
             options.dropzone ||
+            wrapper.querySelector('[data-file-dropzone]') ||
             wrapper.querySelector('[data-image-dropzone]') ||
             wrapper.querySelector('label');
 
@@ -674,7 +723,8 @@ class ImageUploadField {
         this.preview = null;
 
         this.bindEvents();
-        this.wrapper.imageUpload = this;
+        this.wrapper.fileUpload = this;
+        this.wrapper.imageUpload = this; // alias lama
     }
 
     bindEvents() {
@@ -743,13 +793,34 @@ class ImageUploadField {
 
         if (!this.preview) this.preview = this.buildPreview();
 
-        this.revokeUrl();
-        this.objectUrl = URL.createObjectURL(file);
+        const showImage = isImageFile(file);
+        const imageEl = this.preview.querySelector('[data-preview-image]');
+        const iconEl = this.preview.querySelector('[data-preview-icon]');
+        const glyphEl = this.preview.querySelector('[data-preview-glyph]');
 
-        this.preview.querySelector('[data-preview-image]').src = this.objectUrl;
+        this.revokeUrl();
+
+        if (showImage) {
+            this.objectUrl = URL.createObjectURL(file);
+            imageEl.src = this.objectUrl;
+        } else {
+            imageEl.removeAttribute('src');
+        }
+
+        // Ikon berkas menyesuaikan ekstensi (pdf merah, doc biru, dll.).
+        const extension = getFileExtension(file);
+        iconEl.className =
+            'w-12 h-12 rounded-lg border flex items-center justify-center shrink-0 ' +
+            (FILE_ICON_STYLES[extension] || FILE_ICON_STYLES.default);
+        glyphEl.className =
+            (FILE_ICONS[extension] || FILE_ICONS.default) + ' text-[22px]';
+
+        imageEl.style.display = showImage ? '' : 'none';
+        iconEl.style.display = showImage ? 'none' : '';
+
         this.preview.querySelector('[data-preview-name]').textContent = file.name;
         this.preview.querySelector('[data-preview-size]').textContent =
-            formatImageSize(file.size);
+            formatFileSize(file.size);
 
         if (this.dropzone) this.dropzone.style.display = 'none';
 
@@ -761,9 +832,8 @@ class ImageUploadField {
             }
         }
 
-        this.wrapper.dispatchEvent(
-            new CustomEvent('image:change', { detail: { file } })
-        );
+        this.emit('file:change', { file });
+        this.emit('image:change', { file });
     }
 
     /** Buang preview + file yang dipilih, kembalikan dropzone. */
@@ -787,20 +857,44 @@ class ImageUploadField {
         }
     }
 
+    /** Dispatch event custom dari wrapper (untuk file:* dan alias image:*). */
+    emit(name, detail = {}) {
+        this.wrapper.dispatchEvent(
+            new CustomEvent(name, { bubbles: true, detail })
+        );
+    }
+
     buildPreview() {
         const preview = document.createElement('div');
         preview.className =
             'flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl border border-slate-200';
-        preview.setAttribute('data-image-preview', '');
+        preview.setAttribute('data-file-preview', '');
 
         const info = document.createElement('div');
         info.className = 'flex items-center gap-3 min-w-0';
 
         const image = document.createElement('img');
-        image.alt = this.wrapper.dataset.imageAlt || 'Preview gambar';
+        image.alt =
+            this.wrapper.dataset.fileAlt ||
+            this.wrapper.dataset.imageAlt ||
+            'Preview berkas';
         image.className =
             'w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0';
         image.setAttribute('data-preview-image', '');
+
+        // Kotak ikon untuk berkas non-gambar (pdf, doc, docx, ...).
+        const icon = document.createElement('div');
+        icon.className =
+            'w-12 h-12 rounded-lg border flex items-center justify-center shrink-0 ' +
+            FILE_ICON_STYLES.default;
+        icon.style.display = 'none';
+        icon.setAttribute('data-preview-icon', '');
+
+        const glyph = document.createElement('i');
+        glyph.className = FILE_ICONS.default + ' text-[22px]';
+        glyph.setAttribute('aria-hidden', 'true');
+        glyph.setAttribute('data-preview-glyph', '');
+        icon.appendChild(glyph);
 
         const meta = document.createElement('div');
         meta.className = 'flex flex-col min-w-0';
@@ -816,21 +910,23 @@ class ImageUploadField {
         meta.appendChild(name);
         meta.appendChild(size);
         info.appendChild(image);
+        info.appendChild(icon);
         info.appendChild(meta);
 
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className =
             'shrink-0 w-9 h-9 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-red-600 hover:border-red-300 hover:bg-red-50 flex items-center justify-center transition-colors';
-        remove.title = 'Hapus foto yang dipilih';
-        remove.setAttribute('aria-label', 'Hapus foto yang dipilih');
+        remove.title = 'Hapus berkas yang dipilih';
+        remove.setAttribute('aria-label', 'Hapus berkas yang dipilih');
         remove.innerHTML = '<i class="ri-close-line text-[18px]" aria-hidden="true"></i>';
         remove.addEventListener('click', () => {
             this.clear();
-            this.wrapper.dispatchEvent(new CustomEvent('image:remove', { bubbles: true }));
-            this.wrapper.dispatchEvent(
-                new CustomEvent('image:change', { detail: { file: null } })
-            );
+            this.emit('file:remove', {});
+            this.emit('file:change', { file: null });
+            // Alias lama untuk form yang sudah memakai nama image:*.
+            this.emit('image:remove', {});
+            this.emit('image:change', { file: null });
         });
 
         preview.appendChild(info);
@@ -841,10 +937,12 @@ class ImageUploadField {
 }
 
 if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => ImageUploadField.init());
+    document.addEventListener('DOMContentLoaded', () => FileUploadField.init());
 } else {
-    ImageUploadField.init();
+    FileUploadField.init();
 }
 
 // Global supaya konten yang dimuat dinamis bisa diinisialisasi ulang.
-window.ImageUploadField = ImageUploadField;
+window.FileUploadField = FileUploadField;
+// Alias lama (form ruangan) — kelas yang sama.
+window.ImageUploadField = FileUploadField;

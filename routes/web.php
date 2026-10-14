@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AdminController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BookingController;
@@ -10,7 +9,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FacilityController;
 use App\Http\Controllers\InventoryController;
-use App\Http\Controllers\ItemRequestController;
+use App\Http\Controllers\ItemRequests\Management\ItemRequestController as ManagementItemRequestController;
+use App\Http\Controllers\ItemRequests\User\ItemRequestController as UserItemRequestController;
 use App\Http\Controllers\LetterArchiveController;
 use App\Http\Controllers\LogAuditController;
 use App\Http\Controllers\PermissionController;
@@ -120,10 +120,37 @@ Route::prefix('dashboard')
         Route::get('/archives', [LetterArchiveController::class, 'index'])->middleware('permission:archives.view')->name('data-archive');
         Route::get('/archives/create', [LetterArchiveController::class, 'create'])->middleware('permission:archives.create')->name('archive.create');
         Route::get('/archives/detail', [LetterArchiveController::class, 'show'])->middleware('permission:archives.view')->name('archive.show');
+        Route::post('/archives',[LetterArchiveController::class, 'store'])->middleware('permission:archives.create')->name('archive.store');
+        Route::get('/archives/{archive}/edit', [LetterArchiveController::class, 'edit'])->middleware('permission:archives.edit')->name('archive.edit');
+        Route::put('/archives/{archive}', [LetterArchiveController::class, 'update'])->middleware('permission:archives.edit')->name('archive.update');
+        Route::delete('/archives/{archive}', [LetterArchiveController::class, 'destroy'])->middleware('permission:archives.delete')->name('archive.destroy');
 
-        // ItemRequest
-        Route::get('/item-requests', [ItemRequestController::class, 'index'])->middleware('permission:item-requests.view')->name('data-item-request');
-        Route::get('/item-requests/create', [ItemRequestController::class, 'create'])->middleware('permission:item-requests.create')->name('item-request.create');
+
+      
+        Route::get('/item-requests', [ManagementItemRequestController::class, 'index'])
+            ->middleware('permission:item-requests.view')->name('data-item-request');
+        Route::get('/item-requests/{itemRequest}', [ManagementItemRequestController::class, 'show'])
+            ->middleware('permission:item-requests.view')->name('item-request.show');
+        Route::put('/item-requests/{itemRequest}/approve', [ManagementItemRequestController::class, 'approve'])
+            ->middleware('permission:item-requests.approve')->name('item-request.approve');
+        Route::delete('/item-requests/{itemRequest}', [ManagementItemRequestController::class, 'destroy'])
+            ->middleware('permission:item-requests.delete')->name('item-request.destroy');
+
+        
+        Route::prefix('my-item-request')->group(function () {
+            Route::get('/', [UserItemRequestController::class, 'index'])
+                ->middleware('permission:my-item-requests.view')->name('data-my-item-request');
+            Route::get('/create', [UserItemRequestController::class, 'create'])
+                ->middleware('permission:my-item-requests.create')->name('my-item-request.create');
+            Route::post('/', [UserItemRequestController::class, 'store'])
+                ->middleware('permission:my-item-requests.create')->name('my-item-request.store');
+            Route::get('/{itemRequest}/edit', [UserItemRequestController::class, 'edit'])
+                ->middleware('permission:my-item-requests.edit')->name('my-item-request.edit');
+            Route::put('/{itemRequest}', [UserItemRequestController::class, 'update'])
+                ->middleware('permission:my-item-requests.edit')->name('my-item-request.update');
+            Route::delete('/{itemRequest}', [UserItemRequestController::class, 'destroy'])
+                ->middleware('permission:my-item-requests.delete')->name('my-item-request.destroy');
+        });
 
         // LogAudit
         Route::get('/log-audits', [LogAuditController::class, 'index'])->middleware('permission:log-audits.view')->name('data-log-audit');

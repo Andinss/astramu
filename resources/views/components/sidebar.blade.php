@@ -2,23 +2,12 @@
     class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-50 flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-h-0 flex-1">
         <!-- Logo & Brand -->
-        <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
-            <a class="flex items-center gap-3 min-w-0" href="{{ route('dashboard') }}">
-                <img alt="ASTRA Universitas Ma'soem" class="h-9 w-auto object-contain shrink-0"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNoShgWgMuDAaS1zqCry5IuszynL7XwobHKC_VbJiadAV79g3uZIsD7G-S3F0ZDyALC18ieltXj_KZd9UGX5YP4J54MefOwve74zVI6HgRLzvEd58HkEyeih86xiHs3xAieCRI4DumZwNVBRwZq7FSS8Qt0MvkXfuu1yipkoiTYF5fe_AsWrVDpSTCjrrrXT78jaM-EKtQXVM8sW8C_2jeBkAhbVRJMwjd_ME4HpISar39OzoKv8bY57gYOLQupQtU">
-                <div class="flex flex-col min-w-0">
-                    <span
-                        class="text-[14px] font-bold text-slate-900 tracking-tight leading-tight flex items-center gap-1.5">
-                        ASTRA
-                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block"></span>
-                    </span>
-                    <span
-                        class="text-[11px] text-slate-500 font-medium leading-tight truncate">Universitas
-                        Ma'soem</span>
-                </div>
+        <div class="h-20 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+            <a class="flex items-center gap-3 min-w-0 h-full" href="{{ route('dashboard') }}">
+                <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-9" 
+                    src="{{ asset('logo/logo.png') }}">
             </a>
 
-            <!-- Tombol tutup sidebar -->
             <button type="button" data-sidebar-close aria-label="Tutup menu navigasi"
                 class="shrink-0 p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
                 <i class="ri-close-line text-[20px]"></i>
@@ -33,42 +22,130 @@
 
                 // tiap item punya 'module' → hanya tampil jika user punya akses modul itu.
                 $menu = [
-                    ['module' => 'dashboard', 'label' => 'Dashboard', 'icon' => 'ri-dashboard-line', 'route' => 'dashboard', 'match' => ['dashboard']],
-                    ['module' => 'inventories', 'label' => 'Inventaris', 'icon' => 'ri-archive-2-line', 'route' => 'data-inventory', 'match' => ['data-inventory', 'inventory.create']],
-                    ['module' => 'supplies', 'label' => 'Persediaan', 'icon' => 'ri-stack-line', 'route' => 'data-supplie', 'match' => ['data-supplie', 'supplie.create']],
-                    ['module' => 'item-requests', 'label' => 'Pengajuan Barang', 'icon' => 'ri-shopping-cart-2-line', 'route' => 'data-item-request', 'match' => ['data-item-request', 'item-request.create']],
-                    ['module' => 'bookings', 'label' => 'Peminjaman', 'icon' => 'ri-calendar-line', 'route' => 'data-booking', 'match' => ['data-booking', 'booking.create', 'booking.detail']],
-                    ['module' => 'log-audits', 'label' => 'Fasilitas', 'icon' => 'ri-home-office-line', 'route' => 'data-facility', 'match' => ['data-facility', 'facility.create']],
-                    ['module' => 'rooms', 'label' => 'Ruangan', 'icon' => 'ri-door-open-line', 'route' => 'data-room', 'match' => ['data-room', 'room.create']],
-                    ['module' => 'complaints', 'label' => 'Keluhan', 'icon' => 'ri-error-warning-line', 'route' => 'data-complaint', 'match' => ['data-complaint', 'complaint.create']],
-                    ['module' => 'categories', 'label' => 'Kategori', 'icon' => 'ri-list-check-2', 'route' => 'data-category', 'match' => ['data-category', 'category.create']],
-                    ['module' => 'archives', 'label' => 'Arsip Surat', 'icon' => 'ri-mail-check-line', 'route' => 'data-archive', 'match' => ['data-archive', 'archive.create', 'archive.show']],
-                    ['module' => 'users', 'label' => 'Pengguna', 'icon' => 'ri-user-3-line', 'route' => 'data-user', 'match' => ['data-user', 'user.create', 'user.edit']],
-                    ['module' => 'units', 'label' => 'Unit', 'icon' => 'ri-team-line', 'route' => 'data-unit', 'match' => ['data-unit', 'unit.create', 'unit.edit']],
-                    ['module' => 'roles', 'label' => 'Hak Akses', 'icon' => 'ri-git-repository-private-line', 'route' => 'data-role', 'match' => ['data-role', 'role.create', 'role.edit']],
-                    ['module' => 'log-audits', 'label' => 'Log Audit', 'icon' => 'ri-history-line', 'route' => 'data-log-audit', 'match' => ['data-log-audit', 'log-audit.create']],
+                    [
+                        'module' => 'dashboard',
+                        'label' => 'Dashboard',
+                        'icon' => 'ri-dashboard-line',
+                        'route' => 'dashboard',
+                        'match' => ['dashboard'],
+                    ],
+                    [
+                        'module' => 'inventories',
+                        'label' => 'Inventaris',
+                        'icon' => 'ri-archive-2-line',
+                        'route' => 'data-inventory',
+                        'match' => ['data-inventory', 'inventory.create'],
+                    ],
+                    [
+                        'module' => 'supplies',
+                        'label' => 'Persediaan',
+                        'icon' => 'ri-stack-line',
+                        'route' => 'data-supplie',
+                        'match' => ['data-supplie', 'supplie.create'],
+                    ],
+                    [
+                        'module' => 'item-requests',
+                        'label' => 'Pengajuan Barang',
+                        'icon' => 'ri-shopping-cart-2-line',
+                        'route' => 'data-item-request',
+                        'match' => ['data-item-request', 'item-request.show'],
+                    ],
+                    [
+                        'module' => 'my-item-requests',
+                        'label' => 'Pengajuan Saya',
+                        'icon' => 'ri-file-list-3-line',
+                        'route' => 'data-my-item-request',
+                        'match' => ['data-my-item-request', 'my-item-request.create', 'my-item-request.edit'],
+                    ],
+                    [
+                        'module' => 'bookings',
+                        'label' => 'Reservesi',
+                        'icon' => 'ri-calendar-line',
+                        'route' => 'data-booking',
+                        'match' => ['data-booking', 'booking.create', 'booking.detail'],
+                    ],
+                    [
+                        'module' => 'log-audits',
+                        'label' => 'Fasilitas',
+                        'icon' => 'ri-home-office-line',
+                        'route' => 'data-facility',
+                        'match' => ['data-facility', 'facility.create'],
+                    ],
+                    [
+                        'module' => 'rooms',
+                        'label' => 'Ruangan',
+                        'icon' => 'ri-door-open-line',
+                        'route' => 'data-room',
+                        'match' => ['data-room', 'room.create'],
+                    ],
+                    [
+                        'module' => 'complaints',
+                        'label' => 'Keluhan',
+                        'icon' => 'ri-error-warning-line',
+                        'route' => 'data-complaint',
+                        'match' => ['data-complaint', 'complaint.create'],
+                    ],
+                    [
+                        'module' => 'categories',
+                        'label' => 'Kategori',
+                        'icon' => 'ri-list-check-2',
+                        'route' => 'data-category',
+                        'match' => ['data-category', 'category.create'],
+                    ],
+                    [
+                        'module' => 'archives',
+                        'label' => 'Arsip Surat',
+                        'icon' => 'ri-mail-check-line',
+                        'route' => 'data-archive',
+                        'match' => ['data-archive', 'archive.create', 'archive.show'],
+                    ],
+                    [
+                        'module' => 'users',
+                        'label' => 'Pengguna',
+                        'icon' => 'ri-user-3-line',
+                        'route' => 'data-user',
+                        'match' => ['data-user', 'user.create', 'user.edit'],
+                    ],
+                    [
+                        'module' => 'units',
+                        'label' => 'Unit',
+                        'icon' => 'ri-team-line',
+                        'route' => 'data-unit',
+                        'match' => ['data-unit', 'unit.create', 'unit.edit'],
+                    ],
+                    [
+                        'module' => 'roles',
+                        'label' => 'Hak Akses',
+                        'icon' => 'ri-git-repository-private-line',
+                        'route' => 'data-role',
+                        'match' => ['data-role', 'role.create', 'role.edit'],
+                    ],
+                    [
+                        'module' => 'log-audits',
+                        'label' => 'Log Audit',
+                        'icon' => 'ri-history-line',
+                        'route' => 'data-log-audit',
+                        'match' => ['data-log-audit', 'log-audit.create'],
+                    ],
                 ];
 
                 // Sembunyikan menu yang tidak diizinkan permission user.
                 $menu = array_values(
-                    array_filter($menu, fn (array $item) => $authUser && $authUser->hasModule($item['module']))
+                    array_filter($menu, fn(array $item) => $authUser && $authUser->hasModule($item['module'])),
                 );
             @endphp
 
             @foreach ($menu as $item)
                 @php
                     $url = $item['route'] ? route($item['route']) : '#';
-                    $isActive = collect($item['match'])->contains(
-                        fn (string $name) => request()->routeIs($name)
-                    );
+                    $isActive = collect($item['match'])->contains(fn(string $name) => request()->routeIs($name));
                 @endphp
 
-                <a href="{{ $url }}"
-                    @if ($isActive) aria-current="page" @endif
+                <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif
                     @class([
                         'flex items-center gap-3 rounded-lg text-sm transition-colors',
                         'px-3.5 py-2.5 bg-blue-600 text-white font-semibold shadow-sm' => $isActive,
-                        'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => ! $isActive,
+                        'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => !$isActive,
                     ])>
                     <i class="{{ $item['icon'] }} text-[20px] shrink-0"></i>
                     <span class="truncate">{{ $item['label'] }}</span>
@@ -79,7 +156,7 @@
 
 
     <div class="shrink-0 border-t border-slate-100 p-3">
-       
+
 
         <form method="POST" action="{{ route('logout') }}">
             @csrf

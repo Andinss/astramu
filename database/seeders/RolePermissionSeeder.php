@@ -21,11 +21,11 @@ class RolePermissionSeeder extends Seeder
         // null = seluruh izin yang tersedia.
         $assignments = [
             'SuperAdmin' => null,
-            'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests'],
-            'Admin Akademik' => ['dashboard', 'bookings', 'rooms', 'archives'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'archives', 'log-audits'],
-            'Dosen' => ['dashboard', 'bookings'],
-            'Auditor' => ['dashboard', 'inventories', 'complaints', 'log-audits'],
+            'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests', 'my-item-requests'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'rooms', 'archives', 'my-item-requests'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'archives', 'log-audits', 'my-item-requests'],
+            'Dosen' => ['dashboard', 'bookings', 'my-item-requests'],
+            'Auditor' => ['dashboard', 'inventories', 'complaints', 'log-audits', 'my-item-requests'],
         ];
 
         $now = Carbon::now();

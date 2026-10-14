@@ -34,6 +34,7 @@ class PermissionSeeder extends Seeder
             'permissions' => ['label' => 'Izin', 'actions' => ['view', 'create', 'edit', 'delete']],
             'archives' => ['label' => 'Arsip Surat', 'actions' => ['view', 'create', 'edit', 'delete']],
             'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
+            'my-item-requests' => ['label' => 'Pengajuan Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'log-audits' => ['label' => 'Log Audit', 'actions' => ['view']],
         ];
 
@@ -61,6 +62,12 @@ class PermissionSeeder extends Seeder
             }
         }
 
-        DB::table('permissions')->insert($permissions);
+        // Upsert berdasarkan kolom `action` (unique) supaya aman dijalankan
+        // berulang tanpa menghasilkan baris permission duplikat.
+        DB::table('permissions')->upsert(
+            $permissions,
+            ['action'],
+            ['name', 'module', 'display_name', 'updated_at']
+        );
     }
 }
