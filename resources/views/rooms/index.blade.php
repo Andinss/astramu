@@ -76,7 +76,7 @@
 
 
         <table data-table data-search-placeholder="Cari kode booking, nama peminjam, atau ruangan..."
-            data-label="data peminjaman" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
+            data-label="data ruangan" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
             class="w-full text-left border-collapse">
             <thead>
                 <tr
@@ -84,7 +84,7 @@
                     <th class="py-3.5 px-5">CODE</th>
                     <th class="py-3.5 px-5">NAMA RUANGAN</th>
                     <th class="py-3.5 px-5">UNIT PENGELOLA</th>
-                    <th class="py-3.5 px-5">FASILITAS</th>
+                    <th class="py-3.5 px-5">INVENTARIS</th>
                     <th class="py-3.5 px-5">KURSI</th>
                     <th class="py-3.5 px-5">UKURAN</th>
                     <th class="py-3.5 px-5 text-center">STATUS</th>
@@ -93,7 +93,7 @@
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
 
-                @foreach ($rooms as $room)
+                @forelse ($rooms as $room)
                     <!-- Row 1 -->
                     <tr class="hover:bg-slate-50/60 transition-colors">
                         <td class="py-3.5 px-5 whitespace-nowrap">
@@ -113,18 +113,17 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-5 whitespace-nowrap">
-                            @foreach ($room->facilities as $cat)
-                                <span
-                                    class="px-2.5 me-0.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">{{ $cat->name }}
-                                </span>
-                            @endforeach
+                            <span
+                                class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                                {{ $room->inventories_count }}
+                            </span>
                         </td>
 
                         <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
                             {{ $room->chair_total }}
                         </td>
                         <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
-                            Panjang {{ $room->width }} M - Tinggi {{ $room->height }} M
+                            {{ $room->length }} × {{ $room->width }} × {{ $room->height }} M
                         </td>
                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                             @if ($room->is_active)
@@ -161,7 +160,21 @@
                             </div>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                  <tr>
+                    <td colspan="7" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data ruangan</span>
+                                <span class="text-[12px] text-slate-500">Data ruangan akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>    
+                @endforelse
 
 
             </tbody>

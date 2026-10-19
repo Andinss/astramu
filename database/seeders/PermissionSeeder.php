@@ -22,6 +22,7 @@ class PermissionSeeder extends Seeder
         $modules = [
             'dashboard' => ['label' => 'Dashboard', 'actions' => ['view']],
             'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'schedule' => ['label' => 'Jadwal', 'actions' => ['view', 'create', 'edit', 'delete']],
             'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete']],
             'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -35,6 +36,7 @@ class PermissionSeeder extends Seeder
             'archives' => ['label' => 'Arsip Surat', 'actions' => ['view', 'create', 'edit', 'delete']],
             'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
             'my-item-requests' => ['label' => 'Pengajuan Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'academic-periods' => ['label' => 'Tahun Ajaran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'log-audits' => ['label' => 'Log Audit', 'actions' => ['view']],
         ];
 
@@ -60,6 +62,15 @@ class PermissionSeeder extends Seeder
                     'updated_at' => $now,
                 ];
             }
+        }
+
+        // Modul lama hasil rename "penjadwalan" → "schedule": hapus baris
+        // permission beserta tautan role-nya supaya tidak menumpuk.
+        $orphanIds = DB::table('permissions')->where('module', 'penjadwalan')->pluck('id');
+
+        if ($orphanIds->isNotEmpty()) {
+            DB::table('role_permissions')->whereIn('permission_id', $orphanIds)->delete();
+            DB::table('permissions')->whereIn('id', $orphanIds)->delete();
         }
 
         // Upsert berdasarkan kolom `action` (unique) supaya aman dijalankan

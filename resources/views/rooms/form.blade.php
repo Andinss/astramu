@@ -2,7 +2,6 @@
     $formRoom = $room ?? null;
     $isEdit = (bool) $formRoom;
     $statusValue = old('is_active', $formRoom?->is_active ?? true);
-    $selectedFacilities = old('facilities', $formRoom?->facilities?->pluck('id')->toArray() ?? []);
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -63,6 +62,29 @@
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Nama gedung atau ruangan yang akan
                         ditampilkan.</span>
+                @enderror
+            </div>
+
+            <!-- Panjang Ruangan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="length">
+                    Panjang Ruangan (m) <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('length') border-red-400 @enderror"
+                        id="length" name="length" type="number" step="0.01" min="0" required
+                        placeholder="Contoh: 8.50" value="{{ old('length', $formRoom?->length) }}">
+                    <i
+                        class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <span
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
+                </div>
+                @error('length')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter (boleh
+                        desimal).</span>
                 @enderror
             </div>
 
@@ -160,57 +182,12 @@
         </div>
     </section>
 
-    <!-- Section B: Fasilitas Ruangan (CHECKBOX) -->
-    <section class="flex flex-col gap-5 pt-2 border-t border-slate-200">
-        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="ri-tools-line text-blue-700 text-[22px]"></i>
-                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">B. Fasilitas Ruangan</h2>
-            </div>
-            <label class="flex items-center gap-2 cursor-pointer select-none">
-                <input class="w-4 h-4 accent-blue-600 cursor-pointer" id="checkAllFacilities" type="checkbox">
-                <span class="text-[12px] font-semibold text-slate-700">Pilih Semua</span>
-            </label>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
-            @forelse ($facilities as $facility)
-                <label
-                    class="flex items-center gap-2 px-2.5 py-2 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 cursor-pointer transition-all">
-                    <input class="w-3.5 h-3.5 accent-blue-600 cursor-pointer facility-checkbox shrink-0"
-                        name="facilities[]" type="checkbox" value="{{ $facility->id }}"
-                        @checked(in_array($facility->id, $selectedFacilities)) />
-                    <div class="flex flex-col min-w-0">
-                        <span class="text-[12px] font-semibold text-slate-900 truncate">{{ $facility->name }}</span>
-                        <span class="text-[10px] text-slate-500 truncate">{{ $facility->code }}</span>
-                    </div>
-                </label>
-            @empty
-                <div class="col-span-full bg-slate-50 border border-slate-200 rounded-lg p-3 flex items-start gap-2">
-                    <i class="ri-information-line text-slate-500 text-[14px] mt-0.5"></i>
-                    <div class="text-[11px] text-slate-600 leading-relaxed">
-                        Belum ada data fasilitas. <a href="{{ route('facility.create') }}"
-                            class="text-blue-700 hover:underline font-semibold">Tambahkan fasilitas</a> terlebih
-                        dahulu.
-                    </div>
-                </div>
-            @endforelse
-        </div>
-
-        @error('facilities')
-            <span class="text-[11px] text-red-600 block">{{ $message }}</span>
-        @else
-            <span class="text-[11px] text-slate-500 block">Centang fasilitas yang tersedia di ruangan ini
-                (opsional).</span>
-        @enderror
-    </section>
-
-    <!-- Section C: Foto Ruangan -->
+    <!-- Section B: Foto Ruangan -->
     <section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <i class="ri-image-2-line text-blue-700 text-[22px]"></i>
-                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">C. Foto Ruangan</h2>
+                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">B. Foto Ruangan</h2>
             </div>
             <span class="text-[12px] text-slate-500 font-medium">Opsional</span>
         </div>
@@ -275,24 +252,3 @@
         </div>
     </div>
 </form>
-
-<script>
-    // Checkbox "Pilih Semua" fasilitas
-    const checkAll = document.getElementById('checkAllFacilities');
-    const facilityCheckboxes = document.querySelectorAll('.facility-checkbox');
-
-    if (checkAll) {
-        checkAll.addEventListener('change', function() {
-            facilityCheckboxes.forEach(cb => cb.checked = this.checked);
-        });
-
-        // Sync: kalau semua dicentang manual, "Pilih Semua" ikut tercentang
-        facilityCheckboxes.forEach(cb => {
-            cb.addEventListener('change', function() {
-                const total = facilityCheckboxes.length;
-                const checked = document.querySelectorAll('.facility-checkbox:checked').length;
-                checkAll.checked = total === checked;
-            });
-        });
-    }
-</script>

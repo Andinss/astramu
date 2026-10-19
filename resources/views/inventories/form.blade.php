@@ -138,12 +138,12 @@
             <!-- Ruangan -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="room_id">
-                    Lokasi Ruangan <span class="text-red-600">*</span>
+                    Lokasi Ruangan
                 </label>
                 <div class="relative">
                     <select
                         class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
-                        id="room_id" name="room_id" required>
+                        id="room_id" name="room_id">
                         <option value="">— Pilih Ruangan —</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected(old('room_id', $formInventory?->room_id) == $room->id)>

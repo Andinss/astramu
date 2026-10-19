@@ -1,0 +1,215 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+class Schedule extends Model
+{
+    use HasUuids;
+
+    /**
+     * Nama hari — nilai yang sah untuk kolom `day_of_week`.
+     */
+    public const DAYS = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
+
+    /**
+     * Index hari untuk kalender (0 = Minggu, 6 = Sabtu).
+     */
+    public const DAY_INDEX = [
+        'minggu' => 0,
+        'senin'  => 1,
+        'selasa' => 2,
+        'rabu'   => 3,
+        'kamis'  => 4,
+        'jumat'  => 5,
+        'sabtu'  => 6,
+    ];
+
+    /**
+     * Warna lencana hari di tabel jadwal (halaman Jadwal) — selang-seling biru & kuning.
+     * 'bg' = latar lembut, 'fg' = teks, 'border' = warna aksen.
+     */
+    public const DAY_COLORS = [
+        'senin'  => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'selasa' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
+        'rabu'   => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'kamis'  => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
+        'jumat'  => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'sabtu'  => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
+        'minggu' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+    ];
+
+    /**
+     * Palet warna event kalender — satu pasangan warna PER FAKULTAS / UNIT
+     * (bukan per hari), gaya aksen: background lembut + strip warna di tepi
+     * kiri (bukan blok warna penuh, supaya tampilan bulan/agenda tidak ramai).
+     * Dipilih deterministik dari id unit lewat `unitColor()` — satu fakultas
+     * selalu mendapat warna yang sama tanpa perlu tabel mapping.
+     */
+    public const UNIT_COLORS = [
+        ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'], // biru
+        ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'], // kuning
+        ['bg' => '#f0fdf4', 'fg' => '#166534', 'border' => '#22c55e'], // hijau
+        ['bg' => '#f5f3ff', 'fg' => '#5b21b6', 'border' => '#8b5cf6'], // ungu
+        ['bg' => '#fff1f2', 'fg' => '#9f1239', 'border' => '#f43f5e'], // mawar
+        ['bg' => '#ecfeff', 'fg' => '#155e75', 'border' => '#06b6d4'], // sian
+    ];
+
+    /**
+     * Warna netral untuk jadwal tanpa fakultas / unit.
+     */
+    public const NO_UNIT_COLOR = ['bg' => '#f8fafc', 'fg' => '#475569', 'border' => '#94a3b8'];
+
+    public $incrementing = false;
+
+    protected $keyType = 'string';
+
+    protected $fillable = [
+        'academic_period_id',
+        'unit_id',
+        'room_id',
+        'course',
+        'lecturer',
+        'day_of_week',
+        'start_time',
+        'end_time',
+    ];
+
+    protected $casts = [
+        'start_time' => 'datetime:H:i',
+        'end_time'   => 'datetime:H:i',
+    ];
+
+    /**
+     * Warna fakultas untuk satu unit — deterministik: id unit yang sama
+     * selalu mendapat pasangan warna yang sama dari palet UNIT_COLORS.
+     */
+    public static function unitColor(?string $unitId): array
+    {
+        if (! $unitId) {
+            return self::NO_UNIT_COLOR;
+        }
+
+        return self::UNIT_COLORS[crc32($unitId) % count(self::UNIT_COLORS)];
+    }
+
+    /**
+     * Tahun ajaran tempat jadwal ini berlaku.
+     */
+    public function academicPeriod(): BelongsTo
+    {
+        return $this->belongsTo(AcademicPeriod::class);
+    }
+
+    /**
+     * Fakultas / unit (master `units`) pemilik jadwal ini (opsional).
+     */
+    public function unit(): BelongsTo
+    {
+        return $this->belongsTo(Unit::class);
+    }
+
+    /**
+     * Kelas / ruangan (master `rooms`) yang dipakai jadwal ini.
+     */
+    public function room(): BelongsTo
+    {
+        return $this->belongsTo(Room::class);
+    }
+
+    /**
+     * Index hari untuk kalender (0 = Minggu).
+     */
+    public function dayIndex(): int
+    {
+        return self::DAY_INDEX[$this->day_of_week] ?? 1;
+    }
+
+    /**
+     * Event kalender bertanggal konkret untuk rentang tanggal tertentu.
+     *
+     * • Rentang otomatis DIPOTONG pada tahun ajaran jadwal ini, supaya
+     *   jadwal tidak "bocor" tampil di tahun ajaran berikutnya.
+     * • Waktu dikirim tanpa offset (waktu lokal browser) supaya tampil
+     *   persis seperti yang dimasukkan.
+     *
+     * @param  \DateTimeInterface|string  $rangeStart
+     * @param  \DateTimeInterface|string  $rangeEnd
+     * @return array<int, array<string, mixed>>
+     */
+    public function calendarEvents($rangeStart, $rangeEnd): array
+    {
+        $from = Carbon::parse($rangeStart)->startOfDay();
+        $until = Carbon::parse($rangeEnd)->endOfDay();
+
+        $periodStart = $this->academicPeriod?->start_date;
+        $periodEnd = $this->academicPeriod?->end_date;
+
+        if ($periodStart && $from->lt($periodStart)) {
+            $from = $periodStart->copy()->startOfDay();
+        }
+
+        if ($periodEnd && $until->gt($periodEnd)) {
+            $until = $periodEnd->copy()->endOfDay();
+        }
+
+        if ($from->gte($until)) {
+            return [];
+        }
+
+        // Warna event per fakultas / unit (netral bila tanpa fakultas).
+        $color = self::unitColor($this->unit_id);
+
+        $roomCode = $this->room?->code ?? '-';
+        $roomLabel = $this->room
+            ? trim(($this->room->name_building ?? '') . ' (Code: ' . $roomCode . ')')
+            : '-';
+
+        $startTime = $this->start_time->format('H:i:s');
+        $endTime = $this->end_time->format('H:i:s');
+        $timeLabel = $this->start_time->format('H:i') . ' – ' . $this->end_time->format('H:i');
+        $dayLabel = ucfirst($this->day_of_week);
+        $lastDay = $until->copy()->startOfDay();
+
+        // Majukan kursor ke hari pertama yang cocok dengan `day_of_week`.
+        $cursor = $from->copy();
+
+        while ($cursor->dayOfWeek !== $this->dayIndex()) {
+            if ($cursor->gte($lastDay)) {
+                return [];
+            }
+
+            $cursor->addDay();
+        }
+
+        $events = [];
+
+        for (; $cursor->lte($lastDay); $cursor->addDays(7)) {
+            $events[] = [
+                'id'              => $this->id . '-' . $cursor->format('Ymd'),
+                'title'           => $this->course,
+                'start'           => $cursor->copy()->setTimeFromTimeString($startTime)->format('Y-m-d\TH:i:s'),
+                'end'             => $cursor->copy()->setTimeFromTimeString($endTime)->format('Y-m-d\TH:i:s'),
+                'backgroundColor' => $color['bg'],
+                'textColor'       => $color['fg'],
+                'borderColor'     => $color['border'],
+                'extendedProps'   => [
+                    'schedule_id' => $this->id,
+                    'course'      => $this->course,
+                    'unit'        => $this->unit?->name,
+                    'lecturer'    => $this->lecturer,
+                    'room_code'   => $roomCode,
+                    'room'        => $roomLabel,
+                    'day'         => $dayLabel,
+                    'time'        => $timeLabel,
+                ],
+            ];
+        }
+
+        return $events;
+    }
+}

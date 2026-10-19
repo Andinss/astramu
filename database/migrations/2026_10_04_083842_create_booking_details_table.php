@@ -14,7 +14,6 @@ return new class extends Migration
         Schema::create('booking_details', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('booking_id')->constrained('bookings')->onDelete('cascade');
-            $table->foreignUuid('facility_room_id')->constrained('facility_rooms')->onDelete('cascade');
             $table->integer('quantity');
             $table->string('handed_by')->nullable();
             $table->timestamp('handed_at')->nullable();

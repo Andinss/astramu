@@ -56,6 +56,16 @@ class Permission extends Model
             'icon' => 'ri-calendar-line',
             'description' => 'Peminjaman ruang & alat',
         ],
+        'schedule' => [
+            'label' => 'Jadwal',
+            'icon' => 'ri-calendar-todo-line',
+            'description' => 'Jadwal kuliah per tahun ajaran',
+        ],
+        'academic-periods' => [
+            'label' => 'Tahun Ajaran',
+            'icon' => 'ri-calendar-2-line',
+            'description' => 'Periode / tahun ajaran akademik',
+        ],
         'rooms' => [
             'label' => 'Ruangan',
             'icon' => 'ri-door-open-line',

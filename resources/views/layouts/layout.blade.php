@@ -9,6 +9,21 @@
 
     <title>@yield('title', 'AstraMU')</title>
 
+    <script>
+        // Pasang class `sidebar-open` SEBELUM body di-render supaya sidebar
+        // desktop langsung tampil terbuka tanpa animasi "nutup ke terbuka".
+        // Mobile tetap overlay tertutup.
+        (function () {
+            try {
+                if (window.innerWidth >= 1024) {
+                    document.documentElement.classList.add('sidebar-open');
+                }
+            } catch (e) {
+                document.documentElement.classList.add('sidebar-open');
+            }
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
@@ -36,19 +51,6 @@
     </div>
 
     {!! ToastMagic::scripts() !!}
-    <script>
-        // Terapkan status sidebar sebelum render supaya tidak ada "flash"
-        // sidebar tertutup / terbuka saat halaman dimuat.
-        (function () {
-            try {
-                if (localStorage.getItem('astramu:sidebar') !== 'closed' && window.innerWidth >= 1024) {
-                    document.documentElement.classList.add('sidebar-open');
-                }
-            } catch (e) {
-                document.documentElement.classList.add('sidebar-open');
-            }
-        })();
-    </script>
     @stack('scripts')
 </body>
 

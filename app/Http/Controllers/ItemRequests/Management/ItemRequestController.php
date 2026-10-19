@@ -32,9 +32,7 @@ class ItemRequestController extends Controller
         return view('item-requests.management.show', compact('itemRequest'));
     }
 
-    /**
-     * Setujui / tolak pengajuan.
-     */
+
     public function approve(Request $request, ItemRequest $itemRequest)
     {
         try {
@@ -68,21 +66,4 @@ class ItemRequestController extends Controller
         }
     }
 
-    /**
-     * Hapus pengajuan (hanya status Pending, konsisten dengan sisi user).
-     */
-    public function destroy(ItemRequest $itemRequest)
-    {
-        if ($itemRequest->status !== 'Pending') {
-            ToastMagic::error('Gagal Menghapus', 'Hanya pengajuan dengan status Pending yang dapat dihapus.');
-
-            return redirect()->route('data-item-request');
-        }
-
-        $itemRequest->delete();
-
-        ToastMagic::success('Berhasil', 'Pengajuan "' . $itemRequest->code . '" berhasil dihapus.');
-
-        return redirect()->route('data-item-request');
-    }
 }

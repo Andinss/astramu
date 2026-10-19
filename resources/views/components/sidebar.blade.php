@@ -2,7 +2,7 @@
     class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-50 flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-h-0 flex-1">
         <!-- Logo & Brand -->
-        <div class="h-20 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+        <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
             <a class="flex items-center gap-3 min-w-0 h-full" href="{{ route('dashboard') }}">
                 <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-9" 
                     src="{{ asset('logo/logo.png') }}">
@@ -59,18 +59,31 @@
                     ],
                     [
                         'module' => 'bookings',
-                        'label' => 'Reservesi',
+                        'label' => 'Peminjaman',
                         'icon' => 'ri-calendar-line',
                         'route' => 'data-booking',
                         'match' => ['data-booking', 'booking.create', 'booking.detail'],
                     ],
                     [
-                        'module' => 'log-audits',
-                        'label' => 'Fasilitas',
-                        'icon' => 'ri-home-office-line',
-                        'route' => 'data-facility',
-                        'match' => ['data-facility', 'facility.create'],
+                        'module' => 'schedule',
+                        'label' => 'Jadwal',
+                        'icon' => 'ri-calendar-todo-line',
+                        'route' => 'data-schedule',
+                        'match' => ['data-schedule'],
                     ],
+                    [
+                        'module' => 'academic-periods',
+                        'label' => 'Tahun Ajaran',
+                        'icon' => 'ri-calendar-2-line',
+                        'route' => 'data-academic-period',
+                        'match' => [
+                            'data-academic-period',
+                            'academic-period.create',
+                            'academic-period.show',
+                            'academic-period.edit',
+                        ],
+                    ],
+             
                     [
                         'module' => 'rooms',
                         'label' => 'Ruangan',
@@ -85,13 +98,7 @@
                         'route' => 'data-complaint',
                         'match' => ['data-complaint', 'complaint.create'],
                     ],
-                    [
-                        'module' => 'categories',
-                        'label' => 'Kategori',
-                        'icon' => 'ri-list-check-2',
-                        'route' => 'data-category',
-                        'match' => ['data-category', 'category.create'],
-                    ],
+      
                     [
                         'module' => 'archives',
                         'label' => 'Arsip Surat',

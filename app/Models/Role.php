@@ -16,6 +16,14 @@ class Role extends Model
 
     protected $keyType = 'string';
 
+    /**
+     * Route model binding memakai slug peran, bukan uuid.
+     */
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     protected $fillable = [
         'name',
         'slug',
@@ -98,9 +106,7 @@ class Role extends Model
         $this->unsetRelation('permissions');
     }
 
-    /**
-     * Hapus seluruh baris hak akses yang menunjuk ke peran ini.
-     */
+
     public function dropPermissions(): void
     {
         DB::table('role_permissions')->where('role_id', $this->id)->delete();
