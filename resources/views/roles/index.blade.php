@@ -95,24 +95,7 @@
         </div>
     </div>
 
-    @if ($roles->isEmpty())
-        <!-- Empty State -->
-        <div class="bg-white rounded-xl border border-slate-200 p-10 shadow-sm flex flex-col items-center text-center gap-3">
-            <div class="w-14 h-14 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center">
-                <i class="ri-shield-user-line text-[26px]"></i>
-            </div>
-            <div class="flex flex-col gap-1">
-                <span class="text-[15px] font-bold text-slate-900">Belum ada peran</span>
-                <span class="text-[13px] text-slate-500 max-w-md">Mulai dengan membuat peran baru, lalu tentukan
-                    halaman mana saja yang boleh diakses oleh peran tersebut.</span>
-            </div>
-            <a class="inline-flex items-center gap-2 px-4 h-10 bg-blue-600 hover:bg-blue-700 text-white text-[13px] font-semibold rounded-xl shadow-sm transition-all"
-                href="{{ route('role.create') }}">
-                <i class="ri-add-line text-[18px]"></i>
-                <span>Tambah Peran</span>
-            </a>
-        </div>
-    @else
+  
         <table data-table data-search-placeholder="Cari nama peran, lembaga, atau jabatan..."
             data-label="data hak akses" data-total-label="Peran" data-page-size="10" data-page-sizes="10,25,50,100"
             class="w-full text-left border-collapse">
@@ -128,7 +111,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
-                @foreach ($roles as $role)
+                @forelse ($roles as $role)
                     @php
                         $granted = $role->permissions->count();
                         $isAll = $granted === $permissionCount;
@@ -199,10 +182,24 @@
                             </div>
                         </td>
                     </tr>
-                @endforeach
+                @empty
+                  <tr>
+                    <td colspan="7" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data peran</span>
+                                <span class="text-[12px] text-slate-500">Data peran akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>    
+                @endforelse
             </tbody>
         </table>
-    @endif
+ 
 
     <!-- Modal Detail Peran -->
     <div id="detailRoleModal" class="fixed inset-0 z-50 hidden">

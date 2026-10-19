@@ -75,8 +75,8 @@
     </div>
 
 
-    <table data-table data-search-placeholder="Cari kode booking, nama peminjam, atau ruangan..."
-        data-label="data peminjaman" data-total-label="Peminjaman" data-page-size="10" data-page-sizes="10,25,50,100"
+    <table data-table data-search-placeholder="Cari kode arsip, nama surat, atau unit..."
+        data-label="data arsip" data-total-label="Arsip" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>
             <tr
@@ -90,7 +90,7 @@
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
-            @foreach ($archives as $archive)
+            @forelse ($archives as $archive)
                 
             <!-- Row 1 -->
             <tr class="hover:bg-slate-50/60 transition-colors">
@@ -130,7 +130,21 @@
                     </div>
                 </td>
             </tr>
-            @endforeach
+            @empty
+              <tr>
+                    <td colspan="7" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data arsip</span>
+                                <span class="text-[12px] text-slate-500">Data arsip akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 

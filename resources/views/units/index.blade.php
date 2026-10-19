@@ -90,7 +90,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
             <!-- Row 1 -->
-            @foreach ($units as $unit)
+            @forelse ($units as $unit)
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
@@ -155,8 +155,21 @@
                     </div>
                 </td>
             </tr>
-                
-            @endforeach
+            @empty
+                  <tr>
+                    <td colspan="7" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data ruangan</span>
+                                <span class="text-[12px] text-slate-500">Data ruangan akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
 
 
         </tbody>

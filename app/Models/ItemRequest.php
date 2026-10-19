@@ -13,6 +13,11 @@ class ItemRequest extends Model
 
     protected $keyType = 'string';
 
+    public function getRouteKeyName(): string
+    {
+        return 'code';
+    }
+
     protected $fillable = [
     'user_id',
     'unit_id',
@@ -29,6 +34,7 @@ class ItemRequest extends Model
     'urgency_level',
     'status',
     'reference_url',
+    'reject_reason',
 ];
 
     /** Pemilik pengajuan. */

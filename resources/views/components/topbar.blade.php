@@ -9,12 +9,118 @@
 
     <div class="flex items-center gap-4 ml-auto">
         <!-- Tombol Notifikasi -->
-        <button aria-label="Notifikasi"
-            class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors"
-            type="button">
-            <i class="ri-notification-3-line text-[22px]"></i>
-            <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
-        </button>
+        <div class="relative">
+            <button id="notif-menu-button" type="button" aria-controls="notif-menu" aria-expanded="false"
+                aria-haspopup="true" aria-label="Notifikasi"
+                class="relative p-2 rounded-lg text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition-colors">
+                <i class="ri-notification-3-line text-[22px]"></i>
+                <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
+            </button>
+
+            <!-- Dropdown Notifikasi (data dummy) -->
+            <div id="notif-menu"
+                class="hidden absolute right-0 mt-2 w-80 rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden z-50">
+                <!-- Header -->
+                <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
+                    <div class="flex items-center gap-2">
+                        <h3 class="text-sm font-bold text-slate-900">Notifikasi</h3>
+                        <span
+                            class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-amber-100 text-amber-700 text-[10px] font-bold">2</span>
+                    </div>
+                    <button type="button"
+                        class="text-[11px] font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-colors">Tandai
+                        dibaca</button>
+                </div>
+
+                <!-- Daftar -->
+                <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
+                    <a href="#"
+                        class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
+                        <span
+                            class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 bg-amber-50 text-amber-600 border-amber-200">
+                            <i class="ri-time-line text-[18px]"></i>
+                        </span>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <span class="text-[13px] font-semibold text-slate-900 leading-snug">Pengajuan menunggu
+                                persetujuan</span>
+                            <span class="text-[11px] text-slate-500 leading-snug mt-0.5">Pengajuan #REQ-1024 (Laptop)
+                                dari Biro Umum menunggu review Anda.</span>
+                            <span class="text-[10px] text-slate-400 mt-1">5 menit lalu</span>
+                        </div>
+                        <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1.5"></span>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
+                        <span
+                            class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 bg-red-50 text-red-600 border-red-200">
+                            <i class="ri-close-circle-line text-[18px]"></i>
+                        </span>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <span class="text-[13px] font-semibold text-slate-900 leading-snug">Pengajuan
+                                ditolak</span>
+                            <span class="text-[11px] text-slate-500 leading-snug mt-0.5">Pengajuan #REQ-1019 ditolak.
+                                Lihat alasan penolakan.</span>
+                            <span class="text-[10px] text-slate-400 mt-1">1 jam lalu</span>
+                        </div>
+                        <span class="w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1.5"></span>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
+                        <span
+                            class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 bg-blue-50 text-blue-600 border-blue-200">
+                            <i class="ri-checkbox-circle-line text-[18px]"></i>
+                        </span>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <span class="text-[13px] font-semibold text-slate-700 leading-snug">Peminjaman ruangan
+                                disetujui</span>
+                            <span class="text-[11px] text-slate-500 leading-snug mt-0.5">Ruangan R-203 disetujui untuk
+                                20 Okt 2026.</span>
+                            <span class="text-[10px] text-slate-400 mt-1">3 jam lalu</span>
+                        </div>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
+                        <span
+                            class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 bg-orange-50 text-orange-600 border-orange-200">
+                            <i class="ri-stack-line text-[18px]"></i>
+                        </span>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <span class="text-[13px] font-semibold text-slate-700 leading-snug">Stok menipis</span>
+                            <span class="text-[11px] text-slate-500 leading-snug mt-0.5">Persediaan "HVS A4" tersisa 12
+                                rim. Segera restok.</span>
+                            <span class="text-[10px] text-slate-400 mt-1">Kemarin</span>
+                        </div>
+                    </a>
+
+                    <a href="#"
+                        class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
+                        <span
+                            class="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 bg-slate-100 text-slate-600 border-slate-200">
+                            <i class="ri-archive-line text-[18px]"></i>
+                        </span>
+                        <div class="flex flex-col min-w-0 flex-1">
+                            <span class="text-[13px] font-semibold text-slate-700 leading-snug">Arsip surat
+                                ditambahkan</span>
+                            <span class="text-[11px] text-slate-500 leading-snug mt-0.5">Surat dengan kode ARS-0451
+                                berhasil diarsipkan.</span>
+                            <span class="text-[10px] text-slate-400 mt-1">2 hari lalu</span>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Footer -->
+                <div class="p-1.5 border-t border-slate-100">
+                    <a href="#"
+                        class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[13px] font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
+                        <i class="ri-eye-line text-[16px]"></i>
+                        <span>Lihat Semua Notifikasi</span>
+                    </a>
+                </div>
+            </div>
+        </div>
 
         <!-- Divider -->
         <div class="h-6 w-px bg-slate-200"></div>

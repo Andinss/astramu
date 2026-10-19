@@ -194,14 +194,14 @@
                        <td class="py-3.5 px-5 text-right whitespace-nowrap">
                            <div class="inline-flex items-center gap-1 justify-end">
                                <!-- Lihat Detail -->
-                               <a href="{{ route('item-request.show', $itemRequest->id) }}"
+                               <a href="{{ route('my-item-request.show', $itemRequest) }}"
                                    class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
                                    title="Lihat Detail">
                                    <i class="ri-eye-line text-[18px]"></i>
                                </a>
 
                                <!-- Ubah -->
-                               <a href="{{ route('my-item-request.edit', $itemRequest->id) }}"
+                               <a href="{{ route('my-item-request.edit', $itemRequest) }}"
                                    class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
                                    title="Ubah Pengajuan">
                                    <i class="ri-edit-line text-[18px]"></i>
@@ -214,11 +214,18 @@
                    </tr>
 
                @empty
+                 <td colspan="7" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data pengajuan</span>
+                                <span class="text-[12px] text-slate-500">Data pengajuan akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
                @endforelse
-
-               <!-- Row 2 -->
-
-
            </tbody>
        </table>
    @endsection

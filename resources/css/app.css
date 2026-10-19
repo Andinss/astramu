@@ -136,6 +136,44 @@ html:root {
 }
 
 /* ------------------------------------------------------------------
+   Brand AstraMU — kuning emas (teks "ASTRA" di logo) + biru (huruf "U").
+   dipakai untuk fokus field form supaya ada kombinasi warna brand
+   (biru tetap di tombol/aksen, emas untuk fokus input) menggantikan
+   fokus biru bawaan utility Tailwind `focus:border-blue-600`.
+
+   Catatan teknis: Tailwind v4 menaruh utility di `@layer utilities`,
+   sehingga rule di luar layer mana pun (unlayered) selalu menimpanya
+   terlepas dari spesifikitas. Ditambah selector `input:not([...]):focus`
+   ber-spesifikitas (0,2,1) yang menang atas `.focus\:border-blue-600:focus`
+   (0,2,0) — jadi aman meski urutan stylesheet berubah.
+------------------------------------------------------------------ */
+html:root {
+  --brand-gold: #f59e0b;        /* emas utama — border fokus */
+  --brand-gold-strong: #d97706; /* emas pekat — hover/tekan */
+  --brand-gold-ring: rgb(245 158 11 / 0.15); /* glow ring fokus */
+  --brand-blue: #2563eb;        /* biru logo — aksen/tombol */
+}
+
+/* Fokus emas untuk field isian teks: input teks, textarea, select.
+   Checkbox / radio / range / color / file / hidden dikecualikan supaya
+   tampilannya tidak rusak (mis. kotak centang custom). */
+input:not(
+    [type='checkbox'],
+    [type='radio'],
+    [type='range'],
+    [type='color'],
+    [type='file'],
+    [type='submit'],
+    [type='button'],
+    [type='hidden']
+  ):focus,
+textarea:focus,
+select:focus {
+  border-color: var(--brand-gold);
+  box-shadow: 0 0 0 3px var(--brand-gold-ring);
+}
+
+/* ------------------------------------------------------------------
    Toast Magic — hilangkan border saat hover pada tombol-tombol toast
    konfirmasi (class `confirm-toast-btn`: tombol "Batal" dan
    "Ya, Hapus" / "Ya, Lanjutkan" dari btn-confirm-delete dan

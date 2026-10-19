@@ -22,8 +22,8 @@ class RolePermissionSeeder extends Seeder
         $assignments = [
             'SuperAdmin' => null,
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests', 'my-item-requests'],
-            'Admin Akademik' => ['dashboard', 'bookings', 'rooms', 'archives', 'my-item-requests'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'archives', 'log-audits', 'my-item-requests'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'schedule', 'complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
             'Dosen' => ['dashboard', 'bookings', 'my-item-requests'],
             'Auditor' => ['dashboard', 'inventories', 'complaints', 'log-audits', 'my-item-requests'],
         ];

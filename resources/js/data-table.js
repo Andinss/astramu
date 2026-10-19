@@ -12,8 +12,10 @@ function enhanceTable(table) {
     if (!tbody) return;
 
     // Snapshot baris data asli (baris <tr> yang punya minimal satu <td>).
-    const rows = Array.from(tbody.querySelectorAll('tr')).filter((tr) =>
-        tr.querySelector('td')
+    // Baris pesan/empty-state dari Blade (sel memakai colspan) dikecualikan
+    // supaya tidak ikut dihitung sebagai data — "Total: 1" padahal kosong.
+    const rows = Array.from(tbody.querySelectorAll('tr')).filter(
+        (tr) => tr.querySelector('td') && !tr.querySelector('td[colspan]')
     );
 
     const parseSizes = (raw) =>
@@ -269,7 +271,10 @@ function draw(tbody, table, rows, cfg, state, els, render) {
     });
 
     removeEmptyRow(tbody);
-    if (total === 0) {
+    // Pesan "Tidak ada data yang cocok" hanya muncul saat sedang mencari
+    // (q aktif) dan tidak ada hasil. Bila tabel memang kosong dari awal
+    // tanpa pencarian, biarkan kosong — tidak perlu pesan.
+    if (total === 0 && q) {
         tbody.appendChild(buildEmptyRow(table));
     }
 

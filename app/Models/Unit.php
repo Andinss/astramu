@@ -13,6 +13,11 @@ class Unit extends Model
 
     protected $keyType = 'string';
 
+    public function getRouteKeyName(): string
+    {
+        return 'code_unit';
+    }
+
     protected $fillable = ['name', 'code_unit', 'description', 'is_active'];
 
     public function users()

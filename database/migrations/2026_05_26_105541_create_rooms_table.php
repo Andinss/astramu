@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string('name_building');
             $table->decimal('width', 10, 2)->unsigned();
             $table->decimal('height', 10, 2)->unsigned();
+            $table->decimal('length', 10, 2)->unsigned();
             $table->integer('chair_total')->unsigned()->default(0);
             $table->string('image_room')->nullable();
             $table->boolean('is_active')->default(true);

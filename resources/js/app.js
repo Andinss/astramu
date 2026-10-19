@@ -1,5 +1,6 @@
 import './bootstrap';
 import './data-table';
+import './schedule-calendar';
 import ApexCharts from 'apexcharts';
 
 window.ApexCharts = ApexCharts;
@@ -10,9 +11,10 @@ window.ApexCharts = ApexCharts;
    Seluruh state sidebar disimpan sebagai satu class `sidebar-open` pada
    <html>. Sidebar, topbar, dan offset konten diatur lewat CSS di
    resources/css/app.css, jadi ketiganya tidak akan pernah tidak sinkron.
+   State tutup TIDAK diingat antar refresh — default desktop selalu
+   terbuka (lihat inline script di layouts/layout.blade.php).
 ------------------------------------------------------------------ */
 
-const SIDEBAR_KEY = 'astramu:sidebar';
 const DESKTOP_BREAKPOINT = 1024;
 
 const root = document.documentElement;
@@ -22,16 +24,8 @@ const backdrop = document.getElementById('app-backdrop');
 if (sidebar) {
     const isOpen = () => root.classList.contains('sidebar-open');
 
-    const setOpen = (open, { persist = true } = {}) => {
+    const setOpen = (open) => {
         root.classList.toggle('sidebar-open', open);
-
-        if (persist) {
-            try {
-                localStorage.setItem(SIDEBAR_KEY, open ? 'open' : 'closed');
-            } catch (e) {
-                /* localStorage tidak tersedia (mis. mode privat) */
-            }
-        }
 
         document.querySelectorAll('[data-sidebar-toggle]').forEach((button) => {
             button.setAttribute('aria-expanded', String(open));
@@ -50,16 +44,15 @@ if (sidebar) {
         backdrop.addEventListener('click', () => setOpen(false));
     }
 
-    // Sembunyikan sidebar otomatis saat layar mengecil (tanpa menimpa
-    // preferensi sidebar di desktop).
+    // Sembunyikan sidebar otomatis saat layar mengecil.
     window.addEventListener('resize', () => {
         if (window.innerWidth < DESKTOP_BREAKPOINT && isOpen()) {
-            setOpen(false, { persist: false });
+            setOpen(false);
         }
     });
 
     // Sinkronkan aria-expanded dengan state yang sudah dipasang inline.
-    setOpen(isOpen(), { persist: false });
+    setOpen(isOpen());
 
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape' && isOpen()) {
@@ -97,6 +90,46 @@ if (profileButton && profileMenu) {
     document.addEventListener('keydown', (event) => {
         if (event.key === 'Escape') {
             closeMenu();
+        }
+    });
+}
+
+/* ------------------------------------------------------------------
+   Dropdown notifikasi (lonceng di topbar)
+   Meniru pola dropdown profil: toggle saat diklik, tutup saat klik
+   di luar panel atau menekan Escape.
+------------------------------------------------------------------ */
+
+const notifButton = document.getElementById('notif-menu-button');
+const notifMenu = document.getElementById('notif-menu');
+
+if (notifButton && notifMenu) {
+    const closeNotif = () => {
+        notifMenu.classList.add('hidden');
+        notifButton.setAttribute('aria-expanded', 'false');
+    };
+
+    notifButton.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const willOpen = notifMenu.classList.contains('hidden');
+        notifMenu.classList.toggle('hidden', !willOpen);
+        notifButton.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    // Cegah panel tertutup saat klik di dalamnya.
+    notifMenu.addEventListener('click', (event) => {
+        event.stopPropagation();
+    });
+
+    document.addEventListener('click', (event) => {
+        if (!notifMenu.contains(event.target) && !notifButton.contains(event.target)) {
+            closeNotif();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+            closeNotif();
         }
     });
 }

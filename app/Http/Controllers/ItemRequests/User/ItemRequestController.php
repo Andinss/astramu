@@ -16,13 +16,20 @@ class ItemRequestController extends Controller
     {
         $user = Auth::user();
         $userId = $user->id;
-        // Sisi user hanya melihat pengajuan miliknya sendiri.
         $itemRequests = ItemRequest::with(['unit', 'user'])
             ->where('user_id', $userId)
             ->latest()
             ->get();
 
         return view('item-requests.user.index', compact('itemRequests'));
+    }
+        public function show(ItemRequest $itemRequest)
+    {
+
+    abort_if($itemRequest->user_id !== Auth::id(), 403);
+    $itemRequest->load(['unit', 'user']);
+
+    return view('item-requests.user.show', compact('itemRequest'));
     }
 
     public function create()

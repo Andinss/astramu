@@ -18,6 +18,11 @@ class User extends Authenticatable
 
     protected $keyType = 'string';
 
+    public function getRouteKeyName(): string
+    {
+        return 'code_user';
+    }
+
     /**
      * The attributes that are mass assignable.
      *
@@ -71,10 +76,7 @@ class User extends Authenticatable
         return $this->hasMany(Room::class, 'user_id','id');
     }
     
-    public function facility()
-    {
-        return $this->hasMany(Facility::class, 'user_id','id');
-    }
+ 
 
     public function unit()
     {

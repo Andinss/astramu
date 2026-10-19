@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Facility;
 use App\Models\Room;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
@@ -14,20 +13,18 @@ class RoomController extends Controller
 {
     public function index()
     {
-        $rooms = Room::with('facilities')->latest()->get();
+        $rooms = Room::withCount('inventories')->latest()->get();
         return view('rooms.index', compact('rooms'));
     }
     public function create()
     {
-        $facilities = Facility::all();
         return view(
             'rooms.create',
             [
                 'action' => route('room.store'),
                 'method' => 'POST',
                 'room' => null,
-            ],
-            compact('facilities'),
+            ]
         );
     }
     public function store(Request $request)
@@ -43,18 +40,16 @@ class RoomController extends Controller
                 'name_building' => 'required|string|max:255',
                 'width' => 'required|numeric|min:0',
                 'height' => 'required|numeric|min:0',
+                'length' => 'required|numeric|min:0',
                 'chair_total' => 'required|integer|min:0',
                 'image_room' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-                'facilities' => 'required|array|min:1',
-                'facilities.*' => 'exists:facilities,id',
                 'is_active' => 'required|boolean',
             ]);
             if ($request->hasFile('image_room')) {
                 $data['image_room'] = $request->file('image_room')->store('room-img');
             }
             $data['user_id'] = $userId;
-            $room = Room::create($data);
-            $room->syncFacilities($data['facilities']);
+            Room::create($data);
             ToastMagic::success('Success', 'Berhasil Membuat Data Pengguna !');
             return redirect()->route('data-room');
         } catch (ValidationException $e) {
@@ -67,15 +62,13 @@ class RoomController extends Controller
 
     public function edit(Room $room)
     {
-        $facilities = Facility::all();
         return view(
             'rooms.edit',
             [
                 'action' => route('room.update', $room),
                 'method' => 'PUT',
                 'room' => $room,
-            ],
-            compact('facilities'),
+            ]
         );
     }
 
@@ -89,10 +82,9 @@ class RoomController extends Controller
                 'name_building' => 'required|string|max:255',
                 'width' => 'required|numeric|min:0',
                 'height' => 'required|numeric|min:0',
+                'length' => 'required|numeric|min:0',
                 'chair_total' => 'required|integer|min:0',
                 'image_room' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
-                'facilities' => 'required|array|min:1',
-                'facilities.*' => 'exists:facilities,id',
                 'is_active' => 'required|boolean',
             ];
 
@@ -105,7 +97,6 @@ class RoomController extends Controller
                 $validatedData['image_room'] = $request->file('image_room')->store('room-img');
             }
             $room->update($validatedData);
-            $room->syncFacilities($validatedData['facilities']);
 
             ToastMagic::success('Success', 'Berhasil Memperbarui Data Ruangan !');
 
@@ -116,13 +107,6 @@ class RoomController extends Controller
             ToastMagic::error('Validasi Gagal', $message);
 
             return back()->withErrors($e->validator)->withInput();
-        } catch (ValidationException $e) {
-            $errors = $e->validator->errors()->all();
-            $message = implode("\n", $errors);
-            ToastMagic::error('Validasi Gagal', $message);
-            ToastMagic::error('Error', 'Terjadi kesalahan saat memperbarui data. Coba lagi!');
-
-            return back()->withInput();
         }
     }
 
@@ -149,8 +133,8 @@ class RoomController extends Controller
     {
         $room->update(['is_active' => !$room->is_active]);
 
-        ToastMagic::success('Berhasil', 'Ruangan "' . $room->name . '" berhasil ' . ($room->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.');
+        ToastMagic::success('Berhasil', 'Ruangan "' . $room->name_building . '" berhasil ' . ($room->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.');
 
-        return redirect()->route('data-user');
+        return redirect()->route('data-room');
     }
 }
