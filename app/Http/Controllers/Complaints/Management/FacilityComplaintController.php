@@ -33,10 +33,17 @@ class FacilityComplaintController extends Controller
             $rules = [
                 'status'         => 'required|in:Pending,In Progress,Completed,Rejected',
                 'message_admin'  => 'nullable|string|max:1000',
-                'image_response' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'image_response' => 'required_if:status,Completed|nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
-            $validatedData = $request->validate($rules);
+            $messages = [
+                'image_response.required_if' => 'Foto bukti perbaikan wajib diunggah jika status diubah menjadi Completed.',
+                'image_response.image'       => 'File yang diunggah harus berupa gambar.',
+                'image_response.mimes'       => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+                'image_response.max'         => 'Ukuran gambar maksimal 5 MB.',
+            ];
+
+            $validatedData = $request->validate($rules, $messages);
 
             if ($request->hasFile('image_response')) {
                 if ($complaint->image_response) {

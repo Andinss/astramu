@@ -72,11 +72,11 @@
                     
                     <div>
                         <label class="block text-[12px] font-semibold text-slate-700 mb-1.5">Ubah Status</label>
-                        <select name="status" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                            <option value="Pending" @selected($complaint->status === 'Pending')>Pending</option>
-                            <option value="In Progress" @selected($complaint->status === 'In Progress')>In Progress</option>
-                            <option value="Completed" @selected($complaint->status === 'Completed')>Completed</option>
-                            <option value="Rejected" @selected($complaint->status === 'Rejected')>Rejected</option>
+                        <select name="status" id="statusSelect" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                            <option value="Pending" @selected(old('status', $complaint->status) === 'Pending')>Pending</option>
+                            <option value="In Progress" @selected(old('status', $complaint->status) === 'In Progress')>In Progress</option>
+                            <option value="Completed" @selected(old('status', $complaint->status) === 'Completed')>Completed</option>
+                            <option value="Rejected" @selected(old('status', $complaint->status) === 'Rejected')>Rejected (Ditolak)</option>
                         </select>
                     </div>
 
@@ -86,31 +86,34 @@
                     </div>
 
                     <!-- Dropzone Upload -->
-                    <div class="flex flex-col gap-4" data-image-upload data-image-alt="Foto Perbaikan">
-                        @if ($complaint->image_response)
-                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <img alt="Bukti Perbaikan" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" src="{{ asset('storage/' . $complaint->image_response) }}">
-                                    <div class="flex flex-col min-w-0">
-                                        <span class="text-[13px] font-semibold text-slate-900 truncate">{{ basename($complaint->image_response) }}</span>
-                                        <span class="text-[11px] text-slate-500">Foto saat ini • Akan diganti jika upload baru</span>
+                    <div id="uploadResponseContainer" class="flex flex-col gap-4 {{ old('status', $complaint->status) === 'Completed' ? '' : 'hidden' }}">
+                        <div class="flex flex-col gap-4" data-image-upload data-image-alt="Foto Perbaikan">                          
+                            @if ($complaint->image_response)
+                                <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <img alt="Bukti Perbaikan" class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0" src="{{ asset('storage/' . $complaint->image_response) }}">
+                                        <div class="flex flex-col min-w-0">
+                                            <span class="text-[13px] font-semibold text-slate-900 truncate">{{ basename($complaint->image_response) }}</span>
+                                            <span class="text-[11px] text-slate-500">Foto saat ini • Akan diganti jika upload baru</span>
+                                        </div>
                                     </div>
                                 </div>
-                            </div>
-                        @endif
+                            @endif
 
-                        <label class="p-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_response') border-red-400 @enderror" data-image-dropzone>
-                            <input accept="image/*" class="hidden" id="imageResponse" name="image_response" type="file" data-image-input/>
-                            <i class="ri-upload-cloud-2-line text-[24px] text-slate-500 group-hover:text-blue-700 transition-colors mb-1"></i>
-                            <p class="text-[12px] font-semibold text-slate-900">
-                                Unggah Bukti Perbaikan
-                            </p>
-                            <span class="text-[10px] text-slate-500 mt-0.5">JPG, PNG, WEBP (Maks 5 MB)</span>
-                        </label>
-                        
-                        @error('image_response')
-                            <span class="text-[11px] text-red-600 block">{{ $message }}</span>
-                        @enderror
+                            <label class="p-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_response') border-red-400 @enderror" data-image-dropzone>
+                                <input accept="image/*" class="hidden" id="imageResponse" name="image_response" type="file" data-image-input/>
+                                <i class="ri-upload-cloud-2-line text-[24px] text-slate-500 group-hover:text-blue-700 transition-colors mb-1"></i>
+                                <p class="text-[12px] font-semibold text-slate-900">
+                                    Unggah Bukti Perbaikan <span class="text-red-500">*</span>
+                                </p>
+                                <span class="text-[10px] text-slate-500 mt-0.5">Wajib diisi jika status Completed</span>
+                            </label>
+                            
+                            @error('image_response')
+                                <span class="text-[11px] text-red-600 block">{{ $message }}</span>
+                            @enderror
+                        </div>
+
                     </div>
 
                     <button type="submit" class="w-full h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm">
@@ -125,4 +128,26 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const statusSelect = document.getElementById('statusSelect');
+            const uploadContainer = document.getElementById('uploadResponseContainer');
+            const fileInput = document.getElementById('imageResponse');
+
+            function toggleUpload() {
+                if (statusSelect.value === 'Completed') {
+                    uploadContainer.classList.remove('hidden');
+                    fileInput.removeAttribute('disabled'); 
+                } else {
+                    uploadContainer.classList.add('hidden');
+                    fileInput.value = ''; 
+                }
+            }
+
+            toggleUpload();
+
+            statusSelect.addEventListener('change', toggleUpload);
+        });
+    </script>
 @endsection

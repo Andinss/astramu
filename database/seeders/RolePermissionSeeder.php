@@ -18,7 +18,10 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        // null = seluruh izin yang tersedia.
+        // Daftar modul yang tidak boleh diakses oleh Admin (karena ini untuk User)
+        $userOnlyModules = ['my-complaints'];
+
+        // null = seluruh izin yang tersedia, KECUALI modul khusus user.
         $assignments = [
             'SuperAdmin' => null,
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests', 'my-item-requests'],
@@ -40,7 +43,7 @@ class RolePermissionSeeder extends Seeder
             $permissionQuery = DB::table('permissions');
 
             if ($modules === null) {
-                $permissions = $permissionQuery->get();
+                $permissions = $permissionQuery->whereNotIn('module', $userOnlyModules)->get();
             } else {
                 $permissions = $permissionQuery->whereIn('module', $modules)->get();
             }

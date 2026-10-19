@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 @section('content')
     <x-page-header title="Pengaduan Saya" description="Kelola laporan kerusakan sarana dan prasarana Anda."
-        :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Keluhan Saya']]">
+        :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Pengaduan Saya']]">
         <a href="{{ route('my-complaint.create') }}" class="px-4 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
             <i class="ri-add-line text-[18px]"></i>
             <span>Buat Pengaduan</span>
@@ -54,13 +54,13 @@
 
                             <!-- Tombol Hapus (Hanya jika Pending / Rejected) -->
                             @if (in_array($complaint->status, ['Pending', 'Rejected']))
-                                <form action="{{ route('my-complaint.destroy', $complaint) }}" method="POST" class="inline-block" onsubmit="return confirm('Yakin ingin menghapus pengaduan ini?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" title="Hapus Pengaduan">
-                                        <i class="ri-delete-bin-line text-[18px]"></i>
-                                    </button>
-                                </form>
+                                <button type="button" 
+                                    class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" 
+                                    title="Hapus Pengaduan" 
+                                    data-url="{{ route('my-complaint.destroy', $complaint) }}" 
+                                    data-confirm-message="Hapus pengaduan ini beserta seluruh riwayat balasannya?">
+                                    <i class="ri-delete-bin-line text-[18px]"></i>
+                                </button>
                             @endif
                         </div>
                     </td>

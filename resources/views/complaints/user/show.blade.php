@@ -3,7 +3,7 @@
     <x-page-header title="Detail Pengaduan" description="Status dan tanggapan dari laporan Anda."
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('dashboard')],
-            ['label' => 'Keluhan Saya', 'url' => route('data-my-complaint')],
+            ['label' => 'Pengaduan Saya', 'url' => route('data-my-complaint')],
             ['label' => 'Detail'],
         ]" />
 
