@@ -18,14 +18,17 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        // null = seluruh izin yang tersedia.
+        // Daftar modul yang tidak boleh diakses oleh Admin (karena ini untuk User)
+        $userOnlyModules = ['my-complaints'];
+
+        // null = seluruh izin yang tersedia, KECUALI modul khusus user.
         $assignments = [
             'SuperAdmin' => null,
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests', 'my-item-requests'],
             'Admin Akademik' => ['dashboard', 'bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'schedule', 'complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
-            'Dosen' => ['dashboard', 'bookings', 'my-item-requests'],
-            'Auditor' => ['dashboard', 'inventories', 'complaints', 'log-audits', 'my-item-requests'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
+            'Dosen' => ['dashboard', 'bookings', 'my-item-requests', 'my-complaints'],
+            'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests'],
         ];
 
         $now = Carbon::now();
@@ -40,7 +43,7 @@ class RolePermissionSeeder extends Seeder
             $permissionQuery = DB::table('permissions');
 
             if ($modules === null) {
-                $permissions = $permissionQuery->get();
+                $permissions = $permissionQuery->whereNotIn('module', $userOnlyModules)->get();
             } else {
                 $permissions = $permissionQuery->whereIn('module', $modules)->get();
             }

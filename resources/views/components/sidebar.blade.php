@@ -93,12 +93,18 @@
                     ],
                     [
                         'module' => 'complaints',
-                        'label' => 'Keluhan',
+                        'label' => 'Pengaduan Masuk',
                         'icon' => 'ri-error-warning-line',
                         'route' => 'data-complaint',
-                        'match' => ['data-complaint', 'complaint.create'],
+                        'match' => ['data-complaint', 'complaint.show', 'complaint.update'],
                     ],
-      
+                    [
+                        'module' => 'my-complaints',
+                        'label' => 'Pengaduan Saya',
+                        'icon' => 'ri-file-list-3-line',
+                        'route' => 'data-my-complaint',
+                        'match' => ['data-my-complaint', 'my-complaint.create', 'my-complaint.show'],
+                    ],
                     [
                         'module' => 'archives',
                         'label' => 'Arsip Surat',
@@ -138,7 +144,21 @@
 
                 // Sembunyikan menu yang tidak diizinkan permission user.
                 $menu = array_values(
-                    array_filter($menu, fn(array $item) => $authUser && $authUser->hasModule($item['module'])),
+                    array_filter($menu, function(array $item) use ($authUser) {
+                        if (!$authUser) return false;
+
+                        $roleSlug = $authUser->role?->slug; 
+
+                        if ($item['module'] === 'my-complaints' && in_array($roleSlug, ['super-admin', 'admin-sarpras', 'admin-akademik'])) {
+                            return false;
+                        }
+
+                        if ($item['module'] === 'complaints' && in_array($roleSlug, ['dosen', 'pimpinan', 'auditor'])) {
+                            return false;
+                        }
+
+                        return $authUser->hasModule($item['module']);
+                    })
                 );
             @endphp
 

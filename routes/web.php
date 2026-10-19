@@ -9,6 +9,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ItemRequests\Management\ItemRequestController as ManagementItemRequestController;
 use App\Http\Controllers\ItemRequests\User\ItemRequestController as UserItemRequestController;
+use App\Http\Controllers\Complaints\Management\FacilityComplaintController as ManagementComplaintController;
+use App\Http\Controllers\Complaints\User\FacilityComplaintController as UserComplaintController;
 use App\Http\Controllers\LetterArchiveController;
 use App\Http\Controllers\LogAuditController;
 use App\Http\Controllers\PermissionController;
@@ -189,14 +191,35 @@ Route::prefix('dashboard')
             ->middleware('permission:rooms.delete')
             ->name('room.destroy');
 
-
-        // Complaint
-        Route::get('/complaints', [ComplaintController::class, 'index'])
+        // Complaint (Management / Admin)
+        Route::get('/complaints', [ManagementComplaintController::class, 'index'])
             ->middleware('permission:complaints.view')
             ->name('data-complaint');
-        Route::get('/complaints/create', [ComplaintController::class, 'create'])
-            ->middleware('permission:complaints.create')
-            ->name('complaint.create');
+        Route::get('/complaints/{complaint}', [ManagementComplaintController::class, 'show'])
+            ->middleware('permission:complaints.view')
+            ->name('complaint.show');
+        Route::put('/complaints/{complaint}', [ManagementComplaintController::class, 'update'])
+            ->middleware('permission:complaints.update')
+            ->name('complaint.update');
+
+        // Complaint (User)
+        Route::prefix('my-complaint')->group(function () {
+            Route::get('/', [UserComplaintController::class, 'index'])
+                ->middleware('permission:my-complaints.view')
+                ->name('data-my-complaint');
+            Route::get('/create', [UserComplaintController::class, 'create'])
+                ->middleware('permission:my-complaints.create')
+                ->name('my-complaint.create');
+            Route::post('/', [UserComplaintController::class, 'store'])
+                ->middleware('permission:my-complaints.create')
+                ->name('my-complaint.store');
+            Route::get('/{complaint}', [UserComplaintController::class, 'show'])
+                ->middleware('permission:my-complaints.view')
+                ->name('my-complaint.show');
+            Route::delete('/{complaint}', [UserComplaintController::class, 'destroy'])
+                ->middleware('permission:my-complaints.view') // atau permission:my-complaints.create
+                ->name('my-complaint.destroy');
+        });
 
         // Permission
         Route::get('/permissions', [PermissionController::class, 'index'])

@@ -14,8 +14,12 @@ return new class extends Migration
         Schema::create('facility_complaints', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
-            $table->text('complaint');
-            $table->enum('status', ['Pending', 'In Progress', 'Resolved'])->default('Pending');
+            $table->foreignUuid('unit_id')->constrained('units')->onDelete('cascade');
+            $table->foreignUuid('room_id')->constrained('rooms')->onDelete('cascade');
+            $table->string('code')->unique();
+            $table->text('message_user');
+            $table->text('message_admin')->nullable();
+            $table->enum('status', ['Pending', 'In Progress', 'Completed', 'Rejected'])->default('Pending');
             $table->string('image_complaint')->nullable();
             $table->string('image_response')->nullable();
             $table->timestamps();
