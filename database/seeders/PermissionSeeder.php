@@ -29,7 +29,8 @@ class PermissionSeeder extends Seeder
             'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete']],
             'facilities' => ['label' => 'Fasilitas', 'actions' => ['view', 'create', 'edit', 'delete']],
             'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'complaints' => ['label' => 'Keluhan', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update']],
+            'my-complaints' => ['label' => 'Keluhan Saya', 'actions' => ['view', 'create', 'delete']],
             'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete']],
             'roles' => ['label' => 'Peran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'permissions' => ['label' => 'Izin', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -45,7 +46,8 @@ class PermissionSeeder extends Seeder
             'create' => 'Tambah',
             'edit' => 'Ubah',
             'delete' => 'Hapus',
-            'approve' => 'Approve  ',
+            'approve' => 'Approve',
+            'update' => 'Tindak Lanjut',
         ];
 
         $permissions = [];
@@ -57,7 +59,7 @@ class PermissionSeeder extends Seeder
                     'name' => $module . '.' . $action,
                     'module' => $module,
                     'display_name' => $actionLabels[$action] . ' ' . $config['label'],
-                    'action' => $action . '_' . $module,
+                    'action' => $action . '_' . str_replace('-', '_', $module),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];

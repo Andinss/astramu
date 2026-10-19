@@ -93,12 +93,18 @@
                     ],
                     [
                         'module' => 'complaints',
-                        'label' => 'Keluhan',
+                        'label' => 'Keluhan Masuk',
                         'icon' => 'ri-error-warning-line',
                         'route' => 'data-complaint',
-                        'match' => ['data-complaint', 'complaint.create'],
+                        'match' => ['data-complaint', 'complaint.show', 'complaint.update'],
                     ],
-      
+                    [
+                        'module' => 'my-complaints',
+                        'label' => 'Keluhan Saya',
+                        'icon' => 'ri-file-list-3-line',
+                        'route' => 'data-my-complaint',
+                        'match' => ['data-my-complaint', 'my-complaint.create', 'my-complaint.show'],
+                    ],
                     [
                         'module' => 'archives',
                         'label' => 'Arsip Surat',

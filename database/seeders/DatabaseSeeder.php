@@ -26,17 +26,19 @@ class DatabaseSeeder extends Seeder
 
         $adminRole = DB::table('roles')->where('name', 'SuperAdmin')->first();
 
-        DB::table('users')->insert([
-            'id' => Str::uuid(),
-            'role_id' => $adminRole->id,
-            'name' => 'Administrator',
-            'username' => 'Adminastramu',
-            'code_user' => '00012026',
-            'email' => 'admin@example.com',
-            'email_verified_at' => Carbon::now(),
-            'password' => Hash::make('@dmin@stramu2026'),
-            'created_at' => Carbon::now(),
-            'updated_at' => Carbon::now(),
-        ]);
+        DB::table('users')->updateOrInsert(
+            ['username' => 'Adminastramu'],
+            [
+                'id' => Str::uuid(),
+                'role_id' => $adminRole->id,
+                'name' => 'Administrator',
+                'code_user' => '00012026',
+                'email' => 'admin@example.com',
+                'email_verified_at' => Carbon::now(),
+                'password' => Hash::make('@dmin@stramu2026'),
+                'created_at' => Carbon::now(),
+                'updated_at' => Carbon::now(),
+            ]
+        );
     }
 }
