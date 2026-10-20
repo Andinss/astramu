@@ -67,7 +67,17 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="py-16 px-5 text-center text-slate-500">Belum ada pengaduan.</td>
+                    <td colspan="6" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-chat-3-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data pengaduan</span>
+                                <span class="text-[12px] text-slate-500">Data pengaduan akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
                 </tr>
             @endforelse
         </tbody>

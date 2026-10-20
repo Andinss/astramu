@@ -94,14 +94,14 @@
                     [
                         'module' => 'complaints',
                         'label' => 'Pengaduan Masuk',
-                        'icon' => 'ri-error-warning-line',
+                        'icon' => 'ri-customer-service-2-line',
                         'route' => 'data-complaint',
                         'match' => ['data-complaint', 'complaint.show', 'complaint.update'],
                     ],
                     [
                         'module' => 'my-complaints',
                         'label' => 'Pengaduan Saya',
-                        'icon' => 'ri-file-list-3-line',
+                        'icon' => 'ri-feedback-line',
                         'route' => 'data-my-complaint',
                         'match' => ['data-my-complaint', 'my-complaint.create', 'my-complaint.show'],
                     ],
