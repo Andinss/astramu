@@ -1,241 +1,226 @@
 @extends('layouts.layout')
+
 @section('content')
-    <x-page-header title="" description="" :breadcrumbs="[
-        ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Arsip', 'url' => route('data-archive')],
-        ['label' => 'Detail'],
-    ]" />
+    <x-page-header title="Detail Arsip Surat" description="Informasi lengkap arsip surat dan berkas dokumen."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('dashboard')],
+            ['label' => 'Arsip', 'url' => route('data-archive')],
+            ['label' => 'Detail'],
+        ]" />
+
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Left Column (8 cols): Specifications & Logs -->
+        <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
 
-            <!-- Card Section A: Informasi Barang / Aset -->
+            <!-- Card A: Informasi Surat -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
-                        <h2 class="text-base font-bold text-slate-900">Informasi Barang / Aset</h2>
+                        <h2 class="text-base font-bold text-slate-900">Informasi Surat</h2>
                     </div>
-                    <span
-                        class="font-mono text-xs text-slate-500 bg-white px-2 py-1 border border-slate-200 rounded">KATEGORI-ELK</span>
+                    <span class="font-mono text-xs text-slate-500 bg-white px-2 py-1 border border-slate-200 rounded">
+                        ARSIP-SURAT
+                    </span>
                 </div>
 
                 <div class="p-6">
-                    <div
-                        class="mb-6 pb-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div class="mb-6 pb-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
                         <div class="flex flex-col gap-1">
-                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kode
-                                Inventaris</span>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nomor Surat</span>
                             <div class="flex items-center gap-3">
-                                <span
-                                    class="font-mono text-lg font-bold text-slate-900 tracking-tight">#AST-2024-ELK-0482</span>
-                                <span
-                                    class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Aktif / Siap Pakai
-                                </span>
+                                <span class="font-mono text-lg font-bold text-slate-900 tracking-tight">#{{ $archive->letter_number }}</span>
+                                @if ($archive->letter_file)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Berkas Tersedia
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5"></span>Tanpa Berkas
+                                    </span>
+                                @endif
                             </div>
                         </div>
                         <div class="flex flex-col md:items-end gap-0.5">
-                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nilai
-                                Perolehan</span>
-                            <span class="text-base font-bold text-slate-900 tracking-tight">Rp 14.850.000 <span
-                                    class="text-xs font-normal text-slate-500">(Tahun 2024)</span></span>
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tanggal Arsip</span>
+                            <span class="text-base font-bold text-slate-900 tracking-tight">
+                                {{ $archive->date_archive?->format('d F Y') ?? '-' }}
+                            </span>
                         </div>
                     </div>
 
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
                         <div class="md:col-span-2">
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Barang
-                                Lengkap</dt>
-                            <dd class="text-base font-bold text-slate-900">Proyektor Laser Epson EB-L210W 4500 Lumens</dd>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Judul Surat</dt>
+                            <dd class="text-base font-bold text-slate-900">{{ $archive->letter_title }}</dd>
                         </div>
+
                         <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Kategori Aset
-                            </dt>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal Arsip</dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-device-line text-slate-500 text-sm"></i>Peralatan Elektronik &amp; IT
+                                <i class="ri-calendar-line text-slate-500 text-sm"></i>
+                                {{ $archive->date_archive?->format('d F Y') ?? '-' }}
                             </dd>
                         </div>
+
                         <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nomor Seri
-                                Pabrikan</dt>
-                            <dd
-                                class="font-mono text-sm font-semibold text-slate-800 bg-slate-50 border border-slate-200 px-2 py-1 rounded inline-block">
-                                SN-9821387491-X</dd>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Status Berkas</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                @if ($archive->letter_file)
+                                    <i class="ri-checkbox-circle-line text-emerald-600 text-sm"></i>Tersedia
+                                @else
+                                    <i class="ri-close-circle-line text-slate-500 text-sm"></i>Tidak ada berkas
+                                @endif
+                            </dd>
                         </div>
+
                         <div class="md:col-span-2">
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Merk / Model /
-                                Spesifikasi</dt>
-                            <dd
-                                class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
-                                Epson EB-L210W (Laser 3LCD, WXGA 1280x800, 4500 ANSI Lumens, Contrast Ratio 2.500.000:1,
-                                Dual HDMI, Built-in Wireless LAN, Speaker 16W).</dd>
-                        </div>
-                        <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal Pembelian
-                                / Masuk</dt>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Ditambahkan Oleh</dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-calendar-line text-slate-500 text-sm"></i>24 Oktober 2024
-                            </dd>
-                        </div>
-                        <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Sumber Dana /
-                                Anggaran</dt>
-                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-wallet-line text-amber-600 text-sm"></i>RKAT Universitas Ma'soem 2024
+                                <i class="ri-user-line text-slate-500 text-sm"></i>{{ $archive->user?->name ?? '-' }}
                             </dd>
                         </div>
                     </dl>
                 </div>
             </div>
 
-            <!-- Card Section B: Penempatan & Kondisi Terkini -->
+            <!-- Card B: Berkas Dokumen (dengan preview) -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
-                        <h2 class="text-base font-bold text-slate-900">Penempatan &amp; Kondisi Terkini</h2>
+                        <h2 class="text-base font-bold text-slate-900">Berkas Dokumen</h2>
                     </div>
                     <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i class="ri-verified-badge-line text-emerald-600 text-sm"></i>
-                        Terverifikasi Lapangan
+                        <i class="ri-attachment-2 text-slate-500 text-sm"></i>
+                        {{ $archive->letter_file ? '1 Berkas' : '0 Berkas' }}
                     </span>
                 </div>
 
                 <div class="p-6">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6 mb-5">
-                        <div>
-                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Gedung
-                                &amp; Ruangan</span>
-                            <p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-building-2-line text-blue-600 text-sm"></i>Smart Classroom 201 (Lt. 2)
-                            </p>
-                            <span class="text-xs text-slate-500 block ml-5">Gedung Rektorat Terpadu</span>
-                        </div>
-                        <div>
-                            <span
-                                class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Penanggung
-                                Jawab (PIC)</span>
-                            <p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-id-card-line text-blue-600 text-sm"></i>Ahmad Fauzi, S.Kom
-                            </p>
-                            <span class="text-xs text-slate-500 block ml-5">Biro Sarpras Ma'soem • NIP:
-                                198804152014021003</span>
-                        </div>
-                        <div>
-                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Kondisi
-                                Fisik Saat Ini</span>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white">
-                                <i class="ri-checkbox-circle-line text-sm mr-1"></i>Baik (100% Berfungsi)
-                            </span>
-                        </div>
-                        <div>
-                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Status
-                                Verifikasi</span>
-                            <span class="text-xs text-emerald-700 font-medium flex items-center gap-1.5 mt-1">
-                                <i class="ri-verified-badge-line text-emerald-600 text-sm"></i>Terverifikasi Fisik Lapangan
-                            </span>
-                        </div>
-                    </div>
+                    @if ($archive->letter_file)
+                        @php
+                            $fileName  = basename($archive->letter_file);
+                            $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+                            $isPdf     = $extension === 'pdf';
+                            $fileUrl   = asset('storage/' . $archive->letter_file);
+                        @endphp
 
-                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-start gap-3">
-                        <i class="ri-information-line text-amber-600 mt-0.5"></i>
-                        <div class="text-xs text-slate-600 leading-relaxed">
-                            <strong class="font-semibold text-slate-800 block mb-0.5">Catatan Pemantauan
-                                Terakhir:</strong>Uji kalibrasi lensa dan tes wireless display beroperasi normal tanpa
-                            kendala fisik.
+                        <!-- File Info Bar -->
+                        <div class="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 mb-4">
+                            <div class="flex items-center gap-3 overflow-hidden">
+                                <div class="w-12 h-12 rounded-lg {{ $isPdf ? 'bg-red-50 border-red-200 text-red-600' : 'bg-blue-50 border-blue-200 text-blue-600' }} border flex items-center justify-center shrink-0">
+                                    <i class="{{ $isPdf ? 'ri-file-pdf-2-line' : 'ri-file-word-2-line' }} text-[24px]"></i>
+                                </div>
+                                <div class="flex flex-col min-w-0">
+                                    <span class="text-sm font-semibold text-slate-900 truncate">{{ $fileName }}</span>
+                                    <span class="text-[11px] text-slate-500 uppercase">{{ $extension }} Document</span>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1">
+                                <a href="{{ $fileUrl }}" target="_blank"
+                                    class="p-1.5 text-slate-500 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors"
+                                    title="Buka di tab baru">
+                                    <i class="ri-external-link-line text-[18px]"></i>
+                                </a>
+                                <a href="{{ $fileUrl }}" download
+                                    class="p-1.5 text-slate-500 hover:text-blue-600 rounded-lg hover:bg-slate-100 transition-colors"
+                                    title="Unduh Berkas">
+                                    <i class="ri-download-2-line text-[18px]"></i>
+                                </a>
+                            </div>
                         </div>
-                    </div>
+
+                        <!-- PREVIEW -->
+                        @if ($isPdf)
+                            <!-- PDF: render inline via iframe -->
+                            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100">
+                                <iframe src="{{ $fileUrl }}#toolbar=1&navpanes=0&view=FitH"
+                                    class="w-full h-[600px]" title="Preview {{ $fileName }}">
+                                    <div class="p-8 text-center">
+                                        <p class="text-sm text-slate-600 mb-2">Browser kamu tidak mendukung preview PDF.</p>
+                                        <a href="{{ $fileUrl }}" target="_blank"
+                                            class="inline-flex items-center gap-1.5 text-blue-700 hover:underline text-sm font-semibold">
+                                            <i class="ri-external-link-line"></i> Buka PDF di tab baru
+                                        </a>
+                                    </div>
+                                </iframe>
+                            </div>
+                        @elseif (in_array($extension, ['doc', 'docx']))
+                            <!-- DOC / DOCX: tidak bisa di-preview inline -->
+                            <div class="border border-slate-200 rounded-xl bg-slate-50 p-8 flex flex-col items-center justify-center text-center gap-3">
+                                <div class="w-14 h-14 rounded-full bg-blue-50 border border-blue-200 text-blue-600 flex items-center justify-center">
+                                    <i class="ri-file-word-2-line text-[28px]"></i>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-semibold text-slate-900">Preview tidak tersedia</span>
+                                    <span class="text-xs text-slate-500">Dokumen Word perlu diunduh untuk dilihat.</span>
+                                </div>
+                                <a href="{{ $fileUrl }}" download
+                                    class="mt-2 inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold transition-colors">
+                                    <i class="ri-download-2-line text-[18px]"></i>
+                                    <span>Unduh Dokumen</span>
+                                </a>
+                            </div>
+                        @else
+                            <!-- Tipe file lain -->
+                            <div class="border border-slate-200 rounded-xl bg-slate-50 p-8 flex flex-col items-center justify-center text-center gap-3">
+                                <div class="w-14 h-14 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center">
+                                    <i class="ri-file-unknow-line text-[28px]"></i>
+                                </div>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-semibold text-slate-900">Preview tidak tersedia</span>
+                                    <span class="text-xs text-slate-500">Format file ini tidak dapat ditampilkan langsung.</span>
+                                </div>
+                                <a href="{{ $fileUrl }}" download
+                                    class="mt-2 inline-flex items-center gap-2 px-4 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold transition-colors">
+                                    <i class="ri-download-2-line text-[18px]"></i>
+                                    <span>Unduh Berkas</span>
+                                </a>
+                            </div>
+                        @endif
+                    @else
+                        <div class="flex flex-col items-center justify-center py-12 text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-file-unknow-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Tidak ada berkas</span>
+                                <span class="text-[12px] text-slate-500">Arsip ini tidak memiliki berkas dokumen terlampir.</span>
+                            </div>
+                        </div>
+                    @endif
                 </div>
             </div>
-
 
         </div>
 
-        <!-- Right Column (4 cols): Media & Related Documents -->
+        <!-- Right Column (4 cols) -->
         <div class="lg:col-span-4 flex flex-col gap-6">
 
-            <!-- Card: Foto & Tampilan Fisik -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-                    <h3 class="text-sm font-bold text-slate-900">Foto &amp; Tampilan Fisik</h3>
-                    <span class="text-xs text-slate-400">1 Unit Terpasang</span>
-                </div>
-                <div class="p-4">
-                    <div
-                        class="relative w-full h-52 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center">
-                        <img class="w-full h-full object-cover"
-                            data-alt="A clean, professional modern Epson white laser classroom projector mounted on ceiling with blue and warm ambient lighting in an academic university lecture hall"
-                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDSzg7IkqJO_rNlVaE6iihdTYkbFcITq7NpsbgUlLOoEEH2n2xt9dtRW-nW1gtTHm9AjozBiXeNnfNS0LRrCUTdnkKKePis8yBuVZZ3lnHM969iaRA63bJ-G8KAJk4XvenCNC2fK0BFJaqUNzZO9CtF9hLBZYCqM289FBIl0zmzQAUcIVlwA0X0oUa2Iov5p-zABTVxwefCB2sAZCO5AlSUfQxLqwld74G-cN8lyWD0xfIr-mqwJG4">
-                        <span
-                            class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-medium px-2 py-0.5 rounded backdrop-blur-sm">
-                            Live Unit ID: #AST-0482
-                        </span>
-                    </div>
-                    <p class="text-xs text-slate-500 text-center mt-2.5 italic">
-                        Foto Fisik Unit Tampak Depan &amp; Nomor Seri Terkalibrasi
-                    </p>
-                </div>
-            </div>
-
-            <!-- Card: Dokumen Terkait -->
+            <!-- Card: Info Ringkas -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                    <h3 class="text-sm font-bold text-slate-900">Dokumen Terkait</h3>
-                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">2 Berkas</span>
+                    <h3 class="text-sm font-bold text-slate-900">Info Ringkas</h3>
                 </div>
-
-                <div class="flex flex-col gap-2.5">
-                    <!-- Document Item 1 -->
-                    <div
-                        class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors">
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <div
-                                class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
-                                <i class="ri-file-pdf-2-line text-lg"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span
-                                    class="text-xs font-semibold text-slate-800 truncate">BAST_Pengadaan_Proyektor_2024.pdf</span>
-                                <span class="text-[11px] text-slate-400">PDF • 1.8 MB</span>
-                            </div>
-                        </div>
-                        <a class="p-1.5 text-slate-500 hover:text-blue-600 rounded-lg hover:bg-slate-100" href="#"
-                            title="Unduh Berkas">
-                            <i class="ri-download-2-line text-[18px]"></i>
-                        </a>
+                <div class="flex flex-col gap-3 text-xs">
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Nomor Surat</span>
+                        <span class="font-mono text-slate-800">{{ $archive->letter_number }}</span>
                     </div>
-
-                    <!-- Document Item 2 -->
-                    <div
-                        class="flex items-center justify-between p-3 rounded-xl border border-slate-200 hover:bg-slate-50 transition-colors">
-                        <div class="flex items-center gap-3 overflow-hidden">
-                            <div
-                                class="w-9 h-9 rounded-lg bg-red-50 border border-red-200 text-red-600 flex items-center justify-center shrink-0">
-                                <i class="ri-file-pdf-2-line text-lg"></i>
-                            </div>
-                            <div class="flex flex-col min-w-0">
-                                <span
-                                    class="text-xs font-semibold text-slate-800 truncate">Faktur_Garansi_Resmi_Epson.pdf</span>
-                                <span class="text-[11px] text-slate-400">PDF • 950 KB</span>
-                            </div>
-                        </div>
-                        <a class="p-1.5 text-slate-500 hover:text-blue-600 rounded-lg hover:bg-slate-100" href="#"
-                            title="Unduh Berkas">
-                            <i class="ri-download-2-line text-[18px]"></i>
-                        </a>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Tanggal Arsip</span>
+                        <span class="text-slate-800">{{ $archive->date_archive?->format('d M Y') ?? '-' }}</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-slate-500">Berkas</span>
+                        <span class="text-slate-800">{{ $archive->letter_file ? 'Tersedia' : '-' }}</span>
                     </div>
                 </div>
-
-                <button
-                    class="mt-4 w-full border border-dashed border-slate-200 text-slate-600 hover:text-slate-900 hover:border-slate-300 text-xs font-medium py-2 rounded-xl flex items-center justify-center gap-1.5 transition-colors"
-                    type="button">
-                    <i class="ri-upload-2-line text-sm"></i>
-                    Unggah Dokumen Tambahan
-                </button>
             </div>
+
+
         </div>
     </div>
 @endsection

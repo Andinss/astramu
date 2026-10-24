@@ -4,10 +4,15 @@ namespace App\Http\Controllers\Bookings\Management;
 
 use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
+use App\Models\Booking;
+use App\Models\BookingInventory;
+use App\Models\BookingRoom;
 use App\Models\Schedule;
 use App\Models\Unit;
+use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
@@ -58,6 +63,18 @@ class BookingController extends Controller
         $earliestHour = $schedules->min(fn (Schedule $schedule) => (int) $schedule->start_time->format('G'));
         $latestHour = $schedules->max(fn (Schedule $schedule) => (int) $schedule->end_time->format('G'));
 
+        // Daftar pengajuan peminjaman (tabel di bawah kalender).
+        $bookings = Booking::with(['unit', 'user', 'rooms.room', 'items.inventory'])
+            ->latest()
+            ->get();
+
+        $stats = [
+            'total'     => $bookings->count(),
+            'pending'   => $bookings->where('status', 'pending')->count(),
+            'approved'  => $bookings->where('status', 'approved')->count(),
+            'completed' => $bookings->where('status', 'completed')->count(),
+        ];
+
         return view('bookings.management.index', [
             'academicPeriods' => $academicPeriods,
             'academicPeriod'  => $academicPeriod,
@@ -68,6 +85,8 @@ class BookingController extends Controller
             'initialEvents'   => $initialEvents,
             'slotMinTime'     => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
             'slotMaxTime'     => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
+            'bookings'        => $bookings,
+            'stats'           => $stats,
         ]);
     }
 
@@ -84,7 +103,7 @@ class BookingController extends Controller
         }
 
         $from = Carbon::parse($request->query('start') ?? now())->subDay()->startOfDay();
-        $until = Carbon::parse($request->query('end') ?? $from->copy()->addWeek())->addDay()->endOfDay();
+        $until = Carbon::parse($request->query('end') ?? $from->copy()->startOfWeek())->addDay()->endOfDay();
 
         $maxUntil = $from->copy()->addMonths(6);
 
@@ -105,5 +124,133 @@ class BookingController extends Controller
             ->all();
 
         return response()->json(['events' => $events]);
+    }
+
+    /**
+     * Detail satu pengajuan peminjaman (sisi manajemen).
+     */
+    public function show(Booking $booking)
+    {
+        $booking->load(['unit', 'user', 'rooms.room', 'items.inventory']);
+
+        return view('bookings.management.show', compact('booking'));
+    }
+
+    /**
+     * Setujui / tolak pengajuan peminjaman.
+     */
+    public function approve(Request $request, Booking $booking)
+    {
+        try {
+            if ($booking->status !== 'pending') {
+                ToastMagic::error('Gagal', 'Hanya pengajuan berstatus Pending yang dapat diproses.');
+
+                return redirect()->route('booking.show', $booking);
+            }
+
+            $validated = $request->validate([
+                'status'        => 'required|in:approved,rejected',
+                'reject_reason' => 'required_if:status,rejected|nullable|string|max:500',
+            ]);
+
+            $booking->update([
+                'status'        => $validated['status'],
+                'reject_reason' => $validated['reject_reason'] ?? null,
+            ]);
+
+            ToastMagic::success(
+                'Berhasil',
+                $validated['status'] === 'approved'
+                    ? 'Pengajuan "' . $booking->booking_code . '" disetujui.'
+                    : 'Pengajuan "' . $booking->booking_code . '" ditolak.'
+            );
+
+            return redirect()->route('booking.show', $booking);
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            ToastMagic::error('Error', 'Gagal memperbarui status! ' . $e->getMessage());
+
+            return back();
+        }
+    }
+
+    /**
+     * Serah terima ruangan — unggah foto bukti serah terima.
+     */
+    public function handoverRoom(Request $request, BookingRoom $bookingRoom)
+    {
+        return $this->processHandover(
+            $request,
+            $bookingRoom,
+            route('booking.show', $bookingRoom->booking),
+            'Ruangan "' . $bookingRoom->room?->name_building . '" diserahkan.'
+        );
+    }
+
+    /**
+     * Serah terima barang — unggah foto bukti serah terima.
+     */
+    public function handoverItem(Request $request, BookingInventory $bookingItem)
+    {
+        return $this->processHandover(
+            $request,
+            $bookingItem,
+            route('booking.show', $bookingItem->booking),
+            'Barang "' . $bookingItem->inventory?->name . '" diserahkan.'
+        );
+    }
+
+    /**
+     * Proses serah terima bersama (ruangan & barang).
+     */
+    private function processHandover(Request $request, BookingRoom|BookingInventory $detail, string $redirect, string $successMessage)
+    {
+        try {
+            if ($detail->booking->status !== 'approved') {
+                ToastMagic::error('Gagal', 'Serah terima hanya dapat dilakukan pada pengajuan yang sudah disetujui.');
+
+                return redirect()->to($redirect);
+            }
+
+            if ($detail->isHandedOver()) {
+                ToastMagic::error('Gagal', 'Baris ini sudah pernah diserahkan.');
+
+                return redirect()->to($redirect);
+            }
+
+            $validatedData = $request->validate([
+                'handover_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+            ], [
+                'handover_image.required' => 'Foto bukti serah terima wajib diunggah.',
+                'handover_image.image'    => 'File yang diunggah harus berupa gambar.',
+                'handover_image.mimes'    => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+                'handover_image.max'      => 'Ukuran gambar maksimal 5 MB.',
+            ]);
+
+            $validatedData['handover_image'] = $request->file('handover_image')->store('booking-img');
+
+            $detail->update([
+                'handed_by'      => $request->user()?->name,
+                'handed_at'      => now(),
+                'handover_image' => $validatedData['handover_image'],
+            ]);
+
+            ToastMagic::success('Berhasil', $successMessage);
+
+            return redirect()->to($redirect);
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            ToastMagic::error('Error', 'Gagal menyimpan data serah terima! ' . $e->getMessage());
+
+            return back();
+        }
     }
 }

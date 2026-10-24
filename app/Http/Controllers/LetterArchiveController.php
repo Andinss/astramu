@@ -34,7 +34,7 @@ class LetterArchiveController extends Controller
         }
         try {
             $data = $request->validate([
-                'letter_number' => 'required|string|max:255',
+                'letter_number' => 'required|string|max:255|unique:letter_archives',
                 'letter_title' => 'required|string|max:255',
                 'date_archive' => 'required|date',
                 'letter_file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
@@ -65,9 +65,8 @@ class LetterArchiveController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, LetterArchive $archive)
     {
-        $archive = LetterArchive::findOrFail($id);
         try {
             $rules = [
                 'letter_number' => 'required|string|max:255',
@@ -108,8 +107,8 @@ class LetterArchiveController extends Controller
         return redirect()->route('data-archive');
     }
 
-    public function show()
+    public function show(LetterArchive $archive)
     {
-        return view('archives.show');
+        return view('archives.show',compact('archive'));
     }
 }

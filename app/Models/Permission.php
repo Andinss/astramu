@@ -56,6 +56,11 @@ class Permission extends Model
             'icon' => 'ri-calendar-line',
             'description' => 'Peminjaman ruang & alat',
         ],
+        'my-bookings' => [
+            'label' => 'Peminjaman Saya',
+            'icon' => 'ri-calendar-check-line',
+            'description' => 'Peminjaman ruang & alat oleh pengguna',
+        ],
         'schedule' => [
             'label' => 'Jadwal',
             'icon' => 'ri-calendar-todo-line',
@@ -80,6 +85,11 @@ class Permission extends Model
             'label' => 'Keluhan',
             'icon' => 'ri-error-warning-line',
             'description' => 'Pengaduan & perbaikan sarpras',
+        ],
+        'my-complaints' => [
+            'label' => 'Pengaduan Saya',
+            'icon' => 'ri-file-list-3-line',
+            'description' => 'Pengaduan kerusakan sarana oleh pengguna',
         ],
         'archives' => [
             'label' => 'Arsip Surat',

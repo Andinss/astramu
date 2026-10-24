@@ -42,7 +42,7 @@ class InventoryController extends Controller
 
         try {
             $data = $request->validate([
-                'code' => 'required|string|max:255',
+                'code' => 'required|string|max:255|unique:inventories',
                 'name' => 'required|string|max:255',
                 'category' => 'required|string|max:255',
                 'brand' => 'nullable|string|max:255',
@@ -86,10 +86,8 @@ class InventoryController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Inventory $inventory)
     {
-        $inventory = Inventory::findOrFail($id);
-
         try {
             $rules = [
                 'code' => 'required|string|max:255',

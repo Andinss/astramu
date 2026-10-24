@@ -141,11 +141,11 @@
 
                         <td class="py-3.5 px-5 text-right whitespace-nowrap">
                             <div class="inline-flex items-center gap-1 justify-end">
-                                <button
+                                <a
                                     class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-                                    title="Lihat Detail" type="button">
+                                    title="Lihat Detail" href="{{ route('room.show', $room) }}">
                                     <i class="ri-eye-line text-[18px]"></i>
-                                </button>
+                            </a>
                                 <a class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors inline-flex"
                                     title="Ubah Ruangan" href="{{ route('room.edit', $room) }}">
                                     <i class="ri-edit-line text-[18px]"></i>

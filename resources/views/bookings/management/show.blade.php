@@ -1,0 +1,473 @@
+@extends('layouts.layout')
+
+@section('content')
+    <x-page-header title="Review Peminjaman" description="Periksa pengajuan, setujui, dan catat serah terima beserta pengembalian."
+        :breadcrumbs="[
+            ['label' => 'Beranda', 'url' => route('dashboard')],
+            ['label' => 'Peminjaman', 'url' => route('data-booking')],
+            ['label' => 'Review'],
+        ]" />
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Left Column (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col gap-6">
+
+            <!-- Card A: Informasi Peminjaman -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
+                        <h2 class="text-base font-bold text-slate-900">Informasi Peminjaman</h2>
+                    </div>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $booking->statusLabel() }}
+                    </span>
+                </div>
+
+                <div class="p-6">
+                    <div class="mb-6 pb-5 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kode Booking</span>
+                            <span class="font-mono text-lg font-bold text-slate-900 tracking-tight">#{{ $booking->booking_code }}</span>
+                        </div>
+                        <div class="flex flex-col md:items-end gap-0.5">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Nama Kegiatan</span>
+                            <span class="text-base font-bold text-slate-900 tracking-tight">{{ $booking->activity_name }}</span>
+                        </div>
+                    </div>
+
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Peminjam</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-user-line text-slate-500 text-sm"></i>{{ $booking->user?->name ?? '-' }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Unit / Lembaga</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-building-2-line text-slate-500 text-sm"></i>{{ $booking->unit?->name ?? '-' }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->date?->format('d F Y') ?? '-' }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Waktu</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-time-line text-slate-500 text-sm"></i>{{ substr((string) $booking->start_time, 0, 5) }} - {{ substr((string) $booking->end_time, 0, 5) }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Jumlah Peserta</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-group-line text-slate-500 text-sm"></i>{{ $booking->participants }} orang
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Jenis Booking</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-price-tag-3-line text-slate-500 text-sm"></i>
+                                {{ match ($booking->booking_mode) {
+                                    'room' => 'Ruangan Saja',
+                                    'item' => 'Barang Saja',
+                                    'both' => 'Ruangan & Barang',
+                                    default => ucfirst((string) $booking->booking_mode),
+                                } }}
+                            </dd>
+                        </div>
+                    </dl>
+
+                    @if ($booking->notes)
+                        <div class="mt-6 pt-5 border-t border-slate-100">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-2">Catatan Tambahan</span>
+                            <p class="text-sm text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3 leading-relaxed">
+                                {{ $booking->notes }}
+                            </p>
+                        </div>
+                    @endif
+
+                    @if ($booking->status === 'rejected' && $booking->reject_reason)
+                        <div class="mt-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
+                            <i class="ri-error-warning-line text-red-500 mt-0.5"></i>
+                            <div class="text-sm text-red-700 leading-relaxed">
+                                <span class="font-semibold block mb-1">Alasan Penolakan</span>
+                                {{ $booking->reject_reason }}
+                            </div>
+                        </div>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Card B: Ruangan -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
+                        <h2 class="text-base font-bold text-slate-900">Ruangan</h2>
+                    </div>
+                    <span class="text-xs text-slate-500">{{ $booking->rooms->count() }} ruangan</span>
+                </div>
+
+                @if ($booking->rooms->isEmpty())
+                    <div class="p-6 text-center text-xs text-slate-500">Tidak ada ruangan dalam pengajuan ini.</div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                                    <th class="py-3.5 px-5">RUANGAN</th>
+                                    <th class="py-3.5 px-5">TANGGAL &amp; WAKTU</th>
+                                    <th class="py-3.5 px-5 text-center">STATUS</th>
+                                    <th class="py-3.5 px-5 text-center">BUKTI FOTO</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                                @foreach ($booking->rooms as $bookingRoom)
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-3.5 px-5">
+                                            <div class="flex flex-col">
+                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name_building ?? '-' }}</span>
+                                                <span class="text-xs text-slate-500 font-normal">Kode: {{ $bookingRoom->room?->code ?? '-' }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
+                                            {{ $bookingRoom->date?->format('d M Y') ?? '-' }}<br>
+                                            {{ substr((string) $bookingRoom->time_start, 0, 5) }} - {{ substr((string) $bookingRoom->time_end, 0, 5) }}
+                                        </td>
+                                        <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                                            @if ($bookingRoom->isReturned())
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    Dikembalikan
+                                                </span>
+                                            @elseif ($bookingRoom->isHandedOver())
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                                    Diserahkan
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                                    Belum Diserahkan
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-5">
+                                            @if ($bookingRoom->return_image)
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                                                    <i class="ri-checkbox-circle-line text-sm"></i>Pengembalian terunggah
+                                                </span>
+                                            @elseif ($bookingRoom->handover_image)
+                                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
+                                                    <i class="ri-image-line text-sm"></i>Serah terima terunggah
+                                                </span>
+                                            @else
+                                                <span class="text-xs text-slate-400">Belum ada bukti</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Card C: Barang -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
+                        <h2 class="text-base font-bold text-slate-900">Barang</h2>
+                    </div>
+                    <span class="text-xs text-slate-500">{{ $booking->items->count() }} barang</span>
+                </div>
+
+                @if ($booking->items->isEmpty())
+                    <div class="p-6 text-center text-xs text-slate-500">Tidak ada barang dalam pengajuan ini.</div>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                                    <th class="py-3.5 px-5">BARANG</th>
+                                    <th class="py-3.5 px-5 text-center">JUMLAH</th>
+                                    <th class="py-3.5 px-5 text-center">STATUS</th>
+                                    <th class="py-3.5 px-5 text-center">BUKTI FOTO</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+                                @foreach ($booking->items as $bookingItem)
+                                    <tr class="hover:bg-slate-50/60 transition-colors">
+                                        <td class="py-3.5 px-5">
+                                            <div class="flex flex-col">
+                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingItem->inventory?->name ?? '-' }}</span>
+                                                <span class="text-xs text-slate-500 font-normal">Kode: {{ $bookingItem->inventory?->code ?? '-' }}</span>
+                                            </div>
+                                        </td>
+                                        <td class="py-3.5 px-5 text-center whitespace-nowrap text-slate-700 font-medium">
+                                            {{ $bookingItem->quantity }}
+                                        </td>
+                                        <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                                            @if ($bookingItem->isReturned())
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    Dikembalikan
+                                                </span>
+                                            @elseif ($bookingItem->isHandedOver())
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                                    Diserahkan
+                                                </span>
+                                            @else
+                                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                                    Belum Diserahkan
+                                                </span>
+                                            @endif
+                                        </td>
+                                        <td class="py-3.5 px-5">
+                                            @if ($bookingItem->return_image)
+                                                <span
+                                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
+                                                    <i class="ri-checkbox-circle-line text-sm"></i>Pengembalian terunggah
+                                                </span>
+                                            @elseif ($bookingItem->handover_image)
+                                                <span class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
+                                                    <i class="ri-image-line text-sm"></i>Serah terima terunggah
+                                                </span>
+                                            @else
+                                                <span class="text-xs text-slate-400">Belum ada bukti</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                @endif
+            </div>
+
+        </div>
+
+        <!-- Right Column (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+
+            <!-- Card: Keputusan Approver -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <h3 class="text-sm font-bold text-slate-900">Keputusan Persetujuan</h3>
+                    <i class="ri-shield-check-line text-blue-600"></i>
+                </div>
+
+                @if ($booking->status === 'pending')
+                    <form action="{{ route('booking.approve', $booking) }}" method="POST" class="flex flex-col gap-3">
+                        @csrf
+                        @method('PUT')
+
+                        <div>
+                            <label class="block text-[12px] font-semibold text-slate-700 mb-1.5" for="rejectReason">
+                                Alasan Penolakan <span class="text-slate-400 font-normal">(wajib diisi saat menolak)</span>
+                            </label>
+                            <textarea
+                                class="w-full min-h-[80px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
+                                id="rejectReason" name="reject_reason" maxlength="500"
+                                placeholder="Tambahkan alasan untuk pemohon...">{{ old('reject_reason') }}</textarea>
+                            @error('reject_reason')
+                                <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        <button type="submit" name="status" value="approved"
+                            class="w-full h-10 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                            <i class="ri-check-line text-[18px]"></i>
+                            <span>Setujui Pengajuan</span>
+                        </button>
+
+                        <button type="submit" name="status" value="rejected"
+                            class="w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i class="ri-close-line text-[18px]"></i>
+                            <span>Tolak Pengajuan</span>
+                        </button>
+                    </form>
+                @else
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3">
+                        <i class="ri-information-line text-slate-500 mt-0.5"></i>
+                        <div class="text-[12px] text-slate-600 leading-relaxed">
+                            Pengajuan ini sudah diproses dengan status
+                            <strong>{{ $booking->statusLabel() }}</strong>.
+                        </div>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Card: Serah Terima & Pengembalian (upload foto) -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="pb-3 border-b border-slate-100 mb-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900">Serah Terima &amp; Pengembalian</h3>
+                        <i class="ri-camera-line text-blue-600"></i>
+                    </div>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                        Catat serah terima di sini — bukti pengembalian diunggah oleh peminjam lewat
+                        halaman "Peminjaman Saya".
+                    </p>
+                </div>
+
+                @if ($booking->status !== 'approved')
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3">
+                        <i class="ri-information-line text-slate-500 mt-0.5"></i>
+                        <div class="text-[12px] text-slate-600 leading-relaxed">
+                            Serah terima dapat dicatat setelah pengajuan disetujui.
+                        </div>
+                    </div>
+                @else
+                    @php
+                        $allDetails = $booking->rooms->map(fn ($row) => [
+                            'type'   => 'room',
+                            'model'  => $row,
+                            'label'  => $row->room?->name_building ?? 'Ruangan',
+                            'sub'    => $row->room?->code ?? '-',
+                        ])->concat($booking->items->map(fn ($row) => [
+                            'type'   => 'item',
+                            'model'  => $row,
+                            'label'  => $row->inventory?->name ?? 'Barang',
+                            'sub'    => $row->inventory?->code . ' • Qty: ' . $row->quantity,
+                        ]));
+                    @endphp
+
+                    <div class="flex flex-col gap-4">
+                        @forelse ($allDetails as $detail)
+                            @php
+                                $row = $detail['model'];
+                                $isRoom = $detail['type'] === 'room';
+                            @endphp
+                            <div class="border border-slate-200 rounded-xl p-3.5 flex flex-col gap-3">
+                                <div class="flex items-start justify-between gap-2">
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="text-[13px] font-semibold text-slate-900 truncate">{{ $detail['label'] }}</span>
+                                        <span class="text-[11px] text-slate-500">{{ $detail['sub'] }}</span>
+                                    </div>
+                                    @if ($row->isReturned())
+                                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                            Selesai
+                                        </span>
+                                    @elseif ($row->isHandedOver())
+                                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-blue-50 text-blue-700 border border-blue-200">
+                                            Diserahkan
+                                        </span>
+                                    @else
+                                        <span class="shrink-0 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                                            Menunggu
+                                        </span>
+                                    @endif
+                                </div>
+
+                                @if (! $row->isHandedOver())
+                                    <!-- Form Serah Terima -->
+                                    <form action="{{ route($isRoom ? 'booking-room.handover' : 'booking-item.handover', $row) }}"
+                                        method="POST" enctype="multipart/form-data" class="flex flex-col gap-2.5">
+                                        @csrf
+                                        @method('PUT')
+
+                                        <div>
+                                            <label class="block text-[11px] font-semibold text-slate-700 mb-1">
+                                                Foto Bukti Serah Terima <span class="text-red-600">*</span>
+                                            </label>
+                                            <input type="file" name="handover_image" accept="image/jpeg,image/png,image/webp" required
+                                                class="w-full text-[12px] text-slate-600 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-[12px] file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:cursor-pointer border border-slate-200 rounded-lg p-1.5">
+                                            @error('handover_image')
+                                                <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+
+                                        <button type="submit"
+                                            class="w-full h-9 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-[12px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                                            <i class="ri-hand-heart-line text-[15px]"></i>
+                                            <span>Catat Serah Terima</span>
+                                        </button>
+                                    </form>
+                                @else
+                                    <div class="flex flex-col gap-2">
+                                        <div class="text-[11px] text-slate-500 flex flex-col gap-0.5">
+                                            <span class="flex items-center gap-1.5">
+                                                <i class="ri-user-line text-slate-400"></i>
+                                                Diserahkan oleh {{ $row->handed_by ?? '-' }} &middot; {{ $row->handed_at?->format('d M Y, H:i') ?? '-' }}
+                                            </span>
+                                            @if ($row->isReturned())
+                                                <span class="flex items-center gap-1.5">
+                                                    <i class="ri-checkbox-circle-line text-emerald-500"></i>
+                                                    Dikembalikan oleh {{ $row->returned_by ?? '-' }} &middot; {{ $row->returned_at?->format('d M Y, H:i') ?? '-' }}
+                                                </span>
+                                            @else
+                                                <span class="flex items-center gap-1.5">
+                                                    <i class="ri-hourglass-line text-amber-500"></i>
+                                                    Menunggu bukti pengembalian dari peminjam
+                                                </span>
+                                            @endif
+                                        </div>
+
+                                        @if ($row->handover_image || $row->return_image)
+                                            <div class="flex items-center gap-2">
+                                                @if ($row->handover_image)
+                                                    <a href="{{ asset('storage/' . $row->handover_image) }}" target="_blank"
+                                                        class="block h-14 w-14 rounded-lg overflow-hidden border border-slate-200" title="Foto serah terima">
+                                                        <img class="w-full h-full object-cover" src="{{ asset('storage/' . $row->handover_image) }}" alt="Serah terima">
+                                                    </a>
+                                                @endif
+                                                @if ($row->return_image)
+                                                    <a href="{{ asset('storage/' . $row->return_image) }}" target="_blank"
+                                                        class="block h-14 w-14 rounded-lg overflow-hidden border border-slate-200" title="Foto pengembalian">
+                                                        <img class="w-full h-full object-cover" src="{{ asset('storage/' . $row->return_image) }}" alt="Pengembalian">
+                                                    </a>
+                                                @endif
+                                            </div>
+                                        @endif
+                                    </div>
+                                @endif
+                            </div>
+                        @empty
+                            <div class="text-center text-xs text-slate-500 py-4">Tidak ada detail peminjaman.</div>
+                        @endforelse
+                    </div>
+                @endif
+            </div>
+
+            <!-- Card: Metadata -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
+                    <h3 class="text-sm font-bold text-slate-900">Metadata</h3>
+                </div>
+                <div class="flex flex-col gap-3 text-xs">
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">ID Booking</span>
+                        <span class="font-mono text-slate-800">{{ $booking->id }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Dibuat</span>
+                        <span class="text-slate-800">{{ $booking->created_at?->format('d M Y, H:i') ?? '-' }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-slate-500">Terakhir Diubah</span>
+                        <span class="text-slate-800">{{ $booking->updated_at?->diffForHumans() ?? '-' }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card: Kembali -->
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                <a href="{{ route('data-booking') }}"
+                    class="w-full h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[13px] font-medium flex items-center justify-center gap-2 transition-colors">
+                    <i class="ri-arrow-left-line text-[18px]"></i>
+                    <span>Kembali ke Daftar</span>
+                </a>
+            </div>
+
+        </div>
+    </div>
+@endsection

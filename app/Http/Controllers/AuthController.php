@@ -79,7 +79,7 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         // Redirect
-        ToastMagic::success('Success', 'Terimakasih !');
+        ToastMagic::success('Logout Berhasil', 'Semoga Harimu Menyenangkan !');
 
         return redirect()->route('login.view');
     }

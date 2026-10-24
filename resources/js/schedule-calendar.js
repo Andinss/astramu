@@ -23,7 +23,8 @@ import '../css/schedule-calendar.css'; // override (tombol biru→kuning + isi e
           data-period="<academic_period_id>"   → tahun ajaran tampil
           data-unit="<unit_id>"                → filter fakultas (opsional)
           data-slot-min="07:00:00"
-          data-slot-max="21:00:00">
+          data-slot-max="21:00:00"
+           data-labels='{"title":"Kegiatan","unit":"Unit","time":"Waktu","room":"Peminjaman","extra":"Status"}'>
      </div>
 
    Perilaku:
@@ -40,6 +41,19 @@ import '../css/schedule-calendar.css'; // override (tombol biru→kuning + isi e
 ------------------------------------------------------------------ */
 
 let calendar = null;
+
+/** Label baris event bawaan (jadwal kuliah) — bisa dioverride per halaman
+    lewat atribut data-labels (JSON) pada #booking-calendar. */
+const DEFAULT_EVENT_LABELS = {
+    title: 'Mata Kuliah',
+    unit: 'Fakultas',
+    time: 'Waktu',
+    room: 'Ruangan',
+    extra: 'Dosen',
+};
+
+/** Label aktif untuk halaman yang sedang dibuka. */
+let activeEventLabels = { ...DEFAULT_EVENT_LABELS };
 
 /** Cache event per (periode, fakultas, rentang) supaya navigasi ulang instan. */
 const eventCache = new Map();
@@ -80,12 +94,18 @@ function eventTimeRange(event) {
     return `${start} – ${formatTime(event.end)}`;
 }
 
-/* Isi event — teks DIBIARKAN bungkus ke bawah (tanpa potong "…").
-   View bulan: kompak (judul + nama fakultas tanpa label).
-   View minggu/agenda: berlabel penuh. */
+/* Isi event di kalender — DIBATASI ringkas: hanya Waktu, Ruangan, dan
+   Fakultas/Unit. Detail lengkap (mata kuliah/kegiatan, dosen, status,
+   kode booking) tetap tersedia di tooltip hover.
+   View bulan: kompak tanpa label (nilai saja).
+   View minggu/agenda: berlabel.
+   Label baris per event bisa dioverride lewat props.labels (JSON dari
+   server) — dipakai saat satu kalender mencampur jenis event berbeda
+   (mis. jadwal kuliah + booking user di halaman Peminjaman Saya). */
 function renderEventContent(arg) {
     const props = arg.event.extendedProps || {};
     const isMonth = arg.view.type === 'dayGridMonth';
+    const labels = { ...activeEventLabels, ...(props.labels || {}) };
 
     const wrap = document.createElement('div');
     wrap.className = isMonth
@@ -93,15 +113,9 @@ function renderEventContent(arg) {
         : 'fc-event-custom';
 
     const rows = [
-        { label: 'Mata Kuliah', value: arg.event.title, isTitle: true },
-        { label: 'Fakultas', value: props.unit, hideLabel: isMonth },
-        ...(isMonth
-            ? []
-            : [
-                { label: 'Waktu', value: eventTimeRange(arg.event) },
-                { label: 'Ruangan', value: props.room || props.room_code },
-                { label: 'Dosen', value: props.lecturer },
-            ]),
+        { label: labels.time, value: eventTimeRange(arg.event), hideLabel: isMonth },
+        { label: labels.room, value: props.room || props.room_code, hideLabel: isMonth },
+        { label: labels.unit, value: props.unit, hideLabel: isMonth },
     ];
 
     rows.forEach(({ label, value, isTitle, hideLabel }) => {
@@ -128,19 +142,147 @@ function renderEventContent(arg) {
     return { domNodes: [wrap] };
 }
 
-/** Tooltip lengkap saat hover (judul, fakultas, dosen, ruang, hari & jam). */
+/* ------------------------------------------------------------------
+   Tooltip detail — muncul mengikuti kursor saat hover sebuah event
+   (menggantikan atribut title native yang lambat & polos). Isinya
+   judul, kode booking (bila ada), unit/fakultas, waktu, ruangan, dan
+   dosen/status — label mengikuti jenis event (props.labels).
+------------------------------------------------------------------ */
+let eventTooltipEl = null;
+
+function getEventTooltipEl() {
+    if (eventTooltipEl && eventTooltipEl.isConnected) {
+        return eventTooltipEl;
+    }
+
+    eventTooltipEl = document.createElement('div');
+    eventTooltipEl.id = 'fc-event-tooltip';
+    eventTooltipEl.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(eventTooltipEl);
+
+    return eventTooltipEl;
+}
+
+/** Susun isi tooltip satu event (header berjudul + baris label: nilai). */
+function buildTooltipContent(event) {
+    const props = event.extendedProps || {};
+    const labels = { ...activeEventLabels, ...(props.labels || {}) };
+    const extraValue = props.extra ?? props.lecturer;
+    const timeValue = [props.day, props.time || eventTimeRange(event)].filter(Boolean).join(', ');
+
+    const rows = [
+        { label: labels.unit, value: props.unit },
+        { label: labels.time, value: timeValue },
+        { label: labels.room, value: props.room || props.room_code },
+        { label: labels.extra, value: extraValue },
+    ].filter(({ value }) => typeof value === 'string' && value.trim() !== '' && value.trim() !== '-');
+
+    const frag = document.createDocumentFragment();
+
+    const header = document.createElement('div');
+    header.className = 'fc-event-tooltip__header';
+
+    const dot = document.createElement('span');
+    dot.className = 'fc-event-tooltip__dot';
+    dot.style.backgroundColor = event.borderColor || event.backgroundColor || '#64748b';
+
+    const title = document.createElement('span');
+    title.className = 'fc-event-tooltip__title';
+    title.textContent = event.title;
+
+    header.append(dot, title);
+    frag.appendChild(header);
+
+    if (props.booking_code) {
+        const code = document.createElement('div');
+        code.className = 'fc-event-tooltip__code';
+        code.textContent = props.booking_code;
+        frag.appendChild(code);
+    }
+
+    rows.forEach(({ label, value }) => {
+        const row = document.createElement('div');
+        row.className = 'fc-event-tooltip__row';
+
+        const labelEl = document.createElement('span');
+        labelEl.className = 'fc-event-tooltip__label';
+        labelEl.textContent = `${label}:`;
+
+        const valueEl = document.createElement('span');
+        valueEl.className = 'fc-event-tooltip__value';
+        valueEl.textContent = value.trim();
+
+        row.append(labelEl, valueEl);
+        frag.appendChild(row);
+    });
+
+    return frag;
+}
+
+/** Posisi tooltip di samping kursor — dibalik bila melewati tepi layar. */
+function positionEventTooltip(mouseEvent) {
+    if (!eventTooltipEl || !mouseEvent) return;
+
+    const gap = 14;
+    const rect = eventTooltipEl.getBoundingClientRect();
+
+    let left = mouseEvent.clientX + gap;
+    let top = mouseEvent.clientY + gap;
+
+    if (left + rect.width > window.innerWidth - 8) {
+        left = mouseEvent.clientX - rect.width - gap;
+    }
+
+    if (top + rect.height > window.innerHeight - 8) {
+        top = mouseEvent.clientY - rect.height - gap;
+    }
+
+    eventTooltipEl.style.left = `${Math.max(8, left)}px`;
+    eventTooltipEl.style.top = `${Math.max(8, top)}px`;
+}
+
+function showEventTooltip(event, mouseEvent) {
+    const el = getEventTooltipEl();
+
+    el.replaceChildren(buildTooltipContent(event));
+    positionEventTooltip(mouseEvent);
+    el.classList.add('is-visible');
+}
+
+function hideEventTooltip() {
+    if (eventTooltipEl) {
+        eventTooltipEl.classList.remove('is-visible');
+    }
+}
+
+/** Pasang hover listener di elemen event (eventDidMount). */
 function attachEventTooltip(arg) {
-    const props = arg.event.extendedProps || {};
+    const el = arg.el;
+    const event = arg.event;
 
-    const lines = [
-        arg.event.title,
-        props.unit ? `Fakultas: ${props.unit}` : null,
-        props.lecturer ? `Dosen: ${props.lecturer}` : null,
-        props.room ? `Ruangan: ${props.room}` : null,
-        (props.day && props.time ? `${props.day}, ${props.time}` : null),
-    ].filter(Boolean);
+    const onEnter = (mouseEvent) => showEventTooltip(event, mouseEvent);
+    const onMove = (mouseEvent) => positionEventTooltip(mouseEvent);
+    const onLeave = () => hideEventTooltip();
 
-    arg.el.title = lines.join('\n');
+    el.addEventListener('mouseenter', onEnter);
+    el.addEventListener('mousemove', onMove);
+    el.addEventListener('mouseleave', onLeave);
+
+    el.fcEventTooltipDetach = () => {
+        el.removeEventListener('mouseenter', onEnter);
+        el.removeEventListener('mousemove', onMove);
+        el.removeEventListener('mouseleave', onLeave);
+        hideEventTooltip();
+    };
+}
+
+/** Lepas listener & sembunyikan tooltip saat event dilepas (eventWillUnmount). */
+function detachEventTooltip(arg) {
+    if (typeof arg.el.fcEventTooltipDetach === 'function') {
+        arg.el.fcEventTooltipDetach();
+    } else {
+        hideEventTooltip();
+    }
 }
 
 function formatTime(date) {
@@ -205,6 +347,18 @@ function initScheduleCalendar() {
     const periodId = calendarEl.getAttribute('data-period') || '';
     const unitId = calendarEl.getAttribute('data-unit') || '';
 
+    // Label baris event (opsional) — halaman booking mengirim label
+    // sendiri; tanpa atribut ini tetap memakai label jadwal kuliah.
+    const labelsAttr = calendarEl.getAttribute('data-labels');
+
+    if (labelsAttr) {
+        try {
+            activeEventLabels = { ...DEFAULT_EVENT_LABELS, ...JSON.parse(labelsAttr) };
+        } catch (error) {
+            console.warn('data-labels tidak valid, memakai label default.', error);
+        }
+    }
+
     calendar = new Calendar(calendarEl, {
         plugins: [
             dayGridPlugin,
@@ -244,6 +398,7 @@ function initScheduleCalendar() {
         },
         eventContent: renderEventContent,
         eventDidMount: attachEventTooltip,
+        eventWillUnmount: detachEventTooltip,
         eventDisplay: 'block',
     });
 

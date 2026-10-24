@@ -76,18 +76,16 @@ class UserController extends Controller
         );
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, User $user)
     {
         try {
-            $user = User::findOrFail($id);
-
             $rules = [
                 'role_id' => 'required',
                 'unit_id' => 'required',
                 'name' => 'required|string|max:255',
-                'code_user' => 'required|string|max:255|unique:users,code_user,' . $id,
-                'username' => 'required|string|max:255|unique:users,username,' . $id,
-                'email' => 'required|email|unique:users,email,' . $id,
+                'code_user' => 'required|string|max:255|unique:users,code_user,' . $user->id,
+                'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+                'email' => 'required|email|unique:users,email,' . $user->id,
                 'is_active' => 'required',
             ];
 

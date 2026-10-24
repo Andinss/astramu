@@ -10,9 +10,9 @@
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Total Peminjaman</span>
-                <span class="text-2xl font-bold text-blue-700 tracking-tight">142</span>
+                <span class="text-2xl font-bold text-blue-700 tracking-tight">{{ $stats['total'] }}</span>
                 <span class="text-[11px] text-blue-600 font-semibold mt-1 flex items-center gap-1">
-                    <i class="ri-line-chart-line text-[14px]"></i>+12% bulan ini
+                    <i class="ri-line-chart-line text-[14px]"></i>Semua pengajuan
                 </span>
             </div>
             <div
@@ -25,7 +25,7 @@
         <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Menunggu Persetujuan</span>
-                <span class="text-2xl font-bold text-amber-800 tracking-tight">18</span>
+                <span class="text-2xl font-bold text-amber-800 tracking-tight">{{ $stats['pending'] }}</span>
                 <span class="text-[11px] text-amber-800 font-semibold mt-1 flex items-center gap-1">
                     <i class="ri-time-line text-[14px]"></i>Perlu review
                 </span>
@@ -40,7 +40,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Disetujui / Aktif</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">89</span>
+                <span class="text-2xl font-bold text-slate-900 tracking-tight">{{ $stats['approved'] }}</span>
                 <span class="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
                     <i class="ri-check-double-line text-[14px]"></i>Jadwal berjalan
                 </span>
@@ -55,7 +55,7 @@
         <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Selesai / Arsip</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">35</span>
+                <span class="text-2xl font-bold text-slate-900 tracking-tight">{{ $stats['completed'] }}</span>
                 <span class="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1">
                     <i class="ri-archive-line text-[14px]"></i>Telah dikembalikan
                 </span>
@@ -166,68 +166,79 @@
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
-            <!-- Row 1 -->
-            <tr class="hover:bg-slate-50/60 transition-colors">
-                <td class="py-3.5 px-5 whitespace-nowrap">
-                    <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1024</span>
-                </td>
-                <td class="py-3.5 px-5">
-                    <div class="flex flex-col">
-                        <span class="font-semibold text-slate-900 leading-snug">Farhan Ramadhan</span>
-                        <span class="text-xs text-slate-500 font-normal">NIM: 220411802</span>
-                    </div>
-                </td>
-                <td class="py-3.5 px-5 whitespace-nowrap">
-                    <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
-                        FEB</span>
-                </td>
-                <td class="py-3.5 px-5">
-                    <div class="flex items-center gap-2">
-
+            @forelse ($bookings as $booking)
+                <tr class="hover:bg-slate-50/60 transition-colors">
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span
+                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $booking->booking_code }}</span>
+                    </td>
+                    <td class="py-3.5 px-5">
                         <div class="flex flex-col">
-                            <span class="font-medium text-slate-800 leading-snug">Auditorium
-                                Al-Ma’soem</span>
-                            <span class="text-xs text-slate-500 font-normal">+ 2 Mic Wireless</span>
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $booking->user?->name ?? '-' }}</span>
+                            <span class="text-xs text-slate-500 font-normal">{{ $booking->activity_name }}</span>
                         </div>
-                    </div>
-                </td>
-                <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
-                    24 Okt 2024
-                </td>
-                <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
-                    08:00 - 15:30 WIB
-                </td>
-                <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                    <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                        Pending
-                    </span>
-                </td>
-                <td class="py-3.5 px-5 text-right whitespace-nowrap">
-                    <div class="inline-flex items-center gap-1 justify-end">
-                        <button
-                            class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-                            title="Lihat Detail" type="button">
-                            <i class="ri-eye-line text-[18px]"></i>
-                        </button>
-                        <button
-                            class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
-                            title="Ubah Pengajuan" type="button">
-                            <i class="ri-edit-line text-[18px]"></i>
-                        </button>
-                        <button
-                            class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                            title="Hapus" type="button">
-                            <i class="ri-delete-bin-line text-[18px]"></i>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-
-
-
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span
+                            class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">{{ $booking->unit?->name ?? '-' }}</span>
+                    </td>
+                    <td class="py-3.5 px-5">
+                        @php
+                            $roomNames = $booking->rooms->pluck('room.name_building')->filter();
+                            $itemNames = $booking->items->pluck('inventory.name')->filter();
+                        @endphp
+                        <div class="flex flex-col">
+                            <span class="font-medium text-slate-800 leading-snug">
+                                @if ($roomNames->isNotEmpty())
+                                    {{ $roomNames->take(2)->implode(', ') }}{{ $roomNames->count() > 2 ? ' +' . ($roomNames->count() - 2) : '' }}
+                                @endif
+                            </span>
+                            <span class="text-xs text-slate-500 font-normal">
+                                @if ($itemNames->isNotEmpty())
+                                    + {{ $itemNames->take(2)->implode(', ') }}{{ $itemNames->count() > 2 ? ' +' . ($itemNames->count() - 2) : '' }}
+                                @elseif ($roomNames->isEmpty())
+                                    -
+                                @endif
+                            </span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
+                        {{ $booking->date?->format('d M Y') ?? '-' }}
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
+                        {{ substr((string) $booking->start_time, 0, 5) }} - {{ substr((string) $booking->end_time, 0, 5) }}
+                    </td>
+                    <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $booking->statusLabel() }}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1 justify-end">
+                            <a href="{{ route('booking.show', $booking) }}"
+                                class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
+                                title="Lihat Detail">
+                                <i class="ri-eye-line text-[18px]"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-calendar-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada pengajuan peminjaman</span>
+                                <span class="text-[12px] text-slate-500">Pengajuan dari pengguna akan muncul di sini.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
         </tbody>
     </table>
 

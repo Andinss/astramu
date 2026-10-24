@@ -52,14 +52,12 @@ class UnitController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Unit $unit)
     {
         try {
-            $unit = Unit::findOrFail($id);
-
             $rules = [
-                'name' => 'required|string|max:50|unique:units,name,' . $id,
-                'code_unit' => 'required|string|max:50|unique:units,code_unit,' . $id,
+                'name' => 'required|string|max:50|unique:units,name,' . $unit->id,
+                'code_unit' => 'required|string|max:50|unique:units,code_unit,' . $unit->id,
                 'description' => 'nullable|string|max:150',
                 'is_active' => 'required',
             ];
