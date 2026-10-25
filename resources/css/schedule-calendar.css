@@ -125,3 +125,74 @@
 .fc .fc-toolbar .fc-button:disabled {
   opacity: 0.5;
 }
+
+/* — Tooltip detail event: kartu gelap yang mengikuti kursor saat hover — */
+#fc-event-tooltip {
+  position: fixed;
+  z-index: 10000;
+  max-width: 300px;
+  padding: 10px 12px;
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 0.35);
+  color: #e2e8f0;
+  font-size: 12px;
+  line-height: 1.5;
+  pointer-events: none; /* jangan pernah menangkap kursor */
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+#fc-event-tooltip.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.fc-event-tooltip__header {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin-bottom: 2px;
+}
+
+.fc-event-tooltip__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  margin-top: 5px;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.18);
+}
+
+.fc-event-tooltip__title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+.fc-event-tooltip__code {
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.02em;
+  color: #94a3b8;
+  margin-bottom: 6px;
+}
+
+.fc-event-tooltip__row {
+  display: flex;
+  gap: 8px;
+}
+
+.fc-event-tooltip__label {
+  color: #94a3b8;
+  flex-shrink: 0;
+  min-width: 58px;
+}
+
+.fc-event-tooltip__value {
+  color: #f1f5f9;
+  overflow-wrap: anywhere;
+}

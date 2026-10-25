@@ -10,20 +10,24 @@ return new class extends Migration
      * Run the migrations.
      */
     public function up(): void
-{
-    Schema::create('bookings', function (Blueprint $table) {
-        $table->uuid('id')->primary()->unique();
-        $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
-        $table->foreignUuid('room_id')->constrained('rooms')->onDelete('cascade');
-        $table->string('booking_code')->unique();
-        $table->date('date');
-        $table->time('start_time');
-        $table->time('end_time');
-        $table->string('activity_name');
-        $table->integer('participants');
-        $table->timestamps();
-    });
-}
+    {
+        Schema::create('bookings', function (Blueprint $table) {
+            $table->uuid('id')->primary()->unique();
+            $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignUuid('unit_id')->constrained('units')->onDelete('cascade');
+            $table->string('booking_code')->unique();
+            $table->date('date');
+            $table->time('start_time');
+            $table->time('end_time');
+            $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled', 'completed'])->default('pending');
+            $table->enum('booking_mode', ['room', 'item', 'both']);
+            $table->string('activity_name');
+            $table->integer('participants');
+            $table->text('notes')->nullable();
+            $table->text('reject_reason')->nullable();
+            $table->timestamps();
+        });
+    }
 
     /**
      * Reverse the migrations.

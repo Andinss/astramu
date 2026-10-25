@@ -2,6 +2,7 @@ import './bootstrap';
 import './data-table';
 import './schedule-calendar';
 import ApexCharts from 'apexcharts';
+import SlimSelect from 'slim-select';
 
 window.ApexCharts = ApexCharts;
 
@@ -979,3 +980,64 @@ if (document.readyState === 'loading') {
 window.FileUploadField = FileUploadField;
 // Alias lama (form ruangan) — kelas yang sama.
 window.ImageUploadField = FileUploadField;
+
+/* ------------------------------------------------------------------
+   SlimSelect — <select> di dalam <form> diganti dropdown SlimSelect
+   Library: slim-select (sudah terpasang di package.json).
+
+   Markup view TIDAK perlu diubah sama sekali: name, @selected, @error,
+   required, dan class Tailwind pada <select> tetap dipakai apa adanya.
+   Yang diandalkan dari SlimSelect:
+     • <select> aslinya cuma di-hide, bukan dihapus — submit form,
+       validasi required, dan baca value dari JS tetap jalan.
+     • class Tailwind ikut disalin SlimSelect ke UI barunya, jadi tinggi
+       40px, sudut rounded-xl, dan state error (@error → border-red-400)
+       tetap tampil (di-counter ulang lewat CSS di app.css).
+     • event `change` tetap dipancarkan ke <select> asli, jadi
+       [data-autosubmit] (filter otomatis) tetap berfungsi.
+     • opsi yang diganti dari JS (mis. dependensi unit → ruangan)
+       disinkron otomatis lewat MutationObserver bawaan SlimSelect.
+
+   Attribute opsional pada <select>:
+     data-slim        → ikut dipasang meski di luar <form>
+     data-slim-search → selalu tampilkan kolom pencarian
+     data-slim-skip   → biarkan tetap memakai select bawaan browser
+
+   Inisialisasi ulang untuk konten yang dimasukkan dinamis:
+     SlimSelectField.init(container)
+------------------------------------------------------------------ */
+
+const initSlimSelects = (root = document) => {
+    if (!root || !root.querySelectorAll) return 0;
+
+    const selects = Array.from(
+        root.querySelectorAll('form select, select[data-slim]')
+    ).filter(
+        (el) => !el.dataset.slimReady && !el.hasAttribute('data-slim-skip')
+    );
+
+    selects.forEach((el) => {
+        el.dataset.slimReady = '1';
+
+        new SlimSelect({
+            select: el,
+            settings: {
+                // Kolom cari untuk daftar panjang atau <select> yang menandai
+                // data-slim-search (mis. pilihan ruangan); daftar pendek
+                // (status, kategori, dll.) pakai type-ahead bawaan.
+                showSearch: el.hasAttribute('data-slim-search') || el.options.length >= 8,
+                searchPlaceholder: 'Cari...',
+            },
+        });
+    });
+
+    return selects.length;
+};
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSlimSelects);
+} else {
+    initSlimSelects();
+}
+
+window.SlimSelectField = { init: initSlimSelects, SlimSelect };

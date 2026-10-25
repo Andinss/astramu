@@ -12,6 +12,17 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                // CSS slim-select memakai varian selector yang sama
+                // (.ss-main, .ss-single, .ss-content). Satu bundle CSS
+                // menjamin urutannya tetap: CSS paket dulu, aturan tema
+                // AstraMU di app.css sesudahnya.
+                manualChunks: undefined,
+            },
+        },
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

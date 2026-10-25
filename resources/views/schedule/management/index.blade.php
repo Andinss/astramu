@@ -45,12 +45,12 @@
                 <!-- Fakultas / Unit (opsional) -->
                 <div class="flex flex-col gap-1.5">
                     <label for="unit_id" class="text-xs font-semibold text-slate-600">
-                        Fakultas / Unit <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
+                        Unit <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
                     </label>
                     <div class="relative">
                         <select id="unit_id" name="unit_id"
                             class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                            <option value="" @selected(!old('unit_id'))>Tanpa Fakultas</option>
+                            <option value="" @selected(!old('unit_id'))>Tanpa Unit</option>
                             @foreach ($units as $unitOption)
                                 <option value="{{ $unitOption->id }}" @selected(old('unit_id') == $unitOption->id)>
                                     {{ $unitOption->name }}

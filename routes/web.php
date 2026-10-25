@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AcademicPeriodController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Bookings\Management\BookingController;
+use App\Http\Controllers\Bookings\User\BookingController as UserBookingController;
 use App\Http\Controllers\ComplaintController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
@@ -93,6 +94,58 @@ Route::prefix('dashboard')
         Route::get('/bookings/events', [BookingController::class, 'events'])
             ->middleware('permission:bookings.view')
             ->name('schedule.list');
+
+        // Bookings (Management) — detail, approve & serah terima
+        // (bukti PENGEMBALIAN diinput peminjam lewat "Peminjaman Saya")
+        Route::get('/bookings/{booking}', [BookingController::class, 'show'])
+            ->middleware('permission:bookings.view')
+            ->name('booking.show');
+        Route::put('/bookings/{booking}/approve', [BookingController::class, 'approve'])
+            ->middleware('permission:bookings.approve')
+            ->name('booking.approve');
+        Route::put('/booking-rooms/{bookingRoom}/handover', [BookingController::class, 'handoverRoom'])
+            ->middleware('permission:bookings.approve')
+            ->name('booking-room.handover');
+        Route::put('/booking-items/{bookingItem}/handover', [BookingController::class, 'handoverItem'])
+            ->middleware('permission:bookings.approve')
+            ->name('booking-item.handover');
+
+        // Bookings (User) — pengajuan peminjaman milik sendiri
+        Route::prefix('my-booking')->group(function () {
+            Route::get('/', [UserBookingController::class, 'index'])
+                ->middleware('permission:my-bookings.view')
+                ->name('data-my-booking');
+            Route::get('/create', [UserBookingController::class, 'create'])
+                ->middleware('permission:my-bookings.create')
+                ->name('my-booking.create');
+            Route::get('/events', [UserBookingController::class, 'events'])
+                ->middleware('permission:my-bookings.view')
+                ->name('my-booking.events');
+            Route::post('/', [UserBookingController::class, 'store'])
+                ->middleware('permission:my-bookings.create')
+                ->name('my-booking.store');
+            Route::get('/{booking}', [UserBookingController::class, 'show'])
+                ->middleware('permission:my-bookings.view')
+                ->name('my-booking.show');
+            Route::get('/{booking}/edit', [UserBookingController::class, 'edit'])
+                ->middleware('permission:my-bookings.edit')
+                ->name('my-booking.edit');
+            Route::put('/{booking}', [UserBookingController::class, 'update'])
+                ->middleware('permission:my-bookings.edit')
+                ->name('my-booking.update');
+            Route::delete('/{booking}', [UserBookingController::class, 'destroy'])
+                ->middleware('permission:my-bookings.delete')
+                ->name('my-booking.destroy');
+            // Bukti pengembalian — diinput PEMINJAM setelah admin
+            // mencatat serah terima (otomatis Completed bila semua baris
+            // sudah kembali).
+            Route::put('/{booking}/rooms/{room}/return', [UserBookingController::class, 'returnRoom'])
+                ->middleware('permission:my-bookings.edit')
+                ->name('my-booking.return-room');
+            Route::put('/{booking}/items/{item}/return', [UserBookingController::class, 'returnItem'])
+                ->middleware('permission:my-bookings.edit')
+                ->name('my-booking.return-item');
+        });
 
         // Schedule (kelola jadwal kuliah — form + tabel)
         Route::get('/schedules', [ScheduleController::class, 'index'])
@@ -190,6 +243,9 @@ Route::prefix('dashboard')
         Route::delete('/rooms/{room}', [RoomController::class, 'destroy'])
             ->middleware('permission:rooms.delete')
             ->name('room.destroy');
+        Route::get('/rooms/{room}', [RoomController::class, 'show'])
+            ->middleware('permission:rooms.view')
+            ->name('room.show');
 
         // Complaint (Management / Admin)
         Route::get('/complaints', [ManagementComplaintController::class, 'index'])
@@ -236,7 +292,7 @@ Route::prefix('dashboard')
         Route::get('/archives/create', [LetterArchiveController::class, 'create'])
             ->middleware('permission:archives.create')
             ->name('archive.create');
-        Route::get('/archives/detail', [LetterArchiveController::class, 'show'])
+        Route::get('/archives/{archive}', [LetterArchiveController::class, 'show'])
             ->middleware('permission:archives.view')
             ->name('archive.show');
         Route::post('/archives', [LetterArchiveController::class, 'store'])

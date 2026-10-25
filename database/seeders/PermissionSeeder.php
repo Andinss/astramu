@@ -21,7 +21,8 @@ class PermissionSeeder extends Seeder
 
         $modules = [
             'dashboard' => ['label' => 'Dashboard', 'actions' => ['view']],
-            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'approve']],
+            'my-bookings' => ['label' => 'Peminjaman Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'schedule' => ['label' => 'Jadwal', 'actions' => ['view', 'create', 'edit', 'delete']],
             'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete']],
             'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -30,7 +31,7 @@ class PermissionSeeder extends Seeder
             'facilities' => ['label' => 'Fasilitas', 'actions' => ['view', 'create', 'edit', 'delete']],
             'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
             'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update']],
-            'my-complaints' => ['label' => 'Keluhan Saya', 'actions' => ['view', 'create', 'delete']],
+            'my-complaints' => ['label' => 'Pengaduan Saya', 'actions' => ['view', 'create', 'delete']],
             'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete']],
             'roles' => ['label' => 'Peran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'permissions' => ['label' => 'Izin', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -73,6 +74,18 @@ class PermissionSeeder extends Seeder
         if ($orphanIds->isNotEmpty()) {
             DB::table('role_permissions')->whereIn('permission_id', $orphanIds)->delete();
             DB::table('permissions')->whereIn('id', $orphanIds)->delete();
+        }
+
+        // Action lama modul bookings (create/edit/delete) diganti menjadi
+        // view + approve; hapus baris lama supaya tidak menumpuk.
+        $orphanBookingIds = DB::table('permissions')
+            ->where('module', 'bookings')
+            ->whereNotIn('action', ['view_bookings', 'approve_bookings'])
+            ->pluck('id');
+
+        if ($orphanBookingIds->isNotEmpty()) {
+            DB::table('role_permissions')->whereIn('permission_id', $orphanBookingIds)->delete();
+            DB::table('permissions')->whereIn('id', $orphanBookingIds)->delete();
         }
 
         // Upsert berdasarkan kolom `action` (unique) supaya aman dijalankan

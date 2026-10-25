@@ -4,17 +4,20 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('booking_details', function (Blueprint $table) {
+        Schema::create('booking_rooms', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('booking_id')->constrained('bookings')->onDelete('cascade');
-            $table->integer('quantity');
+            $table->foreignUuid('room_id')->constrained('rooms')->onDelete('cascade');
+            $table->date('date');
+            $table->time('time_start');
+            $table->time('time_end');
+            $table->text('notes')->nullable();
             $table->string('handed_by')->nullable();
             $table->timestamp('handed_at')->nullable();
             $table->string('handover_image')->nullable();
@@ -30,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('booking_details');
+        Schema::dropIfExists('booking_rooms');
     }
 };
