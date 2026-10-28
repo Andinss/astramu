@@ -1,5 +1,11 @@
 @import 'tailwindcss';
 @import 'remixicon/fonts/remixicon.css';
+/* CSS slim-select diimpor di sini (bukan via import di app.js) supaya
+   keluaran Vite menaruhnya SEBELUM aturan tema SlimSelect AstraMU di
+   bawah. Kalau diimpor dari app.js, chunk ss-*.css dimuat paling akhir
+   dan aturan bawaan `.ss-main:focus{box-shadow:0 0 5px ...}` akan
+   menimpa fokus emas kita. */
+@import 'slim-select/styles';
 
 @theme {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -171,6 +177,114 @@ textarea:focus,
 select:focus {
   border-color: var(--brand-gold);
   box-shadow: 0 0 0 3px var(--brand-gold-ring);
+}
+
+/* ------------------------------------------------------------------
+   SlimSelect — semua <select> di dalam <form> diganti dropdown
+   SlimSelect (lihat resources/js/app.js). Bagian ini hanya menyetel
+   tema supaya tampilannya ikut desain AstraMU: emas logo, sudut
+   rounded-xl, huruf slate-900, dan fokus emas seperti field lain.
+   Markup form tidak diubah — aturan di sini cukup menimpa thema
+   bawaan SlimSelect.
+
+   Catatan teknis: stylesheet bawaan SlimSelect tidak memakai layer,
+   sehingga selalu menimpa utility Tailwind (yang ada di @layer
+   utilities) terlepas dari urutan stylesheet. Karena itu semua aturan
+   di bawah ini juga dibuat tanpa layer, dan yang harus menang atas
+   aturan `.ss-*` bawaannya dinaikkan spesifikasinya.
+------------------------------------------------------------------ */
+html:root {
+  --ss-primary-color: #f8b008;     /* emas logo AstraMU — highlight opsi */
+  --ss-focus-color: var(--brand-gold); /* pengaman: glow fokus ikut emas, bukan biru */
+  --ss-font-color: #0f172a;        /* slate-900 — teks terpilih & opsi */
+  --ss-placeholder-color: #94a3b8; /* slate-400 — placeholder */
+  --ss-border-color: #e2e8f0;      /* slate-200 — border field & panel */
+  --ss-bg-color: #ffffff;
+  --ss-border-radius: 0.75rem;     /* rounded-xl */
+}
+
+/* Jarak teks di kiri sama dengan <select> asli (pl-3.5). Selector
+   `html .ss-main` sengaja lebih spesifik dari `.ss-main` bawaan.
+   transition disertakan supaya pergantian warna border/halus seperti
+   input (bawaan SlimSelect hanya menganimasikan background & radius). */
+html .ss-main {
+  padding-left: 0.875rem;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+/* State gagal validasi: class `border-red-400` dari @error ikut
+   disalin SlimSelect ke .ss-main, tapi utility Tailwind kalah
+   prioritas terhadap aturan tanpa layer — jadi ditegaskan ulang. */
+.ss-main.border-red-400 {
+  border-color: #f87171;
+}
+
+/* ------------------------------------------------------------------
+   Interaksi select — hover, diklik/fokus, ditekan (active), dan saat
+   dropdown terbuka semuanya memakai emas brand, persis seperti fokus   field isian teks (lihat aturan select:focus di atas).
+
+   `:focus` saja tidak cukup: pada daftar panjang fokus langsung berpindah   ke kolom cari di dalam dropdown sehingga .ss-main kehilangan fokus,
+   jadi state terbuka ikut ditangkap lewat aria-expanded.
+
+   Diletakkan SETELAH aturan error supaya emas menang saat disentuh
+   — sama seperti input, yang border merahnya tertimpa emas saat fokus.
+------------------------------------------------------------------ */
+.ss-main:hover,
+.ss-main:focus,
+.ss-main:active,
+.ss-main[aria-expanded='true'] {
+  border-color: var(--brand-gold);
+  box-shadow: 0 0 0 3px var(--brand-gold-ring);
+}
+
+/* Panah ikut menguning sebagai penanda hover/aktif. */
+.ss-main:hover .ss-arrow path,
+.ss-main:focus .ss-arrow path,
+.ss-main:active .ss-arrow path,
+.ss-main[aria-expanded='true'] .ss-arrow path {
+  stroke: var(--brand-gold);
+}
+
+/* Kolom cari di dalam dropdown ikut pakai emas saat diketik. */
+.ss-content .ss-search:focus-within {
+  border-bottom-color: var(--brand-gold);
+}
+
+/* ------------------------------------------------------------------
+   Baris opsi di dropdown — bg biru bawaan SlimSelect (dari
+   --ss-primary-color) sudah diganti emas logo lewat variabel di atas.
+   Yang belum ikut berganti hanya warna teksnya: SlimSelect memaksa
+   `color: var(--ss-bg-color)` alias putih di baris hover/highlight/
+   terpilih, dan putih di atas emas terang kontrasnya cuma ~2:1
+   (sulit dibaca). Selector di bawah spesifikasinya sama persis
+   (0,5,0) dengan rule bawaan itu, tapi terletak SESUDAH
+   `@import 'slim-select/styles'` di baris atas file — jadi menang
+   lewat urutan, bukan lewat bobot.
+------------------------------------------------------------------ */
+.ss-content .ss-list .ss-option:hover:not(.ss-disabled),
+.ss-content .ss-list .ss-option.ss-highlighted,
+.ss-content .ss-list .ss-option:not(.ss-disabled).ss-selected {
+  color: #0f172a;
+  background-color: var(--brand-gold);
+  border-left-color: var(--brand-gold);
+}
+
+/* Ikon panah Remix di <div class="relative"> sudah digantikan panah
+   bawaan SlimSelect — disembunyikan supaya panahnya tidak dobel. */
+.ss-main ~ i.ri-arrow-down-s-line {
+  display: none;
+}
+
+/* Class asli <select> (pl-3.5 pr-8 dsb.) ikut tersalin ke panel
+   dropdown oleh SlimSelect; padding panel dikembalikan ke nol supaya
+   daftar opsi rapat, dan state error tidak ikut menular ke panel. */
+.ss-content {
+  padding: 0;
+}
+.ss-content.border-red-400 {
+  border-color: var(--ss-border-color);
 }
 
 /* ------------------------------------------------------------------

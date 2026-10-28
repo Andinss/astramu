@@ -77,10 +77,8 @@ class SupplieController extends Controller
         ]);
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Supplie $supply)
     {
-        $supply = Supplie::findOrFail($id);
-
         try {
             $rules = [
                 'name' => 'required|string|max:255',

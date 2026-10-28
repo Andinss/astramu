@@ -19,15 +19,15 @@ class RolePermissionSeeder extends Seeder
     public function run(): void
     {
         // Daftar modul yang tidak boleh diakses oleh Admin (karena ini untuk User)
-        $userOnlyModules = ['my-complaints'];
+        $userOnlyModules = ['my-complaints', 'my-bookings'];
 
         // null = seluruh izin yang tersedia, KECUALI modul khusus user.
         $assignments = [
             'SuperAdmin' => null,
-            'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'complaints', 'item-requests', 'my-item-requests'],
-            'Admin Akademik' => ['dashboard', 'bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
-            'Dosen' => ['dashboard', 'bookings', 'my-item-requests', 'my-complaints'],
+            'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'complaints', 'item-requests', 'my-item-requests'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
+            'Dosen' => ['dashboard', 'my-bookings', 'my-item-requests', 'my-complaints'],
             'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests'],
         ];
 

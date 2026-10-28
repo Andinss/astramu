@@ -62,7 +62,14 @@
                         'label' => 'Peminjaman',
                         'icon' => 'ri-calendar-line',
                         'route' => 'data-booking',
-                        'match' => ['data-booking', 'booking.create', 'booking.detail'],
+                        'match' => ['data-booking', 'booking.show'],
+                    ],
+                    [
+                        'module' => 'my-bookings',
+                        'label' => 'Peminjaman Saya',
+                        'icon' => 'ri-calendar-check-line',
+                        'route' => 'data-my-booking',
+                        'match' => ['data-my-booking', 'my-booking.create', 'my-booking.edit', 'my-booking.show'],
                     ],
                     [
                         'module' => 'schedule',

@@ -36,7 +36,7 @@ class RoomController extends Controller
         try {
             // dd($request->all());
             $data = $request->validate([
-                'code' => 'required',
+                'code' => 'required|unique:rooms',
                 'name_building' => 'required|string|max:255',
                 'width' => 'required|numeric|min:0',
                 'height' => 'required|numeric|min:0',
@@ -72,11 +72,9 @@ class RoomController extends Controller
         );
     }
 
-    public function update(Request $request, $id)
+    public function update(Request $request, Room $room)
     {
         try {
-            $room = Room::findOrFail($id);
-
             $rules = [
                 'code' => 'required',
                 'name_building' => 'required|string|max:255',
@@ -136,5 +134,11 @@ class RoomController extends Controller
         ToastMagic::success('Berhasil', 'Ruangan "' . $room->name_building . '" berhasil ' . ($room->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.');
 
         return redirect()->route('data-room');
+    }
+
+    
+    public function show(Room $room)
+    {
+        return view('rooms.show', compact('room'));
     }
 }
