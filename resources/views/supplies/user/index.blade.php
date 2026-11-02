@@ -1,172 +1,263 @@
 @extends('layouts.layout')
 @section('content')
 
+<x-page-header title="Persediaan Barang" description="Daftar barang persediaan yang dapat Anda minta."
+    :breadcrumbs="[
+        ['label' => 'Beranda', 'url' => route('dashboard')],
+        ['label' => 'Persediaan'],
+    ]" />
+
 <!-- Toolbar: Search & Filter -->
 <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div class="flex flex-1 items-center gap-3">
-        <!-- Search -->
         <div class="relative flex-1 max-w-md">
             <i class="ri-search-2-line absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none text-[19px] text-slate-400"></i>
-            <input
+            <input id="searchSupply"
                 class="w-full h-10 pl-10 pr-4 bg-slate-50 text-slate-800 rounded-xl border border-slate-200 placeholder:text-slate-400 text-sm focus:bg-white focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all font-medium"
-                placeholder="Cari nama barang, SKU, kategori..." type="text">
-        </div>
-
-        <!-- Filter (hidden on mobile) -->
-        <div class="hidden sm:flex items-center gap-2">
-            <div class="relative">
-                <select class="h-10 pl-3 pr-8 bg-slate-50 text-slate-700 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                    <option>Semua Kategori</option>
-                    <option>ATK &amp; Kertas</option>
-                    <option>Kebersihan &amp; Sanitasi</option>
-                    <option>Perlengkapan Komputer &amp; Lab</option>
-                    <option>Sarana Kelas &amp; Pengajaran</option>
-                </select>
-                <i class="ri-arrow-down-s-line pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-slate-500"></i>
-            </div>
-            <div class="relative">
-                <select class="h-10 pl-3 pr-8 bg-slate-50 text-slate-700 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                    <option>Semua Status</option>
-                    <option>Tersedia (Aman)</option>
-                    <option>Stok Menipis</option>
-                    <option>Stok Habis</option>
-                </select>
-                <i class="ri-arrow-down-s-line pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-[16px] text-slate-500"></i>
-            </div>
+                placeholder="Cari nama barang, kode, kategori..." type="text">
         </div>
     </div>
 
-    <!-- Total Info -->
     <div class="flex items-center gap-2 text-sm text-slate-600 font-medium self-start md:self-auto shrink-0">
         <span class="w-2 h-2 rounded-full bg-amber-500 inline-block"></span>
-        <span>Total: <strong class="text-slate-900 font-semibold">128 Barang</strong></span>
+        <span>Total: <strong class="text-slate-900 font-semibold">{{ $supplies->count() }} Barang</strong></span>
     </div>
 </div>
 
 <!-- Grid Item Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+<div id="supplyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
 
-    <!-- Item Card 1 -->
-    <div class="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-sm transition-all p-4 flex flex-col justify-between group">
-        <div>
-            <!-- Image -->
-            <div class="relative w-full h-40 bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center p-3 mb-3 border border-slate-100">
-                <img alt="Spidol Boardmarker Snowman Hitam"
-                    class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtIdgZDjqLlhZtPchRSGcsyD-C0O6MxjYxpNwZcbKWcT44uXwrEHpqtVzhLdomA2fTa84q5opCNKTgR3wH6EFJdWdcAltDqGdoNH7lUvtdIQNkcqpFrg7_lSGOTVHGQHtgsiE4jx0I2XdGBlzxGsi0bbjkZtNLoZl9ip9vBEhJYQIsmtSy4dQ5ZgBbjhM7JE0S8vhsWRcLFaPjPlqM-hpWEJUFtCCPKowCd7CgLMusEtUsDhXCSU8">
-                <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/90 text-emerald-700 shadow-sm border border-slate-100">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Tersedia
-                </span>
-            </div>
+    @forelse ($supplies as $supply)
+        @php
+            $stock = $supply->availableStock();
+            $hasStock = $stock > 0;
+        @endphp
+        <div class="supply-card bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-sm transition-all p-4 flex flex-col justify-between group"
+             data-search="{{ strtolower($supply->name . ' ' . $supply->code . ' ' . $supply->category) }}">
+            <div>
+                <!-- Image -->
+                <div class="relative w-full h-40 bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center p-3 mb-3 border border-slate-100">
+                    @if ($supply->image_supply)
+                        <img alt="{{ $supply->name }}"
+                            class="w-full h-full object-contain transition-transform duration-200 group-hover:scale-105"
+                            src="{{ Str::startsWith($supply->image_supply, 'http') ? $supply->image_supply : asset('storage/' . $supply->image_supply) }}">
+                    @else
+                        <div class="flex flex-col items-center justify-center text-slate-400">
+                            <i class="ri-image-2-line text-[40px]"></i>
+                            <span class="text-[11px] mt-1">Tanpa foto</span>
+                        </div>
+                    @endif
 
-            <!-- Category + SKU -->
-            <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Sarana Kelas</span>
-                <span class="font-mono text-slate-400 text-[11px]">SKP-SNW-014</span>
-            </div>
-
-            <!-- Name -->
-            <h3 class="text-sm font-semibold text-slate-800 line-clamp-1 group-hover:text-blue-600 transition-colors"
-                title="Spidol Boardmarker Snowman Hitam">Spidol Boardmarker Snowman Hitam</h3>
-
-            <!-- Price + Stock -->
-            <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-slate-100">
-                <div>
-                    <span class="text-sm font-bold text-slate-900">Rp 9.500</span>
-                    <span class="text-xs text-slate-400 font-normal">/ Pcs</span>
+                    @if ($hasStock)
+                        <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/90 text-emerald-700 shadow-sm border border-slate-100">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>Tersedia
+                        </span>
+                    @else
+                        <span class="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-white/90 text-rose-700 shadow-sm border border-slate-100">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Habis
+                        </span>
+                    @endif
                 </div>
-                <span class="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">
-                    Sisa: 112 Pcs
-                </span>
+
+                <!-- Category + Code -->
+                <div class="flex items-center justify-between gap-2 mb-1">
+                    <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider truncate">{{ $supply->category }}</span>
+                    <span class="font-mono text-slate-400 text-[11px] shrink-0">{{ $supply->code }}</span>
+                </div>
+
+                <!-- Name -->
+                <h3 class="text-sm font-semibold text-slate-800 line-clamp-1 group-hover:text-blue-600 transition-colors"
+                    title="{{ $supply->name }}">{{ $supply->name }}</h3>
+
+                <!-- Price + Stock -->
+                <div class="flex items-baseline justify-between mt-2 pt-2 border-t border-slate-100">
+                    <div>
+                        <span class="text-sm font-bold text-slate-900">{{ $supply->formatted_price }}</span>
+                        <span class="text-xs text-slate-400 font-normal">/ {{ $supply->unit }}</span>
+                    </div>
+                    <span class="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded-md">
+                        Sisa: {{ $stock }} {{ $supply->unit }}
+                    </span>
+                </div>
+
+                <!-- Brand/Lokasi -->
+                <div class="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
+                    <i class="ri-price-tag-2-line text-[15px]"></i>
+                    <span class="truncate">{{ $supply->brand ?? '-' }}</span>
+                </div>
             </div>
 
-            <!-- Location -->
-            <div class="flex items-center gap-1.5 text-xs text-slate-400 mt-2">
-                <i class="ri-warehouse-line text-[15px]"></i>
-                <span class="truncate">Lemari Logistik Akademik</span>
+            <!-- Actions -->
+            <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
+                <a href="{{ route('my-supply.show', $supply) }}"
+                   class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-center">
+                    Detail
+                </a>
+
+                @if ($hasStock)
+                    <button type="button"
+                        class="btn-minta flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-1 shadow-sm"
+                        data-id="{{ $supply->id }}"
+                        data-code="{{ $supply->code }}"
+                        data-name="{{ $supply->name }}"
+                        data-unit="{{ $supply->unit }}"
+                        data-stock="{{ $stock }}"
+                        data-price="{{ $supply->formatted_price }}"
+                        data-action="{{ route('my-supply.request', $supply) }}">
+                        <i class="ri-add-line text-[15px]"></i>
+                        <span>Minta</span>
+                    </button>
+                @else
+                    <button type="button" disabled
+                        class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-slate-400 bg-slate-100 border border-slate-200 cursor-not-allowed inline-flex items-center justify-center gap-1">
+                        <i class="ri-forbid-line text-[15px]"></i>
+                        <span>Habis</span>
+                    </button>
+                @endif
             </div>
         </div>
-
-        <!-- Actions -->
-        <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-center" type="button">
-                Detail
-            </button>
-            <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors inline-flex items-center justify-center gap-1 shadow-sm" type="button">
-                <i class="ri-add-line text-[15px]"></i>
-                <span>Minta</span>
-            </button>
+    @empty
+        <div class="col-span-full bg-white rounded-xl border border-slate-200 p-10 flex flex-col items-center justify-center text-center gap-3">
+            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
+            </div>
+            <div class="flex flex-col">
+                <span class="text-[14px] font-semibold text-slate-900">Belum ada data persediaan</span>
+                <span class="text-[12px] text-slate-500">Data barang persediaan akan muncul di sini setelah ditambahkan admin.</span>
+            </div>
         </div>
-    </div>
-
-    <!-- Item Card 2 (dengan tombol Order) -->
-    <div class="bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-sm transition-all p-4 flex flex-col justify-between group">
-        <div>
-        </div>
-
-        <div class="flex items-center gap-2 mt-4 pt-3 border-t border-slate-100">
-            <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors text-center" type="button">
-                Detail
-            </button>
-            <button class="flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors inline-flex items-center justify-center gap-1 shadow-sm" type="button">
-                <i class="ri-shopping-cart-2-line text-[15px]"></i>
-                <span>Order</span>
-            </button>
-        </div>
-    </div>
-
+    @endforelse
 </div>
 
-<!-- Pagination Footer -->
-<div class="mt-8 px-5 py-4 bg-white rounded-xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div class="flex items-center gap-4 text-xs text-slate-500 font-medium">
-        <span>Menampilkan <strong class="text-slate-800 font-semibold">1-8</strong> dari <strong class="text-slate-800 font-semibold">128</strong> data peminjaman</span>
-
-        <div class="hidden sm:flex items-center gap-1.5">
-            <label class="text-slate-500" for="rowLimitSelect">Tampilkan:</label>
-            <select class="h-8 px-2 bg-white text-slate-700 rounded-md border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500"
-                id="rowLimitSelect">
-                <option selected value="8">8 per halaman</option>
-                <option value="16">16 per halaman</option>
-                <option value="32">32 per halaman</option>
-            </select>
-        </div>
+<div id="emptySearch" class="hidden col-span-full bg-white rounded-xl border border-slate-200 p-10 flex-col items-center justify-center text-center gap-3 mt-5">
+    <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+        <i class="ri-search-line text-[32px] text-slate-400"></i>
     </div>
+    <span class="text-[13px] text-slate-500">Tidak ada barang yang cocok dengan pencarian.</span>
+</div>
 
-    <div class="flex items-center gap-1">
-        <!-- Prev -->
-        <button aria-label="Halaman Sebelumnya" disabled
-            class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed">
-            <i class="ri-arrow-left-s-line text-[18px]"></i>
-        </button>
+<!-- Modal Minta -->
+<div id="mintaModal" class="hidden fixed inset-0 z-50 items-center justify-center p-4">
+    <div class="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" id="mintaOverlay"></div>
 
-        <!-- Page 1 (aktif) -->
-        <button class="w-8 h-8 rounded-lg bg-blue-600 text-white text-xs font-semibold flex items-center justify-center shadow-sm">
-            1
-        </button>
+    <div class="relative bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-md overflow-hidden">
+        <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+                <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
+                <h2 class="text-[15px] font-bold text-slate-900">Ajukan Permintaan</h2>
+            </div>
+            <button type="button" id="mintaClose" class="text-slate-400 hover:text-slate-700 transition-colors">
+                <i class="ri-close-line text-[20px]"></i>
+            </button>
+        </div>
 
-        <!-- Page 2, 3 -->
-        <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium flex items-center justify-center transition-colors">
-            2
-        </button>
-        <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium flex items-center justify-center transition-colors">
-            3
-        </button>
+        <form id="mintaForm" method="POST" class="p-6 flex flex-col gap-4">
+            @csrf
 
-        <!-- Ellipsis -->
-        <span class="w-8 h-8 flex items-center justify-center text-slate-400 text-xs font-medium">...</span>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex flex-col gap-1">
+                <span class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Barang</span>
+                <span class="text-[14px] font-bold text-slate-900" id="modalName">-</span>
+                <div class="flex items-center justify-between mt-1 text-[12px]">
+                    <span class="text-slate-500">Kode: <span class="font-mono text-slate-700" id="modalCode">-</span></span>
+                    <span class="text-slate-500">Sisa: <strong class="text-slate-900" id="modalStock">-</strong></span>
+                </div>
+            </div>
 
-       
-        <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 text-xs font-medium flex items-center justify-center transition-colors">
-            16
-        </button>
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="modalQuantity">
+                    Jumlah Diminta <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
+                        id="modalQuantity" name="quantity" type="number" min="1" required
+                        placeholder="Masukkan jumlah">
+                    <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                <span class="text-[11px] text-slate-500 mt-1 block" id="modalUnitHint">Satuan: -</span>
+            </div>
 
-        <!-- Next -->
-        <button aria-label="Halaman Berikutnya"
-            class="flex items-center justify-center w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 transition-colors">
-            <i class="ri-arrow-right-s-line text-[18px]"></i>
-        </button>
+            <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+                <button type="button" id="mintaCancel"
+                    class="px-4 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[13px] font-medium flex items-center justify-center transition-colors">
+                    Batal
+                </button>
+                <button type="submit"
+                    class="px-6 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                    <i class="ri-send-plane-line text-[18px]"></i>
+                    <span>Kirim Permintaan</span>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const searchInput = document.getElementById('searchSupply');
+        const cards = document.querySelectorAll('.supply-card');
+        const emptySearch = document.getElementById('emptySearch');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const q = e.target.value.toLowerCase().trim();
+                let visible = 0;
+                cards.forEach(card => {
+                    const match = card.dataset.search.includes(q);
+                    card.style.display = match ? '' : 'none';
+                    if (match) visible++;
+                });
+                if (visible === 0 && cards.length > 0) {
+                    emptySearch.classList.remove('hidden');
+                    emptySearch.classList.add('flex');
+                } else {
+                    emptySearch.classList.add('hidden');
+                    emptySearch.classList.remove('flex');
+                }
+            });
+        }
+
+        // === Modal Minta ===
+        const modal = document.getElementById('mintaModal');
+        const form = document.getElementById('mintaForm');
+        const overlay = document.getElementById('mintaOverlay');
+        const closeBtn = document.getElementById('mintaClose');
+        const cancelBtn = document.getElementById('mintaCancel');
+        const qtyInput = document.getElementById('modalQuantity');
+        const unitHint = document.getElementById('modalUnitHint');
+
+        const openModal = (btn) => {
+            const { name, code, unit, stock, action } = btn.dataset;
+            document.getElementById('modalName').textContent = name;
+            document.getElementById('modalCode').textContent = code;
+            document.getElementById('modalStock').textContent = stock + ' ' + unit;
+            unitHint.textContent = 'Satuan: ' + unit + ' (maks. ' + stock + ')';
+            qtyInput.max = stock;
+            qtyInput.value = '';
+            form.action = action;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => qtyInput.focus(), 100);
+        };
+
+        const closeModal = () => {
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        document.querySelectorAll('.btn-minta').forEach(btn => {
+            btn.addEventListener('click', () => openModal(btn));
+        });
+
+        closeBtn?.addEventListener('click', closeModal);
+        cancelBtn?.addEventListener('click', closeModal);
+        overlay?.addEventListener('click', closeModal);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal();
+        });
+    });
+</script>
 
 @endsection

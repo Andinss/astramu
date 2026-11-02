@@ -18,17 +18,16 @@ class RolePermissionSeeder extends Seeder
      */
     public function run(): void
     {
-        // Daftar modul yang tidak boleh diakses oleh Admin (karena ini untuk User)
-        $userOnlyModules = ['my-complaints', 'my-bookings'];
+        // Modul khusus user (tidak boleh diberikan ke SuperAdmin via null)
+        $userOnlyModules = ['my-complaints', 'my-bookings', 'my-supplies'];
 
-        // null = seluruh izin yang tersedia, KECUALI modul khusus user.
         $assignments = [
-            'SuperAdmin' => null,
+            'SuperAdmin' => null, // Semua modul (kecuali user-only)
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'complaints', 'item-requests', 'my-item-requests'],
-            'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods'],
-            'Dosen' => ['dashboard', 'my-bookings', 'my-item-requests', 'my-complaints'],
-            'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods', 'my-supplies'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods', 'my-supplies'],
+            'Dosen' => ['dashboard', 'my-bookings', 'my-item-requests', 'my-complaints', 'my-supplies'],
+            'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests', 'my-supplies'],
         ];
 
         $now = Carbon::now();

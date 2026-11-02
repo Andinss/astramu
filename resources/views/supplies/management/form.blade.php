@@ -111,15 +111,21 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
-                        id="quantity" name="quantity" type="text" required
-                        placeholder="Contoh: 100 Rim"
-                        value="{{ old('quantity', $formSupply?->quantity) }}">
+                        id="quantity" name="quantity" type="number" step="1" min="0" required
+                        placeholder="Contoh: 100"
+                        value="{{ old('quantity', $formSupply ? $formSupply->availableStock() : '') }}">
                     <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('quantity')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Jumlah total stok yang tersedia.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">
+                        @if($isEdit)
+                            Ubah angka ini untuk menambah stok masuk.
+                        @else
+                            Jumlah total stok yang tersedia.
+                        @endif
+                    </span>
                 @enderror
             </div>
 
@@ -146,7 +152,7 @@
             <!-- Harga Barang -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
-                    Harga Barang <span class="text-red-600">*</span>
+                    {{ $isEdit ? 'Harga Beli Baru (Rp)' : 'Harga Barang (Rp)' }} <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-500 font-medium">Rp</span>
@@ -159,7 +165,13 @@
                 @error('price')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Harga satuan barang dalam Rupiah.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">
+                        @if($isEdit)
+                            Jika stok ditambah, harga rata-rata akan dihitung ulang otomatis.
+                        @else
+                            Harga satuan barang dalam Rupiah.
+                        @endif
+                    </span>
                 @enderror
             </div>
 
@@ -219,7 +231,7 @@
                     <div class="flex items-center gap-3 min-w-0">
                         <img alt="{{ $formSupply->name }}"
                             class="w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0"
-                            src="{{ asset('storage/' . $formSupply->image_supply) }}">
+                            src="{{ Str::startsWith($formSupply->image_supply, 'http') ? $formSupply->image_supply : asset('storage/' . $formSupply->image_supply) }}">
                         <div class="flex flex-col min-w-0">
                             <span class="text-[13px] font-semibold text-slate-900 truncate">{{ basename($formSupply->image_supply) }}</span>
                             <span class="text-[11px] text-slate-500">Foto saat ini • Akan diganti jika upload baru</span>

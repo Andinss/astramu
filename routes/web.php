@@ -19,7 +19,8 @@ use App\Http\Controllers\ResetController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\Schedule\Management\ScheduleController;
-use App\Http\Controllers\SupplieController;
+use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
+use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 
@@ -181,28 +182,60 @@ Route::prefix('dashboard')
             ->middleware('permission:inventories.delete')
             ->name('inventory.destroy');
 
-        // Supplie
-        Route::get('/supplies', [SupplieController::class, 'index'])
+        // Supply (Management)
+        Route::get('/supplies', [ManagementSupplyController::class, 'index'])
             ->middleware('permission:supplies.view')
             ->name('data-supplie');
-        Route::get('/supplies/create', [SupplieController::class, 'create'])
+        Route::get('/supplies/create', [ManagementSupplyController::class, 'create'])
             ->middleware('permission:supplies.create')
             ->name('supplie.create');
-        Route::post('/supplies', [SupplieController::class, 'store'])
+        Route::post('/supplies', [ManagementSupplyController::class, 'store'])
             ->middleware('permission:supplies.create')
             ->name('supplie.store');
-        Route::get('/supplies/{supply}', [SupplieController::class, 'show'])
+        Route::get('/supplies/{supply}', [ManagementSupplyController::class, 'show'])
             ->middleware('permission:supplies.view')
             ->name('supplie.show');
-        Route::get('/supplies/{supply}/edit', [SupplieController::class, 'edit'])
+        Route::get('/supplies/{supply}/edit', [ManagementSupplyController::class, 'edit'])
             ->middleware('permission:supplies.edit')
             ->name('supplie.edit');
-        Route::put('/supplies/{supply}', [SupplieController::class, 'update'])
+        Route::put('/supplies/{supply}', [ManagementSupplyController::class, 'update'])
             ->middleware('permission:supplies.edit')
             ->name('supplie.update');
-        Route::delete('/supplies/{supply}', [SupplieController::class, 'destroy'])
+        Route::delete('/supplies/{supply}', [ManagementSupplyController::class, 'destroy'])
             ->middleware('permission:supplies.delete')
             ->name('supplie.destroy');
+
+        // Supply Request (Management)
+        Route::get('/supply-requests', [ManagementSupplyController::class, 'requestIndex'])
+            ->middleware('permission:supplies.view')
+            ->name('data-supply-request');
+        Route::get('/supply-requests/{supplyRequest}', [ManagementSupplyController::class, 'requestShow'])
+            ->middleware('permission:supplies.view')
+            ->name('supply-request.show');
+        Route::put('/supply-requests/{supplyRequest}/complete', [ManagementSupplyController::class, 'requestComplete'])
+            ->middleware('permission:supplies.edit')
+            ->name('supply-request.complete');
+
+        // Supply (User)
+        Route::prefix('my-supply')->group(function () {
+            Route::get('/', [UserSupplyController::class, 'index'])
+                ->middleware('permission:my-supplies.view')
+                ->name('data-my-supply');
+            Route::get('/{supply}', [UserSupplyController::class, 'show'])
+                ->middleware('permission:my-supplies.view')
+                ->name('my-supply.show');
+            Route::post('/{supply}/request', [UserSupplyController::class, 'requestStore'])
+                ->middleware('permission:my-supplies.view')
+                ->name('my-supply.request');
+        });
+
+        // Supply Request (User)
+        Route::get('/my-supply-requests', [UserSupplyController::class, 'requestIndex'])
+            ->middleware('permission:my-supplies.view')
+            ->name('data-my-supply-request');
+        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyController::class, 'requestShow'])
+            ->middleware('permission:my-supplies.view')
+            ->name('my-supply-request.show');
 
         // Unit
         Route::get('/units', [UnitController::class, 'index'])
@@ -247,7 +280,7 @@ Route::prefix('dashboard')
             ->middleware('permission:rooms.view')
             ->name('room.show');
 
-        // Complaint (Management / Admin)
+        // Complaint (Management)
         Route::get('/complaints', [ManagementComplaintController::class, 'index'])
             ->middleware('permission:complaints.view')
             ->name('data-complaint');
@@ -308,6 +341,7 @@ Route::prefix('dashboard')
             ->middleware('permission:archives.delete')
             ->name('archive.destroy');
 
+        // Item Requests (Management)
         Route::get('/item-requests', [ManagementItemRequestController::class, 'index'])
             ->middleware('permission:item-requests.view')
             ->name('data-item-request');
@@ -321,6 +355,7 @@ Route::prefix('dashboard')
             ->middleware('permission:item-requests.delete')
             ->name('item-request.destroy');
 
+        // Item Requests (User)
         Route::prefix('my-item-request')->group(function () {
             Route::get('/', [UserItemRequestController::class, 'index'])
                 ->middleware('permission:my-item-requests.view')
