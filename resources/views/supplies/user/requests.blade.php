@@ -7,6 +7,7 @@
         ['label' => 'Persediaan', 'url' => route('data-my-supply')],
         ['label' => 'Permintaan Saya'],
     ]">
+</x-page-header>
 
 <!-- Stat Cards -->
 @php

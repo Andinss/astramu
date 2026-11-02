@@ -276,9 +276,9 @@
 
                 <div>
                     <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="trx_price">Harga Beli / Unit (Rp) <span class="text-red-600">*</span></label>
-                    <input id="trx_price" name="reserve_price" type="number" step="0.01" min="0" required
-                        class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
-                        placeholder="Harga beli dari supplier" value="{{ old('reserve_price') }}">
+                    <input id="trx_price" name="reserve_price" type="text" required
+                        class="input-rupiah w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600"
+                        placeholder="Contoh: 5.000" value="{{ old('reserve_price') }}">
                 </div>
 
                 <div>
@@ -317,6 +317,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // --- Script Modal Tambah Stok ---
         const modal = document.getElementById('stockModal');
         const overlay = document.getElementById('stockOverlay');
         const btnOpen = document.getElementById('btnAddStock');
@@ -333,6 +334,23 @@
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !modal.classList.contains('hidden')) close();
+        });
+
+        // --- Script Format Rupiah ---
+        const rupiahInputs = document.querySelectorAll('.input-rupiah');
+        rupiahInputs.forEach(input => {
+            input.addEventListener('keyup', function() {
+                let value = this.value.replace(/[^0-9]/g, '');
+                if (value) {
+                    this.value = new Intl.NumberFormat('id-ID').format(value);
+                } else {
+                    this.value = '';
+                }
+            });
+
+            input.closest('form').addEventListener('submit', function() {
+                input.value = input.value.replace(/\./g, '');
+            });
         });
     });
 </script>

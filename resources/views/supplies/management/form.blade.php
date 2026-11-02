@@ -157,10 +157,10 @@
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-500 font-medium">Rp</span>
                     <input
-                        class="w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                        id="price" name="price" type="number" step="0.01" min="0" required
-                        placeholder="Contoh: 50000"
-                        value="{{ old('price', $formSupply?->price) }}">
+                        class="input-rupiah w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
+                        id="price" name="price" type="text" required
+                        placeholder="Contoh: 50.000"
+                        value="{{ old('price', $formSupply ? number_format($formSupply->price, 0, '', '.') : '') }}">
                 </div>
                 @error('price')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -275,3 +275,23 @@
         </div>
     </div>
 </form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const rupiahInputs = document.querySelectorAll('.input-rupiah');
+        rupiahInputs.forEach(input => {
+            input.addEventListener('keyup', function() {
+                let value = this.value.replace(/[^0-9]/g, '');
+                if (value) {
+                    this.value = new Intl.NumberFormat('id-ID').format(value);
+                } else {
+                    this.value = '';
+                }
+            });
+
+            input.closest('form').addEventListener('submit', function() {
+                input.value = input.value.replace(/\./g, '');
+            });
+        });
+    });
+</script>

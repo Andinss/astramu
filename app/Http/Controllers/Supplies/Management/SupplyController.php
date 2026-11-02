@@ -51,13 +51,14 @@ class SupplyController extends Controller
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',
                 'unit' => 'required|string|max:50',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'acquired_at' => 'nullable|date',
                 'description' => 'nullable|string|max:255',
                 'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
+            $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
 
             if ($request->hasFile('image_supply')) {
                 $validatedData['image_supply'] = $request->file('image_supply')->store('supply-img');
@@ -101,13 +102,14 @@ class SupplyController extends Controller
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',
                 'unit' => 'required|string|max:50',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'acquired_at' => 'nullable|date',
                 'description' => 'nullable|string|max:255',
                 'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
+            $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
 
             DB::transaction(function () use ($request, $supply, $validatedData) {
                 $oldStock = $supply->availableStock();
@@ -242,7 +244,7 @@ class SupplyController extends Controller
         try {
             $rules = [
                 'quantity' => 'required|integer|min:1',
-                'reserve_price' => 'required|numeric|min:0',
+                'reserve_price' => 'required|string',
                 'transaction_date' => 'required|date',
                 'description' => 'nullable|string|max:255',
             ];
@@ -250,7 +252,8 @@ class SupplyController extends Controller
             $validatedData = $request->validate($rules);
 
             $qty = (int) $validatedData['quantity'];
-            $purchasePrice = (float) $validatedData['reserve_price'];
+            
+            $purchasePrice = (float) str_replace('.', '', $validatedData['reserve_price']);
 
             DB::transaction(function () use ($supply, $validatedData, $qty, $purchasePrice) {
                 SupplyTransaction::create([

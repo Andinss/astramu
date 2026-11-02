@@ -232,10 +232,10 @@
                     <span
                         class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
                     <input
-                        class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                        id="price" name="price" type="number" step="0.01" min="0" required
+                        class="input-rupiah w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
+                        id="price" name="price" type="text" required
                         placeholder="0"
-                        value="{{ old('price', $formInventory?->price) }}">
+                        value="{{ old('price', $formInventory ? number_format($formInventory->price, 0, '', '.') : '') }}">
                 </div>
                 @error('price')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -304,3 +304,25 @@
         </div>
     </div>
 </form>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const rupiahInputs = document.querySelectorAll('.input-rupiah');
+        rupiahInputs.forEach(input => {
+            // Format saat mengetik
+            input.addEventListener('keyup', function() {
+                let value = this.value.replace(/[^0-9]/g, '');
+                if (value) {
+                    this.value = new Intl.NumberFormat('id-ID').format(value);
+                } else {
+                    this.value = '';
+                }
+            });
+
+            // Hapus titik sebelum disubmit
+            input.closest('form').addEventListener('submit', function() {
+                input.value = input.value.replace(/\./g, '');
+            });
+        });
+    });
+</script>
