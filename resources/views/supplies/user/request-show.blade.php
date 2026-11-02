@@ -62,34 +62,18 @@
                                 <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $supplyRequest->created_at?->format('d F Y, H:i') }}
                             </dd>
                         </div>
-                        <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Diproses Oleh</dt>
-                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-user-line text-slate-500 text-sm"></i>{{ $supplyRequest->approvedBy?->name ?? '-' }}
-                            </dd>
-                        </div>
-                        @if ($supplyRequest->processed_at)
+                        
+                        @if ($supplyRequest->status === 'Completed')
                             <div>
-                                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal Diproses</dt>
+                                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Diselesaikan Oleh</dt>
                                 <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                    <i class="ri-time-line text-slate-500 text-sm"></i>{{ $supplyRequest->processed_at->format('d F Y, H:i') }}
+                                    <i class="ri-user-line text-slate-500 text-sm"></i>{{ $supplyRequest->approvedBy?->name ?? '-' }}
                                 </dd>
                             </div>
-                        @endif
-                        @if ($supplyRequest->completed_at)
                             <div>
                                 <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal Selesai</dt>
                                 <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                    <i class="ri-checkbox-circle-line text-slate-500 text-sm"></i>{{ $supplyRequest->completed_at->format('d F Y, H:i') }}
-                                </dd>
-                            </div>
-                        @endif
-
-                        @if ($supplyRequest->reason)
-                            <div class="md:col-span-2">
-                                <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Catatan / Alasan</dt>
-                                <dd class="text-sm text-slate-700 bg-rose-50 border border-rose-200 rounded-xl p-3 leading-relaxed">
-                                    {{ $supplyRequest->reason }}
+                                    <i class="ri-checkbox-circle-line text-slate-500 text-sm"></i>{{ $supplyRequest->completed_at?->format('d F Y, H:i') }}
                                 </dd>
                             </div>
                         @endif
@@ -117,39 +101,7 @@
                             </div>
                         </li>
 
-                        {{-- Step 2: Diproses --}}
-                        @php
-                            $isProcessed = in_array($supplyRequest->status, ['Ongoing', 'Completed']);
-                            $isRejected = $supplyRequest->status === 'Rejected';
-                        @endphp
-                        <li class="ml-4">
-                            <span class="absolute -left-[9px] w-[18px] h-[18px] rounded-full flex items-center justify-center ring-4 ring-white
-                                {{ $isRejected ? 'bg-rose-500' : ($isProcessed ? 'bg-emerald-500' : 'bg-slate-300') }}">
-                                @if ($isRejected)
-                                    <i class="ri-close-line text-white text-[10px]"></i>
-                                @elseif ($isProcessed)
-                                    <i class="ri-check-line text-white text-[10px]"></i>
-                                @else
-                                    <span class="w-2 h-2 rounded-full bg-white"></span>
-                                @endif
-                            </span>
-                            <div class="flex flex-col">
-                                <span class="text-[13px] font-semibold {{ $isRejected ? 'text-rose-700' : ($isProcessed ? 'text-slate-900' : 'text-slate-400') }}">
-                                    {{ $isRejected ? 'Ditolak' : 'Diproses Admin' }}
-                                </span>
-                                <span class="text-[11px] text-slate-500">
-                                    @if ($isRejected)
-                                        {{ $supplyRequest->processed_at?->format('d M Y, H:i') ?? 'Ditolak' }}
-                                    @elseif ($isProcessed)
-                                        {{ $supplyRequest->processed_at?->format('d M Y, H:i') }}
-                                    @else
-                                        Menunggu verifikasi admin
-                                    @endif
-                                </span>
-                            </div>
-                        </li>
-
-                        {{-- Step 3: Selesai --}}
+                        {{-- Step 2: Selesai --}}
                         <li class="ml-4">
                             <span class="absolute -left-[9px] w-[18px] h-[18px] rounded-full flex items-center justify-center ring-4 ring-white
                                 {{ $supplyRequest->status === 'Completed' ? 'bg-emerald-500' : 'bg-slate-300' }}">
@@ -164,7 +116,7 @@
                                     Selesai
                                 </span>
                                 <span class="text-[11px] text-slate-500">
-                                    {{ $supplyRequest->completed_at?->format('d M Y, H:i') ?? 'Belum selesai' }}
+                                    {{ $supplyRequest->completed_at?->format('d M Y, H:i') ?? 'Menunggu konfirmasi admin' }}
                                 </span>
                             </div>
                         </li>

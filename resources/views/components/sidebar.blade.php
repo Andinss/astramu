@@ -69,13 +69,6 @@
                                 'route' => 'data-my-supply',
                                 'match' => ['data-my-supply', 'my-supply.show'],
                             ],
-                            [
-                                'module' => 'my-supplies',
-                                'label' => 'Riwayat Saya',
-                                'icon' => 'ri-history-line',
-                                'route' => 'data-my-supply-request',
-                                'match' => ['data-my-supply-request', 'my-supply-request.show'],
-                            ],
                         ]
                     ],
                     [
