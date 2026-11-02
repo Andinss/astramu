@@ -221,10 +221,8 @@ class RoomController extends Controller
 
             $room->update(['image_room' => json_encode(array_values($existing))]);
 
-            // Kirim URL relatif: `Storage::url()` memakai APP_URL, sehingga
-            // bisa menunjuk host/port yang salah (mis. artisan serve atau https)
-            // dan membuat preview gambar gagal dimuat.
-            $absoluteUrl = Storage::disk('public')->url($path);
+            
+            $absoluteUrl = Storage::url($path);
             $relativeUrl = parse_url($absoluteUrl, PHP_URL_PATH) ?: '/storage/' . ltrim($path, '/');
 
             return response()->json([
