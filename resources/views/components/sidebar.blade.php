@@ -236,14 +236,15 @@
                         <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif
                             @class([
                                 'flex items-center gap-3 rounded-lg text-sm transition-colors mb-1',
-                                'px-3.5 py-2.5 bg-blue-600 text-white font-semibold shadow-sm' => $isActive,
+                                'px-3.5 py-2.5 bg-blue-50 text-blue-700 font-semibold' => $isActive,
                                 'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => !$isActive,
                             ])>
-                            <i class="{{ $item['icon'] }} text-[20px] shrink-0"></i>
+                            <i class="{{ $item['icon'] }} text-[20px] shrink-0 @if($isActive) text-blue-600 @else text-slate-400 @endif"></i>
                             <span class="truncate">{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 @else
+                    {{-- Accordion Grup --}}
                     <details class="group" @if($isGroupActive) open @endif>
                         <summary class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors list-none [&::-webkit-details-marker]:hidden @if($isGroupActive) text-blue-700 bg-blue-50/50 @endif">
                             <div class="flex items-center gap-3">
