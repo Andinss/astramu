@@ -204,6 +204,9 @@ Route::prefix('dashboard')
         Route::delete('/supplies/{supply}', [ManagementSupplyController::class, 'destroy'])
             ->middleware('permission:supplies.delete')
             ->name('supplie.destroy');
+        Route::post('/supplies/{supply}/transaction', [ManagementSupplyController::class, 'transactionStore'])
+            ->middleware('permission:supplies.edit')
+            ->name('supplie.transaction');
 
         // Supply Request (Management)
         Route::get('/supply-requests', [ManagementSupplyController::class, 'requestIndex'])

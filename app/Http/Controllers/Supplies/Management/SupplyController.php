@@ -236,4 +236,46 @@ class SupplyController extends Controller
             return back();
         }
     }
+
+    public function transactionStore(Request $request, Supplie $supply)
+    {
+        try {
+            $rules = [
+                'quantity' => 'required|integer|min:1',
+                'reserve_price' => 'required|numeric|min:0',
+                'transaction_date' => 'required|date',
+                'description' => 'nullable|string|max:255',
+            ];
+
+            $validatedData = $request->validate($rules);
+
+            $qty = (int) $validatedData['quantity'];
+            $purchasePrice = (float) $validatedData['reserve_price'];
+
+            DB::transaction(function () use ($supply, $validatedData, $qty, $purchasePrice) {
+                SupplyTransaction::create([
+                    'supply_id' => $supply->id,
+                    'transaction_type' => 'in',
+                    'quantity' => $qty,
+                    'reserve_price' => $purchasePrice,
+                    'total_price' => $purchasePrice * $qty,
+                    'description' => $validatedData['description'] ?? 'Tambah stok manual',
+                    'transaction_date' => $validatedData['transaction_date'],
+                ]);
+
+                $supply->applyIncomingStock($qty, $purchasePrice);
+            });
+
+            ToastMagic::success('Berhasil', 'Stok masuk berhasil dicatat & harga rata-rata diperbarui.');
+
+            return redirect()->route('supplie.show', $supply);
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            ToastMagic::error('Error', 'Gagal menyimpan transaksi! ' . $e->getMessage());
+            return back()->withInput();
+        }
+    }
 }

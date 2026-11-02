@@ -1,12 +1,20 @@
 @extends('layouts.layout')
 @section('content')
 
-<x-page-header title="Permintaan Persediaan" description="Kelola permintaan barang persediaan dari pengguna."
+<x-page-header title="Permintaan Saya" description="Kelola permintaan barang persediaan yang Anda ajukan."
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Persediaan', 'url' => route('data-supplie')],
-        ['label' => 'Permintaan'],
-    ]" />
+        ['label' => 'Persediaan', 'url' => route('data-my-supply')],
+        ['label' => 'Permintaan Saya'],
+    ]">
+    <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
+        href="{{ route('data-my-supply') }}">
+        <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
+            <i class="ri-add-line"></i>
+        </span>
+        <span>Tambah Permintaan</span>
+    </a>
+</x-page-header>
 
 <!-- Stat Cards -->
 @php
