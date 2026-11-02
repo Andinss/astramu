@@ -5,7 +5,81 @@
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('dashboard')],
         ['label' => 'Persediaan'],
-    ]" />
+    ]">
+    <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
+        href="{{ route('data-my-supply-request') }}">
+        <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
+            <i class="ri-history-line"></i>
+        </span>
+        <span>Riwayat Saya</span>
+    </a>
+</x-page-header>
+
+@php
+    $totalBarang = $supplies->count();
+    $totalStok = $supplies->sum(fn($s) => $s->availableStock());
+    $totalTersedia = $supplies->filter(fn($s) => $s->availableStock() > 0)->count();
+    $totalHabis = $supplies->filter(fn($s) => $s->availableStock() <= 0)->count();
+@endphp
+
+<!-- Stat Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <!-- Card 1: Total Barang -->
+    <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="flex flex-col">
+            <span class="text-xs font-medium text-slate-500 mb-1">Total Barang</span>
+            <span class="text-2xl font-bold text-blue-700 tracking-tight">{{ $totalBarang }}</span>
+            <span class="text-[11px] text-blue-600 font-semibold mt-1 flex items-center gap-1">
+                <i class="ri-archive-2-line text-[14px]"></i>Item terdaftar
+            </span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+            <i class="ri-archive-2-line text-[24px]"></i>
+        </div>
+    </div>
+
+    <!-- Card 2: Total Stok -->
+    <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="flex flex-col">
+            <span class="text-xs font-medium text-slate-500 mb-1">Total Stok</span>
+            <span class="text-2xl font-bold text-amber-800 tracking-tight">{{ $totalStok }}</span>
+            <span class="text-[11px] text-amber-800 font-semibold mt-1 flex items-center gap-1">
+                <i class="ri-stack-line text-[14px]"></i>Unit tersedia
+            </span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+            <i class="ri-stack-line text-[24px]"></i>
+        </div>
+    </div>
+
+    <!-- Card 3: Barang Tersedia -->
+    <div class="bg-white rounded-xl border border-emerald-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="flex flex-col">
+            <span class="text-xs font-medium text-slate-500 mb-1">Barang Tersedia</span>
+            <span class="text-2xl font-bold text-emerald-700 tracking-tight">{{ $totalTersedia }}</span>
+            <span class="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
+                <i class="ri-checkbox-circle-line text-[14px]"></i>Siap diminta
+            </span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+            <i class="ri-checkbox-circle-line text-[24px]"></i>
+        </div>
+    </div>
+
+    <!-- Card 4: Barang Habis -->
+    <div class="bg-white rounded-xl border border-rose-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="flex flex-col">
+            <span class="text-xs font-medium text-slate-500 mb-1">Barang Habis</span>
+            <span class="text-2xl font-bold text-rose-700 tracking-tight">{{ $totalHabis }}</span>
+            <span class="text-[11px] text-rose-600 font-semibold mt-1 flex items-center gap-1">
+                <i class="ri-close-circle-line text-[14px]"></i>Tidak ada stok
+            </span>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+            <i class="ri-close-circle-line text-[24px]"></i>
+        </div>
+    </div>
+</div>
 
 <!-- Toolbar: Search & Filter -->
 <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-4 mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -34,6 +108,7 @@
         @endphp
         <div class="supply-card bg-white rounded-xl border border-slate-200/80 hover:border-slate-300 hover:shadow-sm transition-all p-4 flex flex-col justify-between group"
              data-search="{{ strtolower($supply->name . ' ' . $supply->code . ' ' . $supply->category) }}">
+
             <div>
                 <!-- Image -->
                 <div class="relative w-full h-40 bg-slate-50 rounded-lg overflow-hidden flex items-center justify-center p-3 mb-3 border border-slate-100">
@@ -129,6 +204,7 @@
     @endforelse
 </div>
 
+<!-- Empty state untuk hasil search kosong -->
 <div id="emptySearch" class="hidden col-span-full bg-white rounded-xl border border-slate-200 p-10 flex-col items-center justify-center text-center gap-3 mt-5">
     <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
         <i class="ri-search-line text-[32px] text-slate-400"></i>
@@ -194,6 +270,7 @@
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {
+        // === Search filter client-side ===
         const searchInput = document.getElementById('searchSupply');
         const cards = document.querySelectorAll('.supply-card');
         const emptySearch = document.getElementById('emptySearch');

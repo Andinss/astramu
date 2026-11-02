@@ -51,13 +51,14 @@ class SupplyController extends Controller
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',
                 'unit' => 'required|string|max:50',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'acquired_at' => 'nullable|date',
                 'description' => 'nullable|string|max:255',
                 'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
+            $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
 
             if ($request->hasFile('image_supply')) {
                 $validatedData['image_supply'] = $request->file('image_supply')->store('supply-img');
@@ -101,13 +102,14 @@ class SupplyController extends Controller
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',
                 'unit' => 'required|string|max:50',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'acquired_at' => 'nullable|date',
                 'description' => 'nullable|string|max:255',
                 'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
+            $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
 
             DB::transaction(function () use ($request, $supply, $validatedData) {
                 $oldStock = $supply->availableStock();
@@ -234,6 +236,49 @@ class SupplyController extends Controller
         } catch (\Exception $e) {
             ToastMagic::error('Error', 'Gagal menyelesaikan permintaan! ' . $e->getMessage());
             return back();
+        }
+    }
+
+    public function transactionStore(Request $request, Supplie $supply)
+    {
+        try {
+            $rules = [
+                'quantity' => 'required|integer|min:1',
+                'reserve_price' => 'required|string',
+                'transaction_date' => 'required|date',
+                'description' => 'nullable|string|max:255',
+            ];
+
+            $validatedData = $request->validate($rules);
+
+            $qty = (int) $validatedData['quantity'];
+            
+            $purchasePrice = (float) str_replace('.', '', $validatedData['reserve_price']);
+
+            DB::transaction(function () use ($supply, $validatedData, $qty, $purchasePrice) {
+                SupplyTransaction::create([
+                    'supply_id' => $supply->id,
+                    'transaction_type' => 'in',
+                    'quantity' => $qty,
+                    'reserve_price' => $purchasePrice,
+                    'total_price' => $purchasePrice * $qty,
+                    'description' => $validatedData['description'] ?? 'Tambah stok manual',
+                    'transaction_date' => $validatedData['transaction_date'],
+                ]);
+
+                $supply->applyIncomingStock($qty, $purchasePrice);
+            });
+
+            ToastMagic::success('Berhasil', 'Stok masuk berhasil dicatat & harga rata-rata diperbarui.');
+
+            return redirect()->route('supplie.show', $supply);
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            ToastMagic::error('Error', 'Gagal menyimpan transaksi! ' . $e->getMessage());
+            return back()->withInput();
         }
     }
 }

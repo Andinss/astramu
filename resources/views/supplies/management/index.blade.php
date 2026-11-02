@@ -10,7 +10,9 @@
     >
         <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
             href="{{ route('supplie.create') }}">
-            <i class="ri-add-line text-[19px]"></i>
+            <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
+                <i class="ri-add-line"></i>
+            </span>
             <span>Tambah Persediaan</span>
         </a>
     </x-page-header>

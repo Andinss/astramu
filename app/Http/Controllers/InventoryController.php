@@ -51,9 +51,11 @@ class InventoryController extends Controller
                 'pic_name' => 'nullable|string|max:255',
                 'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
                 'acquired_at' => 'nullable|date',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
+
+            $data['price'] = (float) str_replace('.', '', $data['price']);
 
             if ($request->hasFile('image_inventory')) {
                 $data['image_inventory'] = $request->file('image_inventory')->store('inventory-img');
@@ -99,11 +101,13 @@ class InventoryController extends Controller
                 'pic_name' => 'nullable|string|max:255',
                 'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
                 'acquired_at' => 'nullable|date',
-                'price' => 'required|numeric|min:0',
+                'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
+
+            $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
 
             if ($request->file('image_inventory')) {
                 if ($inventory->image_inventory) {
