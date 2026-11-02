@@ -10,9 +10,6 @@
     <title>@yield('title', 'AstraMU')</title>
 
     <script>
-        // Pasang class `sidebar-open` SEBELUM body di-render supaya sidebar
-        // desktop langsung tampil terbuka tanpa animasi "nutup ke terbuka".
-        // Mobile tetap overlay tertutup.
         (function () {
             try {
                 if (window.innerWidth >= 1024) {
@@ -22,6 +19,14 @@
                 document.documentElement.classList.add('sidebar-open');
             }
         })();
+
+         window.__ROUTES__ = {
+            // Parameter {room} diisi placeholder; JS menukarnya dengan kode
+            // ruangan. String kosong tidak lagi valid sebagai parameter rute
+            // di Laravel 12 (UrlGenerationException).
+            roomUploadImage: "{{ route('room.upload.image', ['room' => '__ROOM__']) }}",
+            roomDeleteImage: "{{ route('room.delete.image', ['room' => '__ROOM__']) }}",
+        };
     </script>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

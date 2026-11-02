@@ -13,9 +13,9 @@ return new class extends Migration
     {
         Schema::create('booking_item', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
-             $table->foreignUuid('booking_id')->constrained('bookings')->onDelete('cascade');
+            $table->foreignUuid('booking_id')->constrained('bookings')->onDelete('cascade');
             $table->foreignUuid('inventory_id')->constrained('inventories')->onDelete('cascade');
-              $table->date('date');
+            $table->date('date');
             $table->time('time_start');
             $table->time('time_end');
             $table->text('notes')->nullable();

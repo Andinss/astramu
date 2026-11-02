@@ -18,7 +18,11 @@ class Room extends Model
         return 'code';
     }
 
-    protected $fillable = ['user_id', 'code', 'name_building', 'width', 'height', 'length', 'chair_total', 'image_room', 'is_active'];
+    protected $fillable = ['user_id', 'code', 'name_building', 'width', 'height', 'length', 'chair_total', 'image_room', 'images', 'is_active'];
+
+    protected $casts = [
+        'images' => 'array',
+    ];
 
     public function user()
     {
@@ -32,5 +36,14 @@ class Room extends Model
     public function bookings()
     {
         return $this->belongsToMany(Booking::class, 'booking_rooms', 'room_id', 'booking_id');
+    }
+
+    public function allImages(): array
+    {
+        $images = $this->images ?? [];
+        if ($this->image_room && !in_array($this->image_room, $images, true)) {
+            array_unshift($images, $this->image_room);
+        }
+        return array_values(array_filter($images));
     }
 }

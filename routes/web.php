@@ -137,9 +137,6 @@ Route::prefix('dashboard')
             Route::delete('/{booking}', [UserBookingController::class, 'destroy'])
                 ->middleware('permission:my-bookings.delete')
                 ->name('my-booking.destroy');
-            // Bukti pengembalian — diinput PEMINJAM setelah admin
-            // mencatat serah terima (otomatis Completed bila semua baris
-            // sudah kembali).
             Route::put('/{booking}/rooms/{room}/return', [UserBookingController::class, 'returnRoom'])
                 ->middleware('permission:my-bookings.edit')
                 ->name('my-booking.return-room');
@@ -282,6 +279,14 @@ Route::prefix('dashboard')
         Route::get('/rooms/{room}', [RoomController::class, 'show'])
             ->middleware('permission:rooms.view')
             ->name('room.show');
+            
+        // Room Image Management
+        Route::post('/rooms/{room}/images/upload', [RoomController::class, 'uploadImage'])
+            ->middleware('permission:rooms.edit')
+            ->name('room.upload.image');
+        Route::delete('/rooms/{room}/images', [RoomController::class, 'deleteImage'])
+            ->middleware('permission:rooms.delete')
+            ->name('room.delete.image');
 
         // Complaint (Management)
         Route::get('/complaints', [ManagementComplaintController::class, 'index'])
