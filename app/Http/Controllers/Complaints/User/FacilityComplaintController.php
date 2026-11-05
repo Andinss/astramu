@@ -42,6 +42,7 @@ class FacilityComplaintController extends Controller
             'complaint' => null,
             'units'     => $units,
             'rooms'     => $rooms,
+            'generatedCode' => FacilityComplaint::generateCode(),
         ]);
     }
 
@@ -51,13 +52,13 @@ class FacilityComplaintController extends Controller
             $rules = [
                 'unit_id'         => 'required|exists:units,id',
                 'room_id'         => 'required|exists:rooms,id',
-                'code'            => 'required|string|max:255|unique:facility_complaints,code',
                 'message_user'    => 'required|string|max:1000',
                 'image_complaint' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
 
             $validatedData = $request->validate($rules);
-            
+            $validatedData['code'] = FacilityComplaint::generateCode();
+
             if ($request->hasFile('image_complaint')) {
                 $validatedData['image_complaint'] = $request->file('image_complaint')->store('complaint-img');
             }

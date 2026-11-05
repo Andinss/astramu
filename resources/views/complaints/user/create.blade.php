@@ -13,5 +13,6 @@
         'units'  => $units,
         'rooms'  => $rooms,
         'complaint' => null,
+        'generatedCode' => $generatedCode,
     ])
 @endsection

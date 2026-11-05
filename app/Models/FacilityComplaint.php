@@ -43,4 +43,22 @@ class FacilityComplaint extends Model
     {
         return $this->belongsTo(Room::class);
     }
+
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+        
+        $lastComplaint = self::where('code', 'like', 'CMP-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastComplaint) {
+            $lastNumber = (int) substr($lastComplaint->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "CMP-{$date}-{$nextNumber}";
+    }
 }

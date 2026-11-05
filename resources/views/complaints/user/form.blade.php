@@ -22,15 +22,17 @@
             <!-- Kode Pengaduan -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
-                    Kode Pengaduan <span class="text-red-600">*</span>
+                    Kode Pengaduan
                 </label>
                 <div class="relative">
                     <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" required placeholder="Contoh: CMP-2024-001" value="{{ old('code', $formComplaint?->code) }}">
+                        id="code" name="code" type="text" readonly placeholder="Otomatis dibuat oleh sistem" value="{{ old('code', $formComplaint?->code ?? $generatedCode ?? '') }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -90,7 +92,6 @@
                 </label>
                 
                 <div class="flex flex-col gap-4" data-image-upload data-image-alt="Foto Bukti Pengaduan">
-                    <!-- Jika mode Edit dan sudah ada gambar, tampilkan preview -->
                     @if ($isEdit && $formComplaint?->image_complaint)
                         <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-200">
                             <div class="flex items-center gap-3 min-w-0">
