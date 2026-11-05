@@ -11,32 +11,39 @@ class UnitController extends Controller
 {
     public function index()
     {
-        $units = Unit::all();
+        $units = Unit::withCount('users')->get();
         return view('units.index', compact('units'));
     }
+
     public function create()
     {
         return view('units.create', [
             'action' => route('unit.store'),
             'method' => 'POST',
             'unit' => null,
+            'generatedCode' => Unit::generateCode(),
         ]);
     }
 
     public function store(Request $request)
     {
-        //  dd($request->all());
         try {
             $data = $request->validate([
-                'name' => 'required',
-                'code_unit' => 'required',
+                'name' => 'required|string|max:255',
                 'description' => 'nullable|string|max:255',
                 'is_active' => 'required',
             ]);
+            
+            $data['code_unit'] = Unit::generateCode();
+            $data['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
 
             Unit::create($data);
             ToastMagic::success('Success', 'Berhasil Membuat Data Unit !');
             return redirect()->route('data-unit');
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+            return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
             ToastMagic::error('Error', 'Gagal membuat data!');
             return back()->withInput();
@@ -57,19 +64,14 @@ class UnitController extends Controller
         try {
             $rules = [
                 'name' => 'required|string|max:50|unique:units,name,' . $unit->id,
-                'code_unit' => 'required|string|max:50|unique:units,code_unit,' . $unit->id,
                 'description' => 'nullable|string|max:150',
                 'is_active' => 'required',
             ];
 
             $validatedData = $request->validate($rules);
+            $validatedData['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
 
-            $unit->update([
-                'name' => $validatedData['name'],
-                'code_unit' => $validatedData['code_unit'],
-                'description' => $validatedData['description'] ?? null,
-                'is_active' => $validatedData['is_active'],
-            ]);
+            $unit->update($validatedData);
 
             ToastMagic::success('Success', 'Berhasil Memperbarui Data Unit!');
 
@@ -91,9 +93,9 @@ class UnitController extends Controller
     {
         $userCount = $unit->users()->count();
         if ($userCount > 0) {
-            ToastMagic::error('Gagal Menghapus', 'Peran "' . $unit->name . '" masih digunakan oleh ' . $userCount . ' pengguna.');
+            ToastMagic::error('Gagal Menghapus', 'Unit "' . $unit->name . '" masih digunakan oleh ' . $userCount . ' pengguna.');
 
-            return redirect()->route('data-role');
+            return redirect()->route('data-unit');
         }
 
         $unit->delete();
