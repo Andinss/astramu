@@ -27,6 +27,7 @@ class InventoryController extends Controller
             'method' => 'POST',
             'inventory' => null,
             'rooms' => $rooms,
+            'generatedCode' => Inventory::generateCode(),
         ]);
     }
 
@@ -42,20 +43,20 @@ class InventoryController extends Controller
 
         try {
             $data = $request->validate([
-                'code' => 'required|string|max:255|unique:inventories',
                 'name' => 'required|string|max:255',
                 'category' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
+                'brand' => 'required|string|max:255',
                 'serial_number' => 'nullable|string|max:255',
                 'room_id' => 'nullable|exists:rooms,id',
                 'pic_name' => 'nullable|string|max:255',
                 'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
-                'acquired_at' => 'nullable|date',
+                'acquired_at' => 'required|date',
                 'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
 
             $data['price'] = (float) str_replace('.', '', $data['price']);
+            $data['code'] = Inventory::generateCode();
 
             if ($request->hasFile('image_inventory')) {
                 $data['image_inventory'] = $request->file('image_inventory')->store('inventory-img');
@@ -92,15 +93,14 @@ class InventoryController extends Controller
     {
         try {
             $rules = [
-                'code' => 'required|string|max:255',
                 'name' => 'required|string|max:255',
                 'category' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
+                'brand' => 'required|string|max:255',
                 'serial_number' => 'nullable|string|max:255',
                 'room_id' => 'nullable|exists:rooms,id',
                 'pic_name' => 'nullable|string|max:255',
                 'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
-                'acquired_at' => 'nullable|date',
+                'acquired_at' => 'required|date',
                 'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
             ];
