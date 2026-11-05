@@ -26,20 +26,19 @@
             <!-- Kode Ruangan -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
-                    Kode Ruangan <span class="text-red-600">*</span>
+                    Kode Ruangan
                 </label>
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" required placeholder="Contoh: R-201-A"
-                        value="{{ old('code', $formRoom?->code) }}">
+                        id="code" name="code" type="text" readonly placeholder="Otomatis dibuat oleh sistem"
+                        value="{{ old('code', $formRoom?->code ?? $generatedCode ?? '') }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode unik ruangan, tidak boleh sama dengan ruangan
-                        lain.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -65,96 +64,8 @@
                 @enderror
             </div>
 
-            <!-- Panjang Ruangan -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="length">
-                    Panjang Ruangan (m) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('length') border-red-400 @enderror"
-                        id="length" name="length" type="number" step="0.01" min="0" required
-                        placeholder="Contoh: 8.50" value="{{ old('length', $formRoom?->length) }}">
-                    <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <span
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
-                </div>
-                @error('length')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter (boleh
-                        desimal).</span>
-                @enderror
-            </div>
-
-            <!-- Lebar Ruangan -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="width">
-                    Lebar Ruangan (m) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('width') border-red-400 @enderror"
-                        id="width" name="width" type="number" step="0.01" min="0" required
-                        placeholder="Contoh: 12.50" value="{{ old('width', $formRoom?->width) }}">
-                    <i
-                        class="ri-arrow-left-right-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <span
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
-                </div>
-                @error('width')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Lebar ruangan dalam satuan meter (boleh
-                        desimal).</span>
-                @enderror
-            </div>
-
-            <!-- Tinggi Ruangan -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="height">
-                    Tinggi Ruangan (m) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('height') border-red-400 @enderror"
-                        id="height" name="height" type="number" step="0.01" min="0" required
-                        placeholder="Contoh: 3.75" value="{{ old('height', $formRoom?->height) }}">
-                    <i
-                        class="ri-arrow-up-down-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                    <span
-                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
-                </div>
-                @error('height')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tinggi ruangan dalam satuan meter (boleh
-                        desimal).</span>
-                @enderror
-            </div>
-
-            <!-- Jumlah Kursi -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="chairTotal">
-                    Jumlah Kursi <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('chair_total') border-red-400 @enderror"
-                        id="chairTotal" name="chair_total" type="number" step="1" min="0" required
-                        placeholder="Contoh: 40" value="{{ old('chair_total', $formRoom?->chair_total ?? 0) }}">
-                    <i
-                        class="ri-armchair-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('chair_total')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Total kursi yang tersedia di dalam ruangan.</span>
-                @enderror
-            </div>
-
             <!-- Status Aktif -->
-            <div>
+            <div class="md:col-span-2">
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
                     Status Ruangan <span class="text-red-600">*</span>
                 </label>
@@ -179,98 +90,182 @@
                         peminjaman.</span>
                 @enderror
             </div>
+
+            <!-- Panjang Ruangan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="length">
+                    Panjang Ruangan (m)
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('length') border-red-400 @enderror"
+                        id="length" name="length" type="number" step="0.01" min="0"
+                        placeholder="Contoh: 8.50" value="{{ old('length', $formRoom?->length) }}">
+                    <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <span
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
+                </div>
+                @error('length')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter (opsional).</span>
+                @enderror
+            </div>
+
+            <!-- Lebar Ruangan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="width">
+                    Lebar Ruangan (m)
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('width') border-red-400 @enderror"
+                        id="width" name="width" type="number" step="0.01" min="0"
+                        placeholder="Contoh: 12.50" value="{{ old('width', $formRoom?->width) }}">
+                    <i
+                        class="ri-arrow-left-right-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <span
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
+                </div>
+                @error('width')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Lebar ruangan dalam satuan meter (opsional).</span>
+                @enderror
+            </div>
+
+            <!-- Tinggi Ruangan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="height">
+                    Tinggi Ruangan (m)
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('height') border-red-400 @enderror"
+                        id="height" name="height" type="number" step="0.01" min="0"
+                        placeholder="Contoh: 3.75" value="{{ old('height', $formRoom?->height) }}">
+                    <i
+                        class="ri-arrow-up-down-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <span
+                        class="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] text-slate-400 font-medium pointer-events-none">m</span>
+                </div>
+                @error('height')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Tinggi ruangan dalam satuan meter (opsional).</span>
+                @enderror
+            </div>
+
+            <!-- Jumlah Kursi -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="chairTotal">
+                    Jumlah Kursi <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('chair_total') border-red-400 @enderror"
+                        id="chairTotal" name="chair_total" type="number" step="1" min="0" required
+                        placeholder="Contoh: 40" value="{{ old('chair_total', $formRoom?->chair_total ?? 0) }}">
+                    <i
+                        class="ri-armchair-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('chair_total')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Total kursi yang tersedia di dalam ruangan.</span>
+                @enderror
+            </div>
         </div>
     </section>
 
-
     <!-- Section B: Foto Ruangan -->
-   <!-- Section B: Foto Ruangan -->
-<section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
-    <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-            <i class="ri-image-2-line text-blue-700 text-[22px]"></i>
-            <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">B. Foto Ruangan</h2>
+    <section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
+        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <i class="ri-image-2-line text-blue-700 text-[22px]"></i>
+                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">B. Foto Ruangan</h2>
+            </div>
+            <span class="text-[12px] text-slate-500 font-medium">Opsional (Maksimal 7 gambar, 5 MB/gambar)</span>
         </div>
-        <span class="text-[12px] text-slate-500 font-medium">Opsional (Maksimal 7 gambar, 5 MB/gambar)</span>
-    </div>
 
-    <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl text-[13px] flex items-start gap-2">
-        <i class="ri-information-line text-[18px] mt-0.5"></i>
-        <span>Foto akan diunggah bersamaan saat Anda menekan
-            <strong>{{ $isEdit ? 'Perbarui Ruangan' : 'Simpan Ruangan' }}</strong>. Menekan
-            <strong>Batal</strong> tidak mengubah foto.</span>
-    </div>
+        <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl text-[13px] flex items-start gap-2">
+            <i class="ri-information-line text-[18px] mt-0.5"></i>
+            <span>Foto akan diunggah bersamaan saat Anda menekan
+                <strong>{{ $isEdit ? 'Perbarui Ruangan' : 'Simpan Ruangan' }}</strong>. Menekan
+                <strong>Batal</strong> tidak mengubah foto.</span>
+        </div>
 
-    @php
-        $existingImages = $formRoom?->image_room ?? [];
-        if (is_string($existingImages)) {
-            $existingImages = json_decode($existingImages, true) ?: [];
-        }
-        if (!is_array($existingImages)) {
-            $existingImages = [];
-        }
-    @endphp
+        @php
+            $existingImages = $formRoom?->image_room ?? [];
+            if (is_string($existingImages)) {
+                $existingImages = json_decode($existingImages, true) ?: [];
+            }
+            if (!is_array($existingImages)) {
+                $existingImages = [];
+            }
+        @endphp
 
-    <div class="flex flex-col gap-4" data-room-upload
-        data-room-id="{{ $formRoom?->id ?? '' }}"
-        data-room-code="{{ $formRoom?->code ?? '' }}"
-        data-room-name="{{ $formRoom?->name_building ?? '' }}">
+        <div class="flex flex-col gap-4" data-room-upload
+            data-room-id="{{ $formRoom?->id ?? '' }}"
+            data-room-code="{{ $formRoom?->code ?? '' }}"
+            data-room-name="{{ $formRoom?->name_building ?? '' }}">
 
-        <!-- Upload slots -->
-        <div class="relative">
-            <div class="splide room-images-upload" id="room-images-upload">
-                <div class="splide__track">
-                    <ul class="splide__list">
-                        @foreach ($existingImages as $index => $image)
-                            <li class="splide__slide">
-                                <div class="relative group border-2 border-dashed border-slate-200 rounded-xl p-4 
-                                            bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer
-                                            image-upload-slot"
-                                    data-index="{{ $index }}" data-existing="1">
-                                    
-                                    <div class="flex flex-col items-center justify-center gap-2">
-                                        <img src="{{ asset('storage/' . $image) }}"
-                                             alt="Foto ruangan {{ $formRoom?->name_building }}"
-                                             class="w-full h-32 object-cover rounded-lg mb-2">
-                                        <span class="text-[12px] text-slate-600">Klik untuk ganti</span>
-                                        <input type="file" class="hidden room-image-input" accept="image/*"
-                                               data-index="{{ $index }}" data-existing="1"
-                                               data-existing-path="{{ $image }}">
+            <!-- Upload slots -->
+            <div class="relative">
+                <div class="splide room-images-upload" id="room-images-upload">
+                    <div class="splide__track">
+                        <ul class="splide__list">
+                            @foreach ($existingImages as $index => $image)
+                                <li class="splide__slide">
+                                    <div class="relative group border-2 border-dashed border-slate-200 rounded-xl p-4 
+                                                bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer
+                                                image-upload-slot"
+                                        data-index="{{ $index }}" data-existing="1">
+                                        
+                                        <div class="flex flex-col items-center justify-center gap-2">
+                                            <img src="{{ asset('storage/' . $image) }}"
+                                                 alt="Foto ruangan {{ $formRoom?->name_building }}"
+                                                 class="w-full h-32 object-cover rounded-lg mb-2">
+                                            <span class="text-[12px] text-slate-600">Klik untuk ganti</span>
+                                            <input type="file" class="hidden room-image-input" accept="image/*"
+                                                   data-index="{{ $index }}" data-existing="1"
+                                                   data-existing-path="{{ $image }}">
+                                        </div>
                                     </div>
-                                </div>
-                            </li>
-                        @endforeach
+                                </li>
+                            @endforeach
 
-                        @for ($i = count($existingImages); $i < 7; $i++)
-                            <li class="splide__slide">
-                                <div class="border-2 border-dashed border-slate-200 rounded-xl p-4
-                                            bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer
-                                            image-upload-slot"
-                                    data-index="{{ $i }}" data-existing="0">
-                                    <div class="flex flex-col items-center justify-center gap-2">
-                                        <i class="ri-add-line text-[32px] text-slate-400"></i>
-                                        <span class="text-[12px] text-slate-600">Tambah foto</span>
-                                        <input type="file" class="hidden room-image-input" accept="image/*"
-                                               data-index="{{ $i }}" data-existing="0">
+                            @for ($i = count($existingImages); $i < 7; $i++)
+                                <li class="splide__slide">
+                                    <div class="border-2 border-dashed border-slate-200 rounded-xl p-4
+                                                bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer
+                                                image-upload-slot"
+                                        data-index="{{ $i }}" data-existing="0">
+                                        <div class="flex flex-col items-center justify-center gap-2">
+                                            <i class="ri-add-line text-[32px] text-slate-400"></i>
+                                            <span class="text-[12px] text-slate-600">Tambah foto</span>
+                                            <input type="file" class="hidden room-image-input" accept="image/*"
+                                                   data-index="{{ $i }}" data-existing="0">
+                                        </div>
                                     </div>
-                                </div>
-                            </li>
-                        @endfor
-                    </ul>
+                                </li>
+                            @endfor
+                        </ul>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        @error('new_images.*')
-            <div class="text-[11px] text-red-600 mt-1"><span class="block">{{ $message }}</span></div>
-        @enderror
+            @error('new_images.*')
+                <div class="text-[11px] text-red-600 mt-1"><span class="block">{{ $message }}</span></div>
+            @enderror
 
-        <div class="text-[11px] text-slate-500 mt-1">
-            <p>Maksimal 7 foto. Disimpan dalam folder berdasarkan kode ruangan ({{ $formRoom?->code ?? 'KODE' }}).</p>
-            <p class="mt-1">Nama file: <code class="bg-slate-100 px-1 rounded">kode_index.extensi</code></p>
+            <div class="text-[11px] text-slate-500 mt-1">
+                <p>Maksimal 7 foto. Disimpan dalam folder berdasarkan kode ruangan ({{ $formRoom?->code ?? 'KODE' }}).</p>
+                <p class="mt-1">Nama file: <code class="bg-slate-100 px-1 rounded">kode_index.extensi</code></p>
+            </div>
         </div>
-    </div>
-</section>
+    </section>
+
     <!-- Footer -->
     <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p class="text-[12px] text-slate-500">
