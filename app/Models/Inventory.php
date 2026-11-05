@@ -12,7 +12,6 @@ class Inventory extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-
     public function getRouteKeyName(): string
     {
         return 'code';
@@ -46,5 +45,23 @@ class Inventory extends Model
     public function room()
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+        $lastInventory = self::where('code', 'like', 'INV-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastInventory) {
+
+            $lastNumber = (int) substr($lastInventory->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "INV-{$date}-{$nextNumber}";
     }
 }

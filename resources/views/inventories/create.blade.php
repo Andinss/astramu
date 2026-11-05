@@ -12,5 +12,6 @@
         'method' => $method,
         'inventory' => null,
         'rooms' => $rooms,
+        'generatedCode' => $generatedCode,
     ])
 @endsection

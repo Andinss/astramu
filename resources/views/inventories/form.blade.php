@@ -1,7 +1,6 @@
 @php
     $formInventory = $inventory ?? null;
     $isEdit = (bool) $formInventory;
-
     $conditionValue = old('condition', $formInventory?->condition ?? 'baik');
 @endphp
 
@@ -14,41 +13,41 @@
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
     @endif
 
-    <!-- Section A: Informasi Barang / Aset -->
+    <!-- Section A: Identitas Aset -->
     <section class="flex flex-col gap-5">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <i class="ri-archive-2-line text-blue-700 text-[22px]"></i>
-                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">A. Informasi Barang / Aset</h2>
+                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">A. Identitas Aset</h2>
             </div>
             <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Kode Aset -->
+            <!-- Kode Aset (Readonly) -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
-                    Kode Aset (ID Registrasi) <span class="text-red-600">*</span>
+                    Kode Aset
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-[13px] font-semibold text-blue-700 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" required
-                        placeholder="Contoh: AST-2024-ELK-0482"
-                        value="{{ old('code', $formInventory?->code) }}">
-                    <i class="ri-fingerprint-line text-[18px] text-blue-700 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
+                        id="code" name="code" type="text" readonly
+                        placeholder="Otomatis dibuat oleh sistem"
+                        value="{{ old('code', $formInventory?->code ?? $generatedCode ?? '') }}">
+                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nomor registrasi unik sistem.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
             <!-- Nama Barang -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
-                    Nama Barang / Aset <span class="text-red-600">*</span>
+                    Nama Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
                     <input
@@ -72,11 +71,11 @@
                     <select
                         class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') border-red-400 @enderror"
                         id="category" name="category" required>
-                        <option value="Elektronik" @selected(old('category', $formInventory?->category) == 'elektronik')>Peralatan Elektronik & IT</option>
-                        <option value="Furnitur" @selected(old('category', $formInventory?->category) == 'furnitur')>Furnitur & Meubelair Kampus</option>
-                        <option value="Laboratorium" @selected(old('category', $formInventory?->category) == 'laboratorium')>Sarana Laboratorium & Riset</option>
-                        <option value="Kendaraan" @selected(old('category', $formInventory?->category) == 'kendaraan')>Kendaraan Operasional Dinas</option>
-                        <option value="Utilitas" @selected(old('category', $formInventory?->category) == 'utilitas')>Mesin, HVAC & Utilitas Bangunan</option>
+                        <option value="elektronik" @selected(old('category', $formInventory?->category) == 'elektronik')>Peralatan Elektronik & IT</option>
+                        <option value="furnitur" @selected(old('category', $formInventory?->category) == 'furnitur')>Furnitur & Meubelair Kampus</option>
+                        <option value="laboratorium" @selected(old('category', $formInventory?->category) == 'laboratorium')>Sarana Laboratorium & Riset</option>
+                        <option value="kendaraan" @selected(old('category', $formInventory?->category) == 'kendaraan')>Kendaraan Operasional Dinas</option>
+                        <option value="utilitas" @selected(old('category', $formInventory?->category) == 'utilitas')>Mesin, HVAC & Utilitas Bangunan</option>
                     </select>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
@@ -88,12 +87,12 @@
             <!-- Merk & Spesifikasi -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="brand">
-                    Merk / Spesifikasi
+                    Merk / Spesifikasi <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') border-red-400 @enderror"
-                        id="brand" name="brand" type="text"
+                        id="brand" name="brand" type="text" required
                         placeholder="Contoh: Epson EB-L210W (Laser 3LCD)"
                         value="{{ old('brand', $formInventory?->brand) }}">
                     <i class="ri-price-tag-3-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -120,6 +119,42 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Nomor identifikasi dari pabrikan untuk keperluan klaim garansi.</span>
+                @enderror
+            </div>
+
+            <!-- Tanggal Masuk -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="acquired_at">
+                    Tanggal Pembelian / Masuk <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
+                        id="acquired_at" name="acquired_at" type="date" required
+                        value="{{ old('acquired_at', $formInventory?->acquired_at?->format('Y-m-d')) }}">
+                    <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('acquired_at')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Nilai Aset -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
+                    Nilai Perolehan Aset (IDR) <span class="text-red-600">*</span>
+                </label>
+                <div class="relative flex items-center">
+                    <span
+                        class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
+                    <input
+                        class="input-rupiah w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
+                        id="price" name="price" type="text" required
+                        placeholder="0"
+                        value="{{ old('price', $formInventory ? number_format($formInventory->price, 0, '', '.') : '') }}">
+                </div>
+                @error('price')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
         </div>
@@ -179,7 +214,7 @@
             <!-- Kondisi -->
             <div class="md:col-span-2">
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
-                    Kondisi Barang <span class="text-red-600">*</span>
+                    Kondisi Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="grid grid-cols-3 gap-2.5 pt-0.5">
                     <label
@@ -202,42 +237,6 @@
                     </label>
                 </div>
                 @error('condition')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Tanggal Masuk -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="acquired_at">
-                    Tanggal Pembelian / Masuk
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
-                        id="acquired_at" name="acquired_at" type="date"
-                        value="{{ old('acquired_at', $formInventory?->acquired_at?->format('Y-m-d')) }}">
-                    <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('acquired_at')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Nilai Aset -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
-                    Nilai Perolehan Aset (IDR) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative flex items-center">
-                    <span
-                        class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
-                    <input
-                        class="input-rupiah w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                        id="price" name="price" type="text" required
-                        placeholder="0"
-                        value="{{ old('price', $formInventory ? number_format($formInventory->price, 0, '', '.') : '') }}">
-                </div>
-                @error('price')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
@@ -309,7 +308,6 @@
     document.addEventListener('DOMContentLoaded', () => {
         const rupiahInputs = document.querySelectorAll('.input-rupiah');
         rupiahInputs.forEach(input => {
-            // Format saat mengetik
             input.addEventListener('keyup', function() {
                 let value = this.value.replace(/[^0-9]/g, '');
                 if (value) {
@@ -319,7 +317,6 @@
                 }
             });
 
-            // Hapus titik sebelum disubmit
             input.closest('form').addEventListener('submit', function() {
                 input.value = input.value.replace(/\./g, '');
             });

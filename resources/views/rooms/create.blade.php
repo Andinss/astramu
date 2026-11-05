@@ -8,7 +8,8 @@
         ]" />
 
     @include('rooms.form', [
-        'action' => route('room.store'),
-        'method' => 'POST',
+        'action' => $action,
+        'method' => $method,
+        'generatedCode' => $generatedCode,
     ])
 @endsection

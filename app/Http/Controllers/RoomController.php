@@ -23,6 +23,7 @@ class RoomController extends Controller
             'action' => route('room.store'),
             'method' => 'POST',
             'room' => null,
+            'generatedCode' => Room::generateCode(),
         ]);
     }
 
@@ -32,16 +33,17 @@ class RoomController extends Controller
 
         try {
             $data = $request->validate([
-                'code'          => 'required|unique:rooms',
                 'name_building' => 'required|string|max:255',
-                'width'         => 'required|numeric|min:0',
-                'height'        => 'required|numeric|min:0',
-                'length'        => 'required|numeric|min:0',
+                'width'         => 'nullable|numeric|min:0',
+                'height'        => 'nullable|numeric|min:0',
+                'length'        => 'nullable|numeric|min:0',
                 'chair_total'   => 'required|integer|min:0',
                 'is_active'     => 'required|boolean',
                 'new_images'    => 'nullable|array|max:7',
                 'new_images.*'  => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
+
+            $data['code'] = Room::generateCode();
 
             // Simpan gambar (multiple) sebagai JSON array di kolom image_room
             $paths = [];
@@ -80,11 +82,10 @@ class RoomController extends Controller
     {
         try {
             $rules = [
-                'code'          => 'required|unique:rooms,code,' . $room->id,
                 'name_building' => 'required|string|max:255',
-                'width'         => 'required|numeric|min:0',
-                'height'        => 'required|numeric|min:0',
-                'length'        => 'required|numeric|min:0',
+                'width'         => 'nullable|numeric|min:0',
+                'height'        => 'nullable|numeric|min:0',
+                'length'        => 'nullable|numeric|min:0',
                 'chair_total'   => 'required|integer|min:0',
                 'is_active'     => 'required|boolean',
                 'new_images'    => 'nullable|array|max:7',
@@ -94,10 +95,7 @@ class RoomController extends Controller
 
             $validated = $request->validate($rules);
 
-            // Foto baru hanya diproses saat form disimpan, jadi menekan
-            // "Batal" tidak mengubah gambar sama sekali. `replace_paths`
-            // sejajar dengan `new_images[]`: path lama yang diganti, atau ""
-            // untuk foto tambahan.
+            // Foto baru hanya diproses saat form disimpan
             if ($request->hasFile('new_images')) {
                 $existing = json_decode($room->image_room ?? '[]', true) ?: [];
                 $replacePaths = json_decode($request->input('replace_paths', '[]'), true) ?: [];
@@ -118,8 +116,8 @@ class RoomController extends Controller
                     }
 
                     $ext = $file->getClientOriginalExtension() ?: $file->extension();
-                    $filename = $validated['code'] . '_' . ($position + 1) . '_' . uniqid() . '.' . $ext;
-                    $existing[$position] = $file->storeAs('room-img/' . $validated['code'], $filename, 'public');
+                    $filename = $room->code . '_' . ($position + 1) . '_' . uniqid() . '.' . $ext;
+                    $existing[$position] = $file->storeAs('room-img/' . $room->code, $filename, 'public');
 
                     if ($oldPath !== '') {
                         Storage::disk('public')->delete($oldPath);
@@ -200,8 +198,6 @@ class RoomController extends Controller
             $existing = json_decode($room->image_room ?? '[]', true) ?: [];
             $oldPath  = $validated['old_path'] ?? null;
 
-            // Ganti gambar lama: hapus berkas lama, lalu tukar path-nya pada
-            // posisi yang sama supaya urutan gambar tetap.
             if ($oldPath && in_array($oldPath, $existing, true)) {
                 Storage::disk('public')->delete($oldPath);
 
@@ -243,9 +239,6 @@ class RoomController extends Controller
         }
     }
 
-    /**
-     * Hapus satu gambar (mode edit), path dikirim di body JSON.
-     */
     public function deleteImage(Request $request, Room $room)
     {
         try {

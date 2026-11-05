@@ -7,7 +7,6 @@ use App\Models\Supplie;
 use App\Models\SupplyRequest;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class SupplyController extends Controller
@@ -64,7 +63,7 @@ class SupplyController extends Controller
             SupplyRequest::create([
                 'user_id' => $request->user()->id,
                 'supply_id' => $supply->id,
-                'code' => $this->generateRequestCode(),
+                'code' => SupplyRequest::generateCode(),
                 'quantity' => $requestedQty,
                 'unit' => $supply->unit,
                 'price_at_request' => $priceAtRequest,
@@ -74,7 +73,7 @@ class SupplyController extends Controller
 
             ToastMagic::success('Berhasil', 'Permintaan "' . $supply->name . '" berhasil diajukan.');
 
-            return redirect()->route('data-my-supply-request');
+    return redirect()->route('data-my-supply-request');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
             ToastMagic::error('Validasi Gagal', $message);
@@ -103,14 +102,5 @@ class SupplyController extends Controller
         $supplyRequest->load(['supply', 'approvedBy', 'user']);
 
         return view('supplies.user.request-show', compact('supplyRequest'));
-    }
-
-    private function generateRequestCode(): string
-    {
-        do {
-            $code = 'REQ-SPL-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
-        } while (SupplyRequest::where('code', $code)->exists());
-
-        return $code;
     }
 }

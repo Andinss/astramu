@@ -76,4 +76,22 @@ class SupplyRequest extends Model
             default => 'bg-slate-50 text-slate-700 border-slate-200',
         };
     }
+
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+        
+        $lastRequest = self::where('code', 'like', 'REQ-SPL-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastRequest) {
+            $lastNumber = (int) substr($lastRequest->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "REQ-SPL-{$date}-{$nextNumber}";
+    }
 }

@@ -23,6 +23,26 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Kode Barang -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
+                    Kode Barang
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
+                        id="code" name="code" type="text" readonly
+                        placeholder="Otomatis dibuat oleh sistem"
+                        value="{{ old('code', $formSupply?->code ?? $generatedCode ?? '') }}">
+                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('code')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
+                @enderror
+            </div>
+
             <!-- Nama Barang -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
@@ -40,26 +60,6 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Nama barang yang akan ditampilkan.</span>
-                @enderror
-            </div>
-
-            <!-- Kode Barang -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
-                    Kode Barang <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" required
-                        placeholder="Contoh: BRG-001"
-                        value="{{ old('code', $formSupply?->code) }}">
-                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('code')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode unik untuk identifikasi barang.</span>
                 @enderror
             </div>
 

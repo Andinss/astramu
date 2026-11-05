@@ -12,7 +12,6 @@ class Room extends Model
     public $incrementing = false;
     protected $keyType = 'string';
 
-
     public function getRouteKeyName(): string
     {
         return 'code';
@@ -28,6 +27,7 @@ class Room extends Model
     {
         return $this->belongsTo(User::class);
     }
+    
     public function inventories()
     {
         return $this->hasMany(Inventory::class, 'room_id');
@@ -45,5 +45,22 @@ class Room extends Model
             array_unshift($images, $this->image_room);
         }
         return array_values(array_filter($images));
+    }
+
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+        $lastRoom = self::where('code', 'like', 'RM-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastRoom) {
+            $lastNumber = (int) substr($lastRoom->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "RM-{$date}-{$nextNumber}";
     }
 }

@@ -3,12 +3,13 @@
     <x-page-header title="Tambah Data Unit" description=""
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('dashboard')],
-            ['label' => 'Unit', 'url' => route('data-role')],
-            ['label' => 'Tambah Data Unit', 'url' => route('unit.create')],
+            ['label' => 'Unit', 'url' => route('data-unit')],
+            ['label' => 'Tambah Data Unit'],
         ]" />
 
     @include('units.form', [
-        'action' => route('unit.store'),
-        'method' => 'POST',
+        'action' => $action,
+        'method' => $method,
+        'generatedCode' => $generatedCode,
     ])
 @endsection
