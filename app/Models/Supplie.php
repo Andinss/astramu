@@ -100,4 +100,21 @@ class Supplie extends Model
             'quantity' => (string) $newStock,
         ]);
     }
+
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+        $lastSupply = self::where('code', 'like', 'SPL-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastSupply) {
+            $lastNumber = (int) substr($lastSupply->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "SPL-{$date}-{$nextNumber}";
+    }
 }

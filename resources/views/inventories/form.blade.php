@@ -47,7 +47,7 @@
             <!-- Nama Barang -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
-                    Nama Barang / Aset <span class="text-red-600">*</span>
+                    Nama Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
                     <input
@@ -214,7 +214,7 @@
             <!-- Kondisi -->
             <div class="md:col-span-2">
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
-                    Kondisi Barang <span class="text-red-600">*</span>
+                    Kondisi Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="grid grid-cols-3 gap-2.5 pt-0.5">
                     <label

@@ -26,6 +26,7 @@ class SupplyController extends Controller
             'action' => route('supplie.store'),
             'method' => 'POST',
             'supply' => null,
+            'generatedCode' => Supplie::generateCode(),
         ]);
     }
 
@@ -46,7 +47,6 @@ class SupplyController extends Controller
         try {
             $rules = [
                 'name' => 'required|string|max:255',
-                'code' => 'required|string|max:255|unique:supplies,code',
                 'category' => 'required|string|max:255',
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',
@@ -59,6 +59,7 @@ class SupplyController extends Controller
 
             $validatedData = $request->validate($rules);
             $validatedData['price'] = (float) str_replace('.', '', $validatedData['price']);
+            $validatedData['code'] = Supplie::generateCode();
 
             if ($request->hasFile('image_supply')) {
                 $validatedData['image_supply'] = $request->file('image_supply')->store('supply-img');
@@ -97,7 +98,6 @@ class SupplyController extends Controller
         try {
             $rules = [
                 'name' => 'required|string|max:255',
-                'code' => 'required|string|max:255|unique:supplies,code,' . $supply->id,
                 'category' => 'required|string|max:255',
                 'brand' => 'nullable|string|max:255',
                 'quantity' => 'required|numeric|min:0',

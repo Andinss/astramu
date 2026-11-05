@@ -10,5 +10,6 @@
     @include('supplies.management.form', [
         'action' => $action,
         'method' => $method,
+        'generatedCode' => $generatedCode,
     ])
 @endsection
