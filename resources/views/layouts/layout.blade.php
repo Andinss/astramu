@@ -44,6 +44,15 @@
 <body>
     @include('components.sidebar')
 
+    <!-- Tombol buka/tutup sidebar — di tengah tepi kanan sidebar -->
+    <button type="button" id="sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false"
+        aria-label="Buka atau tutup menu navigasi"
+        class="fixed top-1/2 z-[60] flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-md hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
+        <span class="sidebar-toggle-icon flex items-center justify-center">
+            <i class="ri-arrow-right-s-line text-[20px]"></i>
+        </span>
+    </button>
+
     <!-- Overlay untuk menutup sidebar di layar kecil -->
     <div id="app-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"></div>
 

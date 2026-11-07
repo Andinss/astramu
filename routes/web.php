@@ -102,9 +102,10 @@ Route::prefix('dashboard')
         Route::get('/bookings/events', [BookingController::class, 'events'])
             ->middleware('permission:bookings.view')
             ->name('schedule.list');
-
+        Route::get('/notification', function () {
+            return view('notifications.index');
+        });
         // Bookings (Management) — detail, approve & serah terima
-        // (bukti PENGEMBALIAN diinput peminjam lewat "Peminjaman Saya")
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')
             ->name('booking.show');
@@ -295,7 +296,7 @@ Route::prefix('dashboard')
         Route::get('/rooms/{room}', [RoomController::class, 'show'])
             ->middleware('permission:rooms.view')
             ->name('room.show');
-            
+
         // Room Image Management
         Route::post('/rooms/{room}/images/upload', [RoomController::class, 'uploadImage'])
             ->middleware('permission:rooms.edit')

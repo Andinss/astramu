@@ -92,6 +92,37 @@
       transform: translateX(0);
     }
 
+    /* Tombol buka/tutup sidebar — menempel di tengah tepi kanan sidebar.
+       Posisi digeser memakai `transform` (bukan `left`) supaya berjalan
+       di compositor yang sama dengan sidebar, sehingga tidak terasa
+       mendahului / tertinggal dari animasi sidebar. */
+    #sidebar-toggle {
+      left: 0;
+      transform: translate(0, -50%);
+      transition: transform 0.3s ease-in-out,
+        background-color 0.2s ease-in-out, color 0.2s ease-in-out,
+        border-color 0.2s ease-in-out;
+      will-change: transform;
+    }
+
+    /* Saat terbuka, pusat tombol tepat di tepi kanan sidebar (16rem).
+       Tombol berukuran 2.25rem, jadi geser 16rem - 1.125rem agar yang
+       menempel di tepi adalah titik tengahnya, bukan sisi kirinya. */
+    .sidebar-open #sidebar-toggle {
+      transform: translate(calc(16rem - 1.125rem), -50%);
+    }
+
+    /* Satu ikon panah yang diputar 180° saat terbuka: panah kanan (buka)
+       berubah halus menjadi panah kiri (tutup) tanpa lompat posisi. */
+    #sidebar-toggle .sidebar-toggle-icon {
+      display: inline-flex;
+      transition: transform 0.3s ease-in-out;
+    }
+
+    .sidebar-open #sidebar-toggle .sidebar-toggle-icon {
+      transform: rotate(180deg);
+    }
+
     #app-topbar {
       left: 0;
       transition: left 0.3s ease-in-out;
