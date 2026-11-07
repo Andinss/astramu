@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('brand')->nullable();
             $table->string('serial_number')->nullable();
             $table->string('pic_name')->nullable();
+            $table->string('quantity')->nullable();
             $table->enum('condition', ['baik', 'rusak_ringan', 'rusak_berat'])->default('baik');
             $table->date('acquired_at')->nullable();
             $table->decimal('price', 15, 2)->unsigned()->default(0);

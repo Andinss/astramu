@@ -15,7 +15,7 @@
             @csrf
 
             <div class="flex flex-col gap-1.5">
-                <label class="text-[14px] text-slate-900 text-left" for="identity-input">Code Unit</label>
+                <label class="text-[14px] text-slate-900 text-left" for="identity-input">Username</label>
                 <div class="relative flex items-center">
                     <i class="ri-id-card-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
                     <input
@@ -28,8 +28,8 @@
             <div class="flex flex-col gap-1.5">
                 <div class="flex items-center justify-between">
                     <label class="text-[14px] text-slate-900" for="password-input">Kata Sandi</label>
-                    <a class="text-[13px] text-blue-700 hover:underline font-medium transition-colors" href="#">Lupa
-                        Kata Sandi?</a>
+                    <a class="text-[13px] text-blue-700 hover:underline font-medium transition-colors"
+                        href="{{ route('password.request') }}">Lupa Kata Sandi?</a>
                 </div>
                 <div class="relative flex items-center">
                     <i class="ri-lock-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
@@ -60,7 +60,7 @@
         <div
             class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[13px] text-slate-500">
             <span>Kendala masuk sistem?</span>
-            <a class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5" href="#">
+            <a href="wa.me/628" class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5" target="_blank" rel="noopener noreferrer">
                 <span>Bantuan IT</span>
                 <i class="ri-external-link-line text-[14px]"></i>
             </a>

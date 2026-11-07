@@ -1,0 +1,193 @@
+@php
+    $formSchedule = $schedule ?? null;
+    $isEdit = (bool) $formSchedule;
+
+    $selectedPeriod = old('academic_period_id', $formSchedule?->academic_period_id ?? $academicPeriod?->id);
+    $selectedUnit = old('unit_id', $formSchedule?->unit_id);
+    $selectedRoom = old('room_id', $formSchedule?->room_id);
+    $selectedDay = old('day_of_week', $formSchedule?->day_of_week);
+    $startTime = old('start_time', $formSchedule?->start_time?->format('H:i'));
+    $endTime = old('end_time', $formSchedule?->end_time?->format('H:i'));
+
+    $backUrl = route('data-schedule', array_filter([
+        'period' => $formSchedule?->academic_period_id ?? $academicPeriod?->id,
+        'unit'   => $formSchedule?->unit?->code_unit ?? request('unit'),
+    ]));
+@endphp
+
+<form method="POST" action="{{ $action }}" class="bg-white rounded-xl border border-slate-200 shadow-sm">
+    @csrf
+    @if (strtoupper($method) !== 'POST')
+        <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
+    @endif
+
+    <div class="px-5 py-4 border-b border-slate-100">
+        <span class="text-sm font-semibold text-slate-900">
+            {{ $isEdit ? 'Ubah Jadwal Kuliah' : 'Tambah Jadwal Kuliah' }}
+        </span>
+        <span class="block text-xs text-slate-500 mt-0.5">Jadwal tampil berulang setiap minggu pada tahun
+            ajaran terpilih, dan langsung muncul di kalender Peminjaman. Ruangan dengan hari & jam yang
+            tabrakan akan ditolak.</span>
+    </div>
+
+    <div class="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Tahun Ajaran -->
+        <div class="flex flex-col gap-1.5">
+            <label for="academic_period_id" class="text-xs font-semibold text-slate-600">
+                Tahun Ajaran <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+                <select id="academic_period_id" name="academic_period_id" required
+                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('academic_period_id') border-red-400 @enderror">
+                    <option value="" disabled @selected(!$selectedPeriod)>-- Pilih Tahun Ajaran --
+                    </option>
+                    @foreach ($academicPeriods as $periodOption)
+                        <option value="{{ $periodOption->id }}" @selected($selectedPeriod == $periodOption->id)>
+                            {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            @error('academic_period_id')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Fakultas / Unit (opsional) -->
+        <div class="flex flex-col gap-1.5">
+            <label for="unit_id" class="text-xs font-semibold text-slate-600">
+                Unit <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
+            </label>
+            <div class="relative">
+                <select id="unit_id" name="unit_id"
+                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror">
+                    <option value="" @selected(!$selectedUnit)>Tanpa Unit</option>
+                    @foreach ($units as $unitOption)
+                        <option value="{{ $unitOption->id }}" @selected($selectedUnit == $unitOption->id)>
+                            {{ $unitOption->name }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            @error('unit_id')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Kelas / Ruangan -->
+        <div class="flex flex-col gap-1.5">
+            <label for="room_id" class="text-xs font-semibold text-slate-600">
+                Kelas / Ruangan <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+                <select id="room_id" name="room_id" required
+                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror">
+                    <option value="" disabled @selected(!$selectedRoom)>-- Pilih Kelas / Ruangan --
+                    </option>
+                    @foreach ($rooms as $room)
+                        <option value="{{ $room->id }}" @selected($selectedRoom == $room->id)>
+                            {{ $room->code }} — {{ $room->name_building }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            @error('room_id')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Mata Kuliah / Kegiatan -->
+        <div class="flex flex-col gap-1.5">
+            <label for="course" class="text-xs font-semibold text-slate-600">
+                Mata Kuliah / Kegiatan <span class="text-red-500">*</span>
+            </label>
+            <input id="course" name="course" type="text" required maxlength="255"
+                value="{{ old('course', $formSchedule?->course) }}" placeholder="Contoh: Basis Data"
+                class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('course') border-red-400 @enderror" />
+            @error('course')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Dosen Pengampu -->
+        <div class="flex flex-col gap-1.5">
+            <label for="lecturer" class="text-xs font-semibold text-slate-600">
+                Dosen Pengampu <span class="text-red-500">*</span>
+            </label>
+            <input id="lecturer" name="lecturer" type="text" required maxlength="255"
+                value="{{ old('lecturer', $formSchedule?->lecturer) }}"
+                placeholder="Contoh: Dr. Andi Nugroho, S.Kom., M.T."
+                class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('lecturer') border-red-400 @enderror" />
+            @error('lecturer')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Hari -->
+        <div class="flex flex-col gap-1.5">
+            <label for="day_of_week" class="text-xs font-semibold text-slate-600">
+                Hari <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+                <select id="day_of_week" name="day_of_week" required
+                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('day_of_week') border-red-400 @enderror">
+                    <option value="" disabled @selected(!$selectedDay)>-- Pilih Hari --</option>
+                    @foreach (\App\Models\Schedule::DAYS as $dayOption)
+                        <option value="{{ $dayOption }}" @selected($selectedDay === $dayOption)>
+                            {{ ucfirst($dayOption) }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            @error('day_of_week')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Jam Mulai -->
+        <div class="flex flex-col gap-1.5">
+            <label for="start_time" class="text-xs font-semibold text-slate-600">
+                Jam Mulai <span class="text-red-500">*</span>
+            </label>
+            <input id="start_time" name="start_time" type="time" required value="{{ $startTime }}"
+                class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') border-red-400 @enderror" />
+            @error('start_time')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Jam Selesai -->
+        <div class="flex flex-col gap-1.5">
+            <label for="end_time" class="text-xs font-semibold text-slate-600">
+                Jam Selesai <span class="text-red-500">*</span>
+            </label>
+            <input id="end_time" name="end_time" type="time" required value="{{ $endTime }}"
+                class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') border-red-400 @enderror" />
+            @error('end_time')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
+        <!-- Footer -->
+        <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-slate-100 mt-1">
+            <a href="{{ $backUrl }}"
+                class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-xl text-[13px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all">
+                <i class="ri-arrow-left-line text-[18px]"></i>
+                Batal
+            </a>
+            <button type="submit"
+                class="btn-loading inline-flex items-center justify-center gap-2 px-6 h-10 rounded-xl text-[13px] font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-all active:scale-[0.99]">
+                <i class="ri-save-3-line text-[18px] text-[#facc15]"></i>
+                {{ $isEdit ? 'Simpan Perubahan' : 'Simpan Jadwal' }}
+            </button>
+        </div>
+    </div>
+</form>

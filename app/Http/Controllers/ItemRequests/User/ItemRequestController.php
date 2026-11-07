@@ -27,7 +27,7 @@ class ItemRequestController extends Controller
     public function show(ItemRequest $itemRequest)
     {
         abort_if($itemRequest->user_id !== Auth::id(), 403);
-        $itemRequest->load(['unit', 'user']);
+        $itemRequest->load(['unit', 'user', 'biroApprover', 'warekApprover']);
 
         return view('item-requests.user.show', compact('itemRequest'));
     }
@@ -35,12 +35,16 @@ class ItemRequestController extends Controller
     public function create()
     {
         $units = Unit::all();
+        // Preview kode otomatis (01/BAUK-UM/P/IX/2026).
+        $suggestedCode = ItemRequest::generateCode();
+
         return view(
             'item-requests.user.create',
             [
                 'action' => route('my-item-request.store'),
                 'method' => 'POST',
                 'itemRequest' => null,
+                'suggestedCode' => $suggestedCode,
             ],
             compact('units'),
         );
@@ -51,7 +55,8 @@ class ItemRequestController extends Controller
         try {
             $rules = [
                 'unit_id' => 'required|exists:units,id',
-                'code' => 'required|string|max:255|unique:item_requests,code',
+                'name' => 'required|string|max:255',
+                'brand' => 'nullable|string|max:255',
                 'spesification' => 'required|string|max:255',
                 'price' => 'required|string|max:255',
                 'total_price' => 'required|string|max:255',
@@ -60,7 +65,7 @@ class ItemRequestController extends Controller
                 'quantity' => 'required|string|max:255',
                 'uom' => 'required|string|max:50',
                 'date_request' => 'required|date',
-                'date_retrieved' => 'required|date|after_or_equal:date_request',
+                'date_retrieved' => 'nullable|date|after_or_equal:date_request',
                 'urgency_level' => 'required|in:urgent_important,important,urgent,neither_urgent_not_important',
                 'reference_url' => 'nullable|url|max:500',
             ];
@@ -70,6 +75,8 @@ class ItemRequestController extends Controller
             // Default status & pemilik pengajuan (kolom user_id NOT NULL).
             $validatedData['status'] = 'Pending';
             $validatedData['user_id'] = $request->user()->id;
+            // Kode dibuat otomatis: 01/BAUK-UM/P/IX/2026 (input user diabaikan).
+            $validatedData['code'] = ItemRequest::generateCode();
             // Kolom reference_url NOT NULL — kosongkan bila tidak diisi.
             $validatedData['reference_url'] = $validatedData['reference_url'] ?? '';
 
@@ -109,7 +116,8 @@ class ItemRequestController extends Controller
         try {
             $rules = [
                 'unit_id' => 'required|exists:units,id',
-                'code' => 'required|string|max:255|unique:item_requests,code,' . $itemRequest->id,
+                'name' => 'required|string|max:255',
+                'brand' => 'nullable|string|max:255',
                 'spesification' => 'required|string|max:255',
                 'price' => 'required|string|max:255',
                 'total_price' => 'required|string|max:255',
@@ -118,7 +126,7 @@ class ItemRequestController extends Controller
                 'quantity' => 'required|string|max:255',
                 'uom' => 'required|string|max:50',
                 'date_request' => 'required|date',
-                'date_retrieved' => 'required|date|after_or_equal:date_request',
+                'date_retrieved' => 'nullable|date|after_or_equal:date_request',
                 'urgency_level' => 'required|in:urgent_important,important,urgent,neither_urgent_not_important',
                 'reference_url' => 'nullable|url|max:500',
             ];

@@ -25,9 +25,20 @@ class RolePermissionSeeder extends Seeder
             'SuperAdmin' => null, // Semua modul (kecuali user-only)
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'complaints', 'item-requests', 'my-item-requests'],
             'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods', 'my-supplies'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'my-item-requests', 'academic-periods', 'my-supplies'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'item-requests', 'my-item-requests', 'academic-periods', 'my-supplies'],
             'Dosen' => ['dashboard', 'my-bookings', 'my-item-requests', 'my-complaints', 'my-supplies'],
             'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests', 'my-supplies'],
+        ];
+
+        // Pembatasan aksi per modul untuk role tertentu (null = semua aksi modul).
+        // ACC tahap 2 (Warek / Rektorat) tidak diberikan ke Admin Sarpras.
+        $moduleActionLimits = [
+            'Admin Sarpras' => [
+                'item-requests' => ['view', 'create', 'edit', 'delete', 'approve', 'approve-step-1', 'retrieve'],
+            ],
+            'Pimpinan' => [
+                'item-requests' => ['view', 'approve-step-2'],
+            ],
         ];
 
         $now = Carbon::now();
@@ -45,6 +56,28 @@ class RolePermissionSeeder extends Seeder
                 $permissions = $permissionQuery->whereNotIn('module', $userOnlyModules)->get();
             } else {
                 $permissions = $permissionQuery->whereIn('module', $modules)->get();
+            }
+
+            // Terapkan pembatasan aksi per modul bila ada.
+            $allowedActions = $moduleActionLimits[$roleName] ?? [];
+
+            if ($allowedActions !== []) {
+                $permissions = $permissions->filter(function ($permission) use ($allowedActions) {
+                    $limit = $allowedActions[$permission->module] ?? null;
+
+                    if ($limit === null) {
+                        return true;
+                    }
+
+                    // Permission DB memakai format aksi "view_item-requests"-style:
+                    // {action}_{module_dengan_underscore}.
+                    $allowedActionNames = array_map(
+                        fn ($action) => $action . '_' . str_replace('-', '_', $permission->module),
+                        $limit,
+                    );
+
+                    return in_array($permission->action, $allowedActionNames, true);
+                });
             }
 
             DB::table('role_permissions')->where('role_id', $role->id)->delete();

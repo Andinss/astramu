@@ -185,8 +185,8 @@
                                };
                            @endphp
                            <span
-                               class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $statusStyle }}">
-                               {{ $itemRequest->status }}
+                               class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $itemRequest->statusColor() }}">
+                               {{ $itemRequest->statusLabel() }}
                            </span>
                        </td>
 

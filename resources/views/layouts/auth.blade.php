@@ -7,7 +7,7 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
 
     <title>@yield('title', 'AstraMU')</title>
-
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet"
@@ -16,8 +16,6 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     {!! ToastMagic::styles() !!}
-
- 
 </head>
 
 <body>

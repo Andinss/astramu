@@ -37,7 +37,7 @@ class PermissionSeeder extends Seeder
             'roles' => ['label' => 'Peran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'permissions' => ['label' => 'Izin', 'actions' => ['view', 'create', 'edit', 'delete']],
             'archives' => ['label' => 'Arsip Surat', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve']],
+            'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'approve-step-1', 'approve-step-2', 'retrieve']],
             'my-item-requests' => ['label' => 'Pengajuan Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'academic-periods' => ['label' => 'Tahun Ajaran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'log-audits' => ['label' => 'Log Audit', 'actions' => ['view']],
@@ -50,6 +50,9 @@ class PermissionSeeder extends Seeder
             'delete' => 'Hapus',
             'approve' => 'Approve',
             'update' => 'Tindak Lanjut',
+            'approve-step-1' => 'ACC Tahap 1',
+            'approve-step-2' => 'ACC Tahap 2',
+            'retrieve' => 'Verifikasi Pengambilan',
         ];
 
         $permissions = [];

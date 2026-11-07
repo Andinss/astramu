@@ -22,6 +22,7 @@ class Inventory extends Model
         'room_id',
         'code',
         'name',
+        'quantity',
         'category',
         'brand',
         'serial_number',
@@ -33,6 +34,7 @@ class Inventory extends Model
     ];
 
     protected $casts = [
+        'quantity' => 'integer',
         'acquired_at' => 'date',
         'price' => 'decimal:2',
     ];

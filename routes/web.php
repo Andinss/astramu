@@ -31,6 +31,13 @@ Route::get('/login', [AuthController::class, 'index'])->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
+// Lupa & reset password via email
+Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
+Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.update');
+
+// Reset password wajib setelah login (mis. akun baru / direset admin)
 Route::middleware('auth')->group(function () {
     Route::get('/reset-password', [ResetController::class, 'index'])->name('reset-password');
     Route::post('/reset-password', [ResetController::class, 'update'])->name('reset-password.update');
@@ -145,14 +152,23 @@ Route::prefix('dashboard')
                 ->name('my-booking.return-item');
         });
 
-        // Schedule (kelola jadwal kuliah — form + tabel)
+        // Schedule (kelola jadwal kuliah — daftar, tambah, ubah, hapus)
         Route::get('/schedules', [ScheduleController::class, 'index'])
             ->middleware('permission:schedule.view')
             ->name('data-schedule');
+        Route::get('/schedules/create', [ScheduleController::class, 'create'])
+            ->middleware('permission:schedule.create')
+            ->name('schedule.create');
         Route::post('/schedules', [ScheduleController::class, 'store'])
             ->middleware('permission:schedule.create')
             ->name('schedule.store');
-        Route::delete('/schedule/s{schedule}', [ScheduleController::class, 'destroy'])
+        Route::get('/schedules/{schedule}/edit', [ScheduleController::class, 'edit'])
+            ->middleware('permission:schedule.edit')
+            ->name('schedule.edit');
+        Route::put('/schedules/{schedule}', [ScheduleController::class, 'update'])
+            ->middleware('permission:schedule.edit')
+            ->name('schedule.update');
+        Route::delete('/schedules/{schedule}', [ScheduleController::class, 'destroy'])
             ->middleware('permission:schedule.delete')
             ->name('schedule.destroy');
 
@@ -350,18 +366,28 @@ Route::prefix('dashboard')
             ->name('archive.destroy');
 
         // Item Requests (Management)
+        // Kode pengajuan mengandung "/" (contoh: 01/BAUK-UM/P/XI/2026), jadi
+        // parameter {itemRequest} harus diizinkan menangkap lebih dari satu segmen.
         Route::get('/item-requests', [ManagementItemRequestController::class, 'index'])
             ->middleware('permission:item-requests.view')
             ->name('data-item-request');
-        Route::get('/item-requests/{itemRequest}', [ManagementItemRequestController::class, 'show'])
-            ->middleware('permission:item-requests.view')
-            ->name('item-request.show');
         Route::put('/item-requests/{itemRequest}/approve', [ManagementItemRequestController::class, 'approve'])
-            ->middleware('permission:item-requests.approve')
+            ->where('itemRequest', '.*')
+            ->middleware('permission:item-requests.approve-step-1,item-requests.approve-step-2')
             ->name('item-request.approve');
+        Route::put('/item-requests/{itemRequest}/retrieve', [ManagementItemRequestController::class, 'retrieve'])
+            ->where('itemRequest', '.*')
+            ->middleware('permission:item-requests.retrieve')
+            ->name('item-request.retrieve');
         Route::delete('/item-requests/{itemRequest}', [ManagementItemRequestController::class, 'destroy'])
+            ->where('itemRequest', '.*')
             ->middleware('permission:item-requests.delete')
             ->name('item-request.destroy');
+        // Daftarkan show paling akhir agar tidak menangkap route dengan suffix.
+        Route::get('/item-requests/{itemRequest}', [ManagementItemRequestController::class, 'show'])
+            ->where('itemRequest', '.*')
+            ->middleware('permission:item-requests.view')
+            ->name('item-request.show');
 
         // Item Requests (User)
         Route::prefix('my-item-request')->group(function () {
@@ -375,15 +401,20 @@ Route::prefix('dashboard')
                 ->middleware('permission:my-item-requests.create')
                 ->name('my-item-request.store');
             Route::get('/{itemRequest}/edit', [UserItemRequestController::class, 'edit'])
+                ->where('itemRequest', '.*')
                 ->middleware('permission:my-item-requests.edit')
                 ->name('my-item-request.edit');
             Route::put('/{itemRequest}', [UserItemRequestController::class, 'update'])
+                ->where('itemRequest', '.*')
                 ->middleware('permission:my-item-requests.edit')
                 ->name('my-item-request.update');
             Route::delete('/{itemRequest}', [UserItemRequestController::class, 'destroy'])
+                ->where('itemRequest', '.*')
                 ->middleware('permission:my-item-requests.delete')
                 ->name('my-item-request.destroy');
+            // Daftarkan show paling akhir agar tidak menangkap /create atau /edit.
             Route::get('/{itemRequest}', [UserItemRequestController::class, 'show'])
+                ->where('itemRequest', '.*')
                 ->middleware('permission:my-item-requests.view')
                 ->name('my-item-request.show');
         });

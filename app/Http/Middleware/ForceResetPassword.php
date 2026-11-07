@@ -25,6 +25,10 @@ class ForceResetPassword
     protected array $exceptRoutes = [
         'reset-password',
         'reset-password.update',
+        'password.request',
+        'password.email',
+        'password.reset',
+        'password.update',
         'logout',
         'login',
         'login.view',
@@ -37,8 +41,8 @@ class ForceResetPassword
      */
     public function handle(Request $request, Closure $next): Response
     {
-        // Pengaman anti-loop: halaman reset password itu sendiri tidak diblokir.
-        if ($request->is('reset-password*')) {
+        // Pengaman anti-loop: halaman reset/lupa password tidak diblokir.
+        if ($request->is('reset-password*') || $request->is('forgot-password*')) {
             return $next($request);
         }
 

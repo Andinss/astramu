@@ -2,11 +2,13 @@
 
 namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Notifications\ForgotPassword;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+
 
 class User extends Authenticatable
 {
@@ -131,5 +133,13 @@ class User extends Authenticatable
         }
 
         return $this->permissions()->contains('module', $module);
+    }
+
+    /**
+     * Kirim tautan reset password memakai notification kustom AstraMU.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new ForgotPassword($token));
     }
 }
