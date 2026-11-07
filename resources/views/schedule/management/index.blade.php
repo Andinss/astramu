@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+@section('title', 'AstraMU | Jadwal')
 @section('content')
     <x-page-header title="Jadwal"
         description="Kelola jadwal kuliah per tahun ajaran: fakultas, mata kuliah, dosen, kelas, hari, dan jam pelaksanaan."

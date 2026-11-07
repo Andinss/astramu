@@ -1,12 +1,5 @@
 <header id="app-topbar"
     class="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200/80 z-40 flex items-center gap-3 px-4 sm:px-8">
-    <!-- Tombol buka / tutup sidebar -->
-    <button type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false"
-        aria-label="Buka atau tutup menu navigasi"
-        class="shrink-0 p-2 -ml-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors">
-        <i class="ri-menu-line text-[22px]"></i>
-    </button>
-
     <div class="flex items-center gap-4 ml-auto">
         <!-- Tombol Notifikasi -->
         <div class="relative">

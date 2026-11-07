@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+@section('title', 'AstraMU | Ruangan')
 @section('content')
     <x-page-header title="Ruangan" description="Kelola data ruangan dan fasilitas kampus AstraMU."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Ruangan']]">

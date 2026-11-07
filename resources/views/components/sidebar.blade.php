@@ -7,11 +7,6 @@
                 <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-9" 
                     src="{{ asset('logo/logo.png') }}">
             </a>
-
-            <button type="button" data-sidebar-close aria-label="Tutup menu navigasi"
-                class="shrink-0 p-1.5 -mr-1.5 rounded-lg text-slate-400 hover:text-slate-800 hover:bg-slate-100 transition-colors">
-                <i class="ri-close-line text-[20px]"></i>
-            </button>
         </div>
 
         <!-- Navigasi -->
