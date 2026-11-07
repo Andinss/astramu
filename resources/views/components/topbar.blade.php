@@ -19,7 +19,7 @@
 
             <!-- Dropdown Notifikasi (data dummy) -->
             <div id="notif-menu"
-                class="hidden absolute right-0 mt-2 w-80 rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden z-50">
+                class="hidden fixed inset-x-2 top-[68px] w-auto rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                 <!-- Header -->
                 <div class="flex items-center justify-between px-4 py-3 border-b border-slate-100">
                     <div class="flex items-center gap-2">

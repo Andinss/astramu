@@ -72,43 +72,80 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Unit -->
             <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unitId">
-                    Unit / Lembaga <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror"
-                        id="unitId" name="unit_id" required>
-                        <option value="" disabled @selected(!old('unit_id', $formRequest?->unit_id))>-- Pilih Unit --</option>
-                        @foreach ($units as $unit)
-                            <option value="{{ $unit->id }}" @selected(old('unit_id', $formRequest?->unit_id) == $unit->id)>
-                                {{ $unit->name }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
-                </div>
-                @error('unit_id')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
+    <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unitName">
+        Unit / Lembaga <span class="text-red-600">*</span>
+    </label>
+    <div class="relative">
+        <input
+            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
+            id="unitName" type="text" disabled
+            value="{{ $formComplaint?->unit?->name ?? auth()->user()?->unit?->name ?? '-' }}">
+        <i class="ri-building-2-line text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+    </div>
 
-            <!-- Kode -->
+    {{-- Hidden input untuk kirim unit_id --}}
+    <input type="hidden" name="unit_id"
+        value="{{ old('unit_id', $formComplaint?->unit_id ?? auth()->user()?->unit_id) }}">
+
+    @error('unit_id')
+        <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+    @else
+        <span class="text-[11px] text-slate-500 mt-1 block">Unit mengikuti akun Anda yang sedang login.</span>
+    @enderror
+</div>
+
+            <!-- Kode (otomatis) -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
                     Kode Pengajuan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" required placeholder="Contoh: REQ-2024-001"
-                        value="{{ old('code', $formRequest?->code) }}">
-                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed focus:outline-none @error('code') border-red-400 @enderror"
+                        id="code" name="code" type="text" readonly
+                        value="{{ old('code', $formRequest?->code ?? $suggestedCode ?? '') }}">
+                    <i class="ri-hashtag text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode unik pengajuan barang.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem (contoh: 01/BAUK-UM/P/IX/2026).</span>
+                @enderror
+            </div>
+
+            <!-- Nama Barang -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
+                    Nama Barang <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
+                        id="name" name="name" type="text" required placeholder="Contoh: Laptop Lenovo ThinkPad"
+                        value="{{ old('name', $formRequest?->name) }}">
+                    <i class="ri-box-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('name')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Nama barang yang diajukan.</span>
+                @enderror
+            </div>
+
+            <!-- Merk -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="brand">
+                    Merk <span class="text-slate-400 font-normal">(opsional)</span>
+                </label>
+                <div class="relative">
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') border-red-400 @enderror"
+                        id="brand" name="brand" type="text" placeholder="Contoh: Lenovo"
+                        value="{{ old('brand', $formRequest?->brand) }}">
+                    <i class="ri-award-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('brand')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Merk barang (akan terbawa ke inventaris).</span>
                 @enderror
             </div>
 
@@ -185,77 +222,84 @@
             <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Price -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
-                    Harga Satuan (IDR) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative flex items-center">
-                    <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
-                    <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                        id="price" name="price" type="text" required placeholder="0"
-                        value="{{ old('price', $formRequest?->price) }}">
-                </div>
-                @error('price')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Total Price -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="totalPrice">
-                    Total Harga (IDR) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative flex items-center">
-                    <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
-                    <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('total_price') border-red-400 @enderror"
-                        id="totalPrice" name="total_price" type="text" required placeholder="0"
-                        value="{{ old('total_price', $formRequest?->total_price) }}">
-                </div>
-                @error('total_price')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Quantity -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="quantity">
-                    Jumlah (Quantity) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
-                        id="quantity" name="quantity" type="text" required placeholder="Contoh: 10"
-                        value="{{ old('quantity', $formRequest?->quantity) }}">
-                    <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('quantity')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- UOM -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="uom">
-                    Satuan (UOM) <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') border-red-400 @enderror"
-                        id="uom" name="uom" required>
-                        <option value="" disabled @selected(!old('uom', $formRequest?->uom))>-- Pilih Satuan --</option>
-                        @foreach ($uomOptions as $key => $label)
-                            <option value="{{ $key }}" @selected(old('uom', $formRequest?->uom) == $key)>
-                                {{ $label }}
-                            </option>
-                        @endforeach
-                    </select>
-                    <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
-                </div>
-                @error('uom')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
+       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <!-- Price -->
+    <div>
+        <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
+            Harga Satuan (IDR) <span class="text-red-600">*</span>
+        </label>
+        <div class="relative flex items-center">
+            <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
+            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
+                id="price" name="price" type="text" required placeholder="0"
+                inputmode="numeric"
+                value="{{ old('price', $formRequest?->price) }}">
         </div>
+        @error('price')
+            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <!-- Total Price -->
+    <div>
+        <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="totalPrice">
+            Total Harga (IDR) <span class="text-red-600">*</span>
+        </label>
+        <div class="relative flex items-center">
+            <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
+            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('total_price') border-red-400 @enderror"
+                id="totalPrice" name="total_price" type="text" required placeholder="0"
+                inputmode="numeric" readonly
+                value="{{ old('total_price', $formRequest?->total_price) }}">
+        </div>
+        @error('total_price')
+            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+        @else
+            <span class="text-[11px] text-slate-500 mt-1 block">Otomatis dihitung dari harga satuan × jumlah.</span>
+        @enderror
+    </div>
+
+    <!-- Quantity -->
+    <div>
+        <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="quantity">
+            Jumlah (Quantity) <span class="text-red-600">*</span>
+        </label>
+        <div class="relative">
+            <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
+                id="quantity" name="quantity" type="text" required placeholder="Contoh: 10"
+                inputmode="numeric"
+                value="{{ old('quantity', $formRequest?->quantity) }}">
+            <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+        </div>
+        @error('quantity')
+            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+        @enderror
+    </div>
+
+    <!-- UOM -->
+    <div>
+        <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="uom">
+            Satuan (UOM) <span class="text-red-600">*</span>
+        </label>
+        <div class="relative">
+            <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') border-red-400 @enderror"
+                id="uom" name="uom" required>
+                <option value="" disabled @selected(!old('uom', $formRequest?->uom))>-- Pilih Satuan --</option>
+                @foreach ($uomOptions as $key => $label)
+                    <option value="{{ $key }}" @selected(old('uom', $formRequest?->uom) == $key)>
+                        {{ $label }}
+                    </option>
+                @endforeach
+            </select>
+            <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+        </div>
+        @error('uom')
+            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+        @enderror
+    </div>
+</div>
+
+
     </section>
 
     <!-- Section C: Jadwal & Prioritas -->
@@ -287,23 +331,7 @@
 
             <!-- Date Retrieved -->
             <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="dateRetrieved">
-                    Tanggal Diambil <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_retrieved') border-red-400 @enderror"
-                        id="dateRetrieved" name="date_retrieved" type="date" required
-                        value="{{ old('date_retrieved', $formRequest?->date_retrieved?->format('Y-m-d')) }}">
-                    <i class="ri-calendar-check-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('date_retrieved')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Urgency Level -->
-            <div class="md:col-span-2">
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="urgencyLevel">
+                    <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="urgencyLevel">
                     Tingkat Urgensi <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
@@ -322,6 +350,8 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
+
+      
         </div>
     </section>
 
@@ -367,3 +397,63 @@
         </div>
     </div>
 </form>
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const priceInput = document.getElementById('price');
+        const qtyInput = document.getElementById('quantity');
+        const totalInput = document.getElementById('totalPrice');
+
+        // Format angka ke ribuan: 14850000 → "14.850.000"
+        function formatRibuan(value) {
+            const number = String(value).replace(/\D/g, ''); // buang semua non-digit
+            if (!number) return '';
+            return parseInt(number, 10).toLocaleString('id-ID'); // 14.850.000
+        }
+
+        // Ambil angka murni dari input: "14.850.000" → 14850000
+        function parseRibuan(value) {
+            const cleaned = String(value).replace(/\D/g, '');
+            return cleaned ? parseInt(cleaned, 10) : 0;
+        }
+
+        // Hitung total = price × quantity
+        function hitungTotal() {
+            const price = parseRibuan(priceInput.value);
+            const qty = parseRibuan(qtyInput.value);
+            const total = price * qty;
+
+            totalInput.value = total > 0 ? formatRibuan(total) : '';
+        }
+
+        // Format saat input price
+        priceInput.addEventListener('input', function () {
+            const raw = parseRibuan(this.value);
+            this.value = raw > 0 ? formatRibuan(raw) : '';
+            hitungTotal();
+        });
+
+        // Format saat input quantity + hitung total
+        qtyInput.addEventListener('input', function () {
+            const raw = parseRibuan(this.value);
+            this.value = raw > 0 ? formatRibuan(raw) : '';
+            hitungTotal();
+        });
+
+        // Format nilai awal (saat edit / old input)
+        if (priceInput.value) {
+            priceInput.value = formatRibuan(parseRibuan(priceInput.value));
+        }
+        if (qtyInput.value) {
+            qtyInput.value = formatRibuan(parseRibuan(qtyInput.value));
+        }
+        if (totalInput.value) {
+            totalInput.value = formatRibuan(parseRibuan(totalInput.value));
+        }
+
+        // Hitung ulang saat load (kalau price & qty sudah ada)
+        hitungTotal();
+    });
+</script>
+@endpush

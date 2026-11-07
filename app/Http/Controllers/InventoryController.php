@@ -44,6 +44,7 @@ class InventoryController extends Controller
         try {
             $data = $request->validate([
                 'name' => 'required|string|max:255',
+                'quantity' => 'required|integer|min:1',
                 'category' => 'required|string|max:255',
                 'brand' => 'required|string|max:255',
                 'serial_number' => 'nullable|string|max:255',
@@ -94,6 +95,7 @@ class InventoryController extends Controller
         try {
             $rules = [
                 'name' => 'required|string|max:255',
+                'quantity' => 'required|integer|min:1',
                 'category' => 'required|string|max:255',
                 'brand' => 'required|string|max:255',
                 'serial_number' => 'nullable|string|max:255',

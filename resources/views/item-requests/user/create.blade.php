@@ -10,5 +10,6 @@
     @include('item-requests.user.form', [
         'action' => route('my-item-request.store'),
         'method' => 'POST',
+        'suggestedCode' => $suggestedCode,
     ])
 @endsection

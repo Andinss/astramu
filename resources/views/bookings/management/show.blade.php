@@ -438,27 +438,6 @@
                 @endif
             </div>
 
-            <!-- Card: Metadata -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
-                    <h3 class="text-sm font-bold text-slate-900">Metadata</h3>
-                </div>
-                <div class="flex flex-col gap-3 text-xs">
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">ID Booking</span>
-                        <span class="font-mono text-slate-800">{{ $booking->id }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">Dibuat</span>
-                        <span class="text-slate-800">{{ $booking->created_at?->format('d M Y, H:i') ?? '-' }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                        <span class="text-slate-500">Terakhir Diubah</span>
-                        <span class="text-slate-800">{{ $booking->updated_at?->diffForHumans() ?? '-' }}</span>
-                    </div>
-                </div>
-            </div>
-
             <!-- Card: Kembali -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <a href="{{ route('data-booking') }}"

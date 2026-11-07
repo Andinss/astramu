@@ -46,9 +46,9 @@
                                 <span
                                     class="font-mono text-lg font-bold text-slate-900 tracking-tight">#{{ $itemRequest->code }}</span>
                                 <span
-                                    class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border {{ $statusStyle }}">
+                                    class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border {{ $itemRequest->statusColor() }}">
                                     <span
-                                        class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $itemRequest->status }}
+                                        class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $itemRequest->statusLabel() }}
                                 </span>
                             </div>
                         </div>
@@ -271,16 +271,27 @@
                     <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3 mb-4">
                         <i class="ri-checkbox-circle-line text-blue-600 mt-0.5"></i>
                         <div class="text-[12px] text-blue-900 leading-relaxed">
-                            <strong class="font-semibold block mb-0.5">Pengajuan Disetujui</strong>
-                            Pengajuan Anda telah disetujui dan akan diproses lebih lanjut.
+                            <strong class="font-semibold block mb-0.5">Sudah Di-ACC Tahap 1</strong>
+                            Pengajuan Anda sudah di-approve pada tahap pertama dan sedang menunggu ACC tahap kedua
+                            (Warek).
+                            @if ($itemRequest->biro_approved_at)
+                                <span class="block mt-1 text-[11px] text-blue-800">Di-ACC oleh
+                                    {{ $itemRequest->biroApprover?->name ?? '-' }}
+                                    pada {{ $itemRequest->biro_approved_at->format('d M Y H:i') }}.</span>
+                            @endif
                         </div>
                     </div>
                 @elseif ($itemRequest->status === 'Ongoing')
                     <div class="bg-orange-50 border border-orange-200 rounded-xl p-3.5 flex items-start gap-3 mb-4">
                         <i class="ri-loader-4-line text-orange-600 mt-0.5"></i>
                         <div class="text-[12px] text-orange-900 leading-relaxed">
-                            <strong class="font-semibold block mb-0.5">Sedang Diproses</strong>
-                            Pengajuan Anda sedang dalam proses pengadaan.
+                            <strong class="font-semibold block mb-0.5">Disetujui — Menunggu Pengambilan</strong>
+                            Pengajuan sudah di-ACC penuh. Silakan ambil barang sesuai jadwal.
+                            @if ($itemRequest->warek_approved_at)
+                                <span class="block mt-1 text-[11px] text-orange-800">Di-ACC tahap 2 oleh
+                                    {{ $itemRequest->warekApprover?->name ?? '-' }}
+                                    pada {{ $itemRequest->warek_approved_at->format('d M Y H:i') }}.</span>
+                            @endif
                         </div>
                     </div>
                 @elseif ($itemRequest->status === 'Completed')
@@ -288,7 +299,11 @@
                         <i class="ri-check-double-line text-emerald-600 mt-0.5"></i>
                         <div class="text-[12px] text-emerald-900 leading-relaxed">
                             <strong class="font-semibold block mb-0.5">Selesai</strong>
-                            Pengajuan Anda telah selesai diproses.
+                            Barang telah diambil dan tercatat ke inventaris.
+                            @if ($itemRequest->date_retrieved)
+                                <span class="block mt-1 text-[11px] text-emerald-800">Diambil pada
+                                    {{ $itemRequest->date_retrieved->format('d M Y') }}.</span>
+                            @endif
                         </div>
                     </div>
                 @endif

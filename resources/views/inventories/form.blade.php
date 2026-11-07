@@ -62,6 +62,23 @@
                 @enderror
             </div>
 
+            <!-- Jumlah -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="quantity">
+                    Jumlah <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
+                        id="quantity" name="quantity" type="number" min="1" required placeholder="Contoh: 2"
+                        value="{{ old('quantity', $formInventory?->quantity) }}">
+                    <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('quantity')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
             <!-- Kategori Aset -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="category">

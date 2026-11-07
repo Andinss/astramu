@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -82,5 +84,99 @@ class AuthController extends Controller
         ToastMagic::success('Logout Berhasil', 'Semoga Harimu Menyenangkan !');
 
         return redirect()->route('login.view');
+    }
+
+    /**
+     * Tampilkan form permintaan tautan reset password.
+     */
+    public function showForgotPasswordForm()
+    {
+        return view('auth.forgot-password');
+    }
+
+    /**
+     * Kirim tautan reset password ke email pengguna.
+     */
+    public function forgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            report($e);
+
+            ToastMagic::error('Gagal Mengirim', 'Email gagal dikirim. Silakan hubungi administrator.');
+
+            return back()->withInput();
+        }
+
+        if ($status === Password::RESET_LINK_SENT) {
+            ToastMagic::success('Email Terkirim', 'Silakan periksa kotak masuk email Anda untuk tautan reset kata sandi.');
+
+            return back();
+        }
+
+        ToastMagic::error('Gagal Mengirim', 'Email tidak terdaftar atau permintaan terlalu sering. Silakan coba lagi.');
+
+        return back()->withInput();
+    }
+
+    /**
+     * Tampilkan form reset password dari tautan email.
+     */
+    public function showResetPasswordForm(Request $request, string $token)
+    {
+        $email = $request->query('email');
+
+        if (! $email) {
+            ToastMagic::error('Tautan Tidak Valid', 'Silakan minta tautan reset kata sandi baru.');
+
+            return redirect()->route('password.request');
+        }
+
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $email,
+        ]);
+    }
+
+    /**
+     * Simpan password baru dari tautan reset email.
+     */
+    public function resetPassword(Request $request, string $token)
+    {
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        $status = Password::reset(
+            [
+                'email' => $request->email,
+                'password' => $request->password,
+                'password_confirmation' => $request->password_confirmation,
+                'token' => $token,
+            ],
+            function (User $user, string $password) {
+                $user->forceFill([
+                    'password' => Hash::make($password),
+                    'is_reset_password' => false,
+                    'remember_token' => Str::random(60),
+                ])->save();
+            }
+        );
+
+        if ($status === Password::PASSWORD_RESET) {
+            ToastMagic::success('Berhasil', 'Kata sandi berhasil direset. Silakan masuk dengan kata sandi baru.');
+
+            return redirect()->route('login.view');
+        }
+
+        ToastMagic::error('Gagal Reset', 'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.');
+
+        return back()->withInput($request->only('email'));
     }
 }

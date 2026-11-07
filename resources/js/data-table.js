@@ -36,10 +36,32 @@ function enhanceTable(table) {
             : DEFAULT_PAGE_SIZES,
     };
 
-    const state = { query: '', page: 1, pageSize: cfg.pageSize };
+    // Filter halaman (opsional) — elemen [data-table-filters] di sekitar
+    // tabel dipindahkan ke baris yang sama dengan kolom pencarian supaya
+    // tidak tampil sebagai baris/card terpisah yang terlihat bertumpuk.
+    const filters = table.parentNode
+        ? table.parentNode.querySelector('[data-table-filters]')
+        : null;
+
+    const filterSelects = filters
+        ? Array.from(filters.querySelectorAll('select[data-table-filter]'))
+        : [];
+
+    const state = {
+        query: '',
+        page: 1,
+        pageSize: cfg.pageSize,
+        filters: {},
+    };
+
+    // Nilai awal filter mengikuti opsi yang sedang terpilih.
+    filterSelects.forEach((select) => {
+        state.filters[select.dataset.tableFilter] = select.value;
+    });
+
     const els = {};
 
-    const searchBar = createSearchBar(cfg, state, els);
+    const searchBar = createSearchBar(cfg, state, els, filters);
     const footer = createFooter(cfg, state, els);
 
     const render = () => draw(tbody, table, rows, cfg, state, els, render);
@@ -62,6 +84,16 @@ function enhanceTable(table) {
         state.pageSize = parseInt(els.perPage.value, 10) || cfg.pageSize;
         state.page = 1;
         render();
+    });
+
+    // Filter dropdown bekerja seperti kolom pencarian: langsung menyaring
+    // baris tanpa submit form / reload halaman.
+    filterSelects.forEach((select) => {
+        select.addEventListener('change', () => {
+            state.filters[select.dataset.tableFilter] = select.value;
+            state.page = 1;
+            render();
+        });
     });
 
     // Rakit UI di sekeliling tabel.
@@ -93,7 +125,7 @@ function enhanceTable(table) {
    UI: Search bar
 ------------------------------------------------------------------ */
 
-function createSearchBar(cfg, state, els) {
+function createSearchBar(cfg, state, els, filters) {
     const bar = document.createElement('div');
     bar.className =
         'p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100';
@@ -144,8 +176,20 @@ function createSearchBar(cfg, state, els) {
 
     totalBox.appendChild(totalInner);
 
+    // Kelompokkan filter halaman + total di kanan, sejajar dengan
+    // kolom pencarian (bukan baris terpisah di atas tabel).
+    const right = document.createElement('div');
+    right.className = 'flex flex-wrap items-center gap-3 md:justify-end';
+
+    if (filters) {
+        filters.classList.add('flex', 'flex-wrap', 'items-center', 'gap-3');
+        right.appendChild(filters);
+    }
+
+    right.appendChild(totalBox);
+
     bar.appendChild(wrap);
-    bar.appendChild(totalBox);
+    bar.appendChild(right);
 
     els.input = input;
     els.clearBtn = clearBtn;
@@ -244,6 +288,7 @@ function createFooter(cfg, state, els) {
 
 function draw(tbody, table, rows, cfg, state, els, render) {
     const q = state.query.trim().toLowerCase();
+    const hasActiveFilter = Object.values(state.filters).some(Boolean);
 
     // Filter dengan membaca teks yang tampil di seluruh baris.
     let filtered = rows;
@@ -252,6 +297,16 @@ function draw(tbody, table, rows, cfg, state, els, render) {
             tr.textContent.toLowerCase().includes(q)
         );
     }
+
+    // Filter dropdown: cocokkan nilai dengan atribut data-filter-<key>
+    // pada setiap baris (mis. data-filter-period / data-filter-unit).
+    Object.entries(state.filters).forEach(([key, value]) => {
+        if (!value) return;
+
+        filtered = filtered.filter(
+            (tr) => tr.getAttribute('data-filter-' + key) === value
+        );
+    });
 
     const total = filtered.length;
     const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
@@ -271,10 +326,16 @@ function draw(tbody, table, rows, cfg, state, els, render) {
     });
 
     removeEmptyRow(tbody);
-    // Pesan "Tidak ada data yang cocok" hanya muncul saat sedang mencari
-    // (q aktif) dan tidak ada hasil. Bila tabel memang kosong dari awal
-    // tanpa pencarian, biarkan kosong — tidak perlu pesan.
-    if (total === 0 && q) {
+
+    // Empty state khusus halaman (mis. <tr data-table-empty>) selalu ada di
+    // DOM dan cukup ditampilkan/disembunyikan sesuai hasil filter.
+    const customEmpty = tbody.querySelector('[data-table-empty]');
+
+    if (customEmpty) {
+        customEmpty.hidden = total !== 0;
+    } else if (total === 0 && (q || hasActiveFilter)) {
+        // Fallback untuk tabel tanpa empty state khusus: tampilkan pesan
+        // saat pencarian / filter aktif tapi tidak ada hasil.
         tbody.appendChild(buildEmptyRow(table));
     }
 
