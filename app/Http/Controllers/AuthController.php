@@ -21,12 +21,22 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        // Respons gagal: JSON untuk permintaan AJAX (fetch), atau
+        // redirect dengan toast untuk form biasa sebagai fallback.
+        $fail = function (string $title, string $message, int $status = 422) use ($request) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message], $status);
+            }
+
+            ToastMagic::error($title, $message);
+
+            return back();
+        };
+
         $turnstileResponse = $request->input('cf-turnstile-response');
 
         if (!$turnstileResponse) {
-            ToastMagic::error('Error', 'Verifikasi keamanan belum dilakukan.');
-
-            return back();
+            return $fail('Error', 'Verifikasi keamanan belum dilakukan.');
         }
 
         $verify = Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
@@ -38,9 +48,7 @@ class AuthController extends Controller
         $result = $verify->json();
 
         if (!($result['success'] ?? false)) {
-            ToastMagic::error('Error', 'Verifikasi keamanan gagal.');
-
-            return back();
+            return $fail('Error', 'Verifikasi keamanan gagal.');
         }
         $credentials = $request->validate([
             'username' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9_.\s-]+$/'],
@@ -55,22 +63,25 @@ class AuthController extends Controller
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
 
-                ToastMagic::error('Akun Nonaktif', 'Akun Anda sedang dinonaktifkan. Hubungi administrator.');
-
-                return redirect()->route('login.view');
+                return $fail(
+                    'Akun Nonaktif',
+                    'Akun Anda sedang dinonaktifkan. Hubungi administrator.',
+                    403,
+                );
             }
-            $request->session()->regenerate();
 
-            // Semua role diarahkan ke dashboard yang sama.
-            // Tampilan & menu disesuaikan oleh permission, bukan nama role.
+            // Session baru setelah login sukses — cegah session fixation.
+            $request->session()->regenerate();
             ToastMagic::info('Selamat Datang', 'Anda Berhasil Masuk ' . $user->name);
+
+            if ($request->expectsJson()) {
+                return response()->json(['redirect' => route('dashboard')]);
+            }
 
             return redirect()->route('dashboard');
         }
 
-        ToastMagic::error('Error', 'Login Gagal Periksa Password Dan Username Anda !');
-
-        return back();
+        return $fail('Error', 'Login Gagal Periksa Password Dan Username Anda !', 401);
     }
 
     public function logout(Request $request)
@@ -82,6 +93,10 @@ class AuthController extends Controller
 
         // Redirect
         ToastMagic::success('Logout Berhasil', 'Semoga Harimu Menyenangkan !');
+
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => route('login.view')]);
+        }
 
         return redirect()->route('login.view');
     }
@@ -108,15 +123,29 @@ class AuthController extends Controller
         } catch (\Throwable $e) {
             report($e);
 
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Email gagal dikirim. Silakan hubungi administrator.'], 500);
+            }
+
             ToastMagic::error('Gagal Mengirim', 'Email gagal dikirim. Silakan hubungi administrator.');
 
             return back()->withInput();
         }
 
         if ($status === Password::RESET_LINK_SENT) {
+            // Toast di-flash ke session: muncul setelah JS mengarahkan
+            // browser ke halaman login.
             ToastMagic::success('Email Terkirim', 'Silakan periksa kotak masuk email Anda untuk tautan reset kata sandi.');
 
+            if ($request->expectsJson()) {
+                return response()->json(['redirect' => route('login.view')]);
+            }
+
             return back();
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Email tidak terdaftar atau permintaan terlalu sering. Silakan coba lagi.'], 422);
         }
 
         ToastMagic::error('Gagal Mengirim', 'Email tidak terdaftar atau permintaan terlalu sering. Silakan coba lagi.');
@@ -170,9 +199,19 @@ class AuthController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            // Toast di-flash ke session: muncul setelah JS mengarahkan
+            // browser ke halaman login.
             ToastMagic::success('Berhasil', 'Kata sandi berhasil direset. Silakan masuk dengan kata sandi baru.');
 
+            if ($request->expectsJson()) {
+                return response()->json(['redirect' => route('login.view')]);
+            }
+
             return redirect()->route('login.view');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.'], 422);
         }
 
         ToastMagic::error('Gagal Reset', 'Tautan reset tidak valid atau sudah kedaluwarsa. Silakan minta tautan baru.');

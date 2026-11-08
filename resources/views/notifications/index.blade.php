@@ -1,7 +1,8 @@
 @extends('layouts.layout')
 @section('title', 'AstraMU | Notifikasi')
 @section('content')
-    <!-- Sleek Minimal Filter & Search Bar -->
+    <x-page-header title="Notifikasi" description="Lihat pemberitahuan terkait peminjaman, pengaduan, dan persediaan aset."
+        :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Notifikasi']]"/>
 <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 py-1">
     <!-- Minimal Underlined Tabs -->
     <div class="flex items-center gap-6 overflow-x-auto">
@@ -22,22 +23,7 @@
         </button>
     </div>
 
-    <!-- Subtle Search & Date Filter -->
-    <div class="flex items-center gap-3">
-        <div class="relative w-64">
-            <i class="ri-search-2-line absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-[16px] pointer-events-none"></i>
-            <input class="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-slate-200 bg-white placeholder:text-slate-400 text-slate-700 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
-                placeholder="Cari notifikasi..." type="text"/>
-        </div>
-        <div class="relative">
-            <select class="appearance-none text-xs py-1.5 pl-2.5 pr-8 rounded-lg border border-slate-200 bg-white text-slate-600 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 font-medium cursor-pointer transition-all">
-                <option>Semua Waktu</option>
-                <option>Hari Ini</option>
-                <option>7 Hari Terakhir</option>
-            </select>
-            <i class="ri-arrow-down-s-line absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 text-[16px] pointer-events-none"></i>
-        </div>
-    </div>
+
 </div>
 
 <!-- Stream: Group Hari Ini -->

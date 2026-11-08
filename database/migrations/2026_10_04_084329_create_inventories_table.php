@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('code')->unique();
             $table->string('name');
             $table->string('category');
+            $table->string('qr_token')->unique()->nullable();
             $table->string('brand')->nullable();
             $table->string('serial_number')->nullable();
             $table->string('pic_name')->nullable();

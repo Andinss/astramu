@@ -87,7 +87,7 @@
 
 {{-- Tombol Logout hanya untuk reset wajib setelah login --}}
 @if (! $isEmailReset)
-    <form method="POST" action="{{ route('logout') }}" class="mt-4">
+    <form method="POST" action="{{ route('logout') }}" data-logout-form class="mt-4">
         @csrf
         <button type="submit"
             class="w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">

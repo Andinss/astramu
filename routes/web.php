@@ -28,8 +28,12 @@ Route::redirect('/', '/login');
 
 // Auth
 Route::get('/login', [AuthController::class, 'index'])->name('login.view');
-Route::post('/login/auth', [AuthController::class, 'login'])->name('login');
+Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+// Tujuan scan QR inventaris (publik — token bersifat rahasia, tanpa login)
+// TODO: redirect di scanQr() saat ini masih sementara ke detail inventaris.
+Route::get('/scan-inventory/{token}', [InventoryController::class, 'scanQr'])->name('inventory.qr.scan');
 
 // Lupa & reset password via email
 Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
@@ -104,7 +108,7 @@ Route::prefix('dashboard')
             ->name('schedule.list');
         Route::get('/notification', function () {
             return view('notifications.index');
-        });
+        })->name('data-notification');
         // Bookings (Management) — detail, approve & serah terima
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')
@@ -186,6 +190,14 @@ Route::prefix('dashboard')
         Route::get('/inventories/{inventory}', [InventoryController::class, 'show'])
             ->middleware('permission:inventories.view')
             ->name('inventory.show');
+
+        // QR inventaris: generate gambar + halaman cetak (tanpa library PDF)
+        Route::get('/inventories/{inventory}/qr', [InventoryController::class, 'generateQr'])
+            ->middleware('permission:inventories.view')
+            ->name('inventory.qr.generate');
+        Route::get('/inventories/{inventory}/qr/print', [InventoryController::class, 'printQr'])
+            ->middleware('permission:inventories.view')
+            ->name('inventory.qr.print');
         Route::get('/inventories/{inventory}/edit', [InventoryController::class, 'edit'])
             ->middleware('permission:inventories.edit')
             ->name('inventory.edit');

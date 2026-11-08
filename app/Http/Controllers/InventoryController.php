@@ -8,7 +8,9 @@ use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class InventoryController extends Controller
 {
@@ -34,7 +36,50 @@ class InventoryController extends Controller
     public function show(Inventory $inventory)
     {
         $inventory->load('room', 'user');
+        $inventory->ensureQrToken();
         return view('inventories.show', compact('inventory'));
+    }
+
+    /**
+     * Generate gambar QR (SVG) untuk inventaris.
+     * File dibuat sekali saja — endpoint ini hanya mengembalikan
+     * file yang sudah tersimpan pada panggilan berikutnya.
+     */
+    public function generateQr(Inventory $inventory)
+    {
+        $inventory->generateQrFile();
+
+        return response(Storage::disk('public')->get($inventory->qrStoragePath()), 200, [
+            'Content-Type' => 'image/svg+xml',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
+    }
+
+    /**
+     * Halaman cetak QR — dibuka lewat tombol "Cetak QR" (onclick _blank).
+     * PDF dibuat lewat dialog cetak browser (Ctrl+P / Save as PDF),
+     * tanpa library PDF terpisah.
+     */
+    public function printQr(Inventory $inventory)
+    {
+        $inventory->ensureQrToken();
+        $inventory->load('room');
+
+        return view('inventories.qr-print', compact('inventory'));
+    }
+
+    /**
+     * Tujuan saat token QR dipindai.
+     *
+     * TODO: ganti redirect di bawah ini dengan halaman tujuan final
+     * saat QR di-scan. Untuk sekarang redirect sementara ke detail
+     * inventaris supaya alurnya bisa diuji end-to-end.
+     */
+    public function scanQr(string $token)
+    {
+        $inventory = Inventory::where('qr_token', $token)->firstOrFail();
+
+        return redirect()->route('inventory.show', $inventory);
     }
 
     public function store(Request $request)
@@ -58,6 +103,7 @@ class InventoryController extends Controller
 
             $data['price'] = (float) str_replace('.', '', $data['price']);
             $data['code'] = Inventory::generateCode();
+            $data['qr_token'] = (string) Str::uuid();
 
             if ($request->hasFile('image_inventory')) {
                 $data['image_inventory'] = $request->file('image_inventory')->store('inventory-img');
