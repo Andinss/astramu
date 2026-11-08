@@ -4,7 +4,7 @@
         <!-- Logo & Brand -->
         <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
             <a class="flex items-center gap-3 min-w-0 h-full" href="{{ route('dashboard') }}">
-                <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-9" 
+                <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-10" 
                     src="{{ asset('logo/logo.png') }}">
             </a>
         </div>
@@ -266,7 +266,7 @@
     </div>
 
     <div class="shrink-0 border-t border-slate-100 p-3">
-        <form method="POST" action="{{ route('logout') }}">
+        <form method="POST" action="{{ route('logout') }}" data-logout-form>
             @csrf
             <button type="submit"
                 class="btn-loading w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">

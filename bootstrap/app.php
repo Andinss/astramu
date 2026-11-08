@@ -3,6 +3,7 @@
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\ForceResetPassword;
 use App\Http\Middleware\Permission;
+use App\Http\Middleware\PreventDoubleSubmission;
 use App\Http\Middleware\Role;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -21,7 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         // Force reset password + cek akun aktif berlaku untuk semua route web.
-        $middleware->web(append: [ForceResetPassword::class]);
+        // PreventDoubleSubmission = idempotency guard untuk form create/edit.
+        $middleware->web(append: [ForceResetPassword::class, PreventDoubleSubmission::class]);
 
         $middleware->alias([
             'role' => Role::class,

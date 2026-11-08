@@ -106,7 +106,7 @@
 
                 <!-- Footer -->
                 <div class="p-1.5 border-t border-slate-100">
-                    <a href="#"
+                    <a href="{{ route('data-notification') }}"
                         class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[13px] font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
                         <i class="ri-eye-line text-[16px]"></i>
                         <span>Lihat Semua Notifikasi</span>
@@ -160,7 +160,7 @@
                 </div>
 
                 <div class="p-1.5 border-t border-slate-100">
-                    <form method="POST" action="{{ route('logout') }}">
+                    <form method="POST" action="{{ route('logout') }}" data-logout-form>
                         @csrf
                         <button type="submit"
                             class="btn-loading w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold text-red-600 hover:bg-red-50 hover:text-red-700 transition-colors">

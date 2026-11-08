@@ -50,7 +50,7 @@
                 </div>
             </div>
             <button
-                class="btn-loading mt-2 h-11 w-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
+                class="mt-2 h-11 w-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
                 id="login-submit-button" type="submit">
                 <span>Masuk ke Sistem</span>
                 <i class="ri-arrow-right-line text-[18px]"></i>

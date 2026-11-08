@@ -33,6 +33,10 @@ class ResetController extends Controller
     public function update(Request $request)
     {
         if (Auth::guest()) {
+            if ($request->expectsJson()) {
+                return response()->json(['redirect' => route('login.view')]);
+            }
+
             return redirect()->route('login.view');
         }
 
@@ -50,7 +54,13 @@ class ResetController extends Controller
         // Regenerate session setelah ganti password (keamanan).
         $request->session()->regenerate();
 
+        // Toast di-flash ke session: muncul setelah JS mengarahkan
+        // browser ke dashboard.
         ToastMagic::success('Berhasil', 'Kata sandi berhasil diperbarui.');
+
+        if ($request->expectsJson()) {
+            return response()->json(['redirect' => route('dashboard')]);
+        }
 
         return redirect()->route('dashboard');
     }

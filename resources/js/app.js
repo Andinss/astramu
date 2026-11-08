@@ -161,6 +161,169 @@ if (passwordInput && passwordToggleButton && passwordToggleIcon) {
 }
 
 /* ------------------------------------------------------------------
+   Helper submit AJAX (fetch) — dipakai bersama oleh login, logout,
+   kirim email reset, dan simpan kata sandi baru.
+   • Event `submit` di form (bukan click di tombol) + guard
+     `isSubmitting` di awal handler — mencegah double-fire dari
+     Enter + klik, dan menghormati validasi custom yang memanggil
+     preventDefault sebelumnya (mis. cek konfirmasi password).
+   • Tombol submit diberi attribute `disabled` (bukan cuma class)
+     dengan HTML loading sebagai feedback visual.
+   • Sukses: state TIDAK direset — tombol tetap locked sampai JS
+     mengarahkan browser ke `data.redirect` dari server.
+   • Gagal (password salah / rate limit / error jaringan): state
+     direset, widget Turnstile di-refresh bila diminta (token-nya
+     hanya sekali pakai), dan pesan ditampilkan lewat toast.
+   Form yang memakai helper ini ditandai `data-ajax-submit-ready`,
+   sehingga handler global `btn-loading` di bawah melewatinya.
+------------------------------------------------------------------ */
+
+const bindAjaxSubmit = (form, options = {}) => {
+    if (!form || form.dataset.ajaxSubmitReady) return;
+
+    form.dataset.ajaxSubmitReady = "1";
+
+    const button = form.querySelector('button[type="submit"]');
+    const originalHtml = button?.innerHTML ?? "";
+    const loadingHtml =
+        options.loadingHtml ||
+        '<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>Loading...</span>';
+    let isSubmitting = false;
+
+    const resetSubmitState = () => {
+        isSubmitting = false;
+
+        if (button) {
+            button.disabled = false;
+            button.innerHTML = originalHtml;
+        }
+    };
+
+    const attach = () => {
+        form.addEventListener("submit", async (event) => {
+            // Validasi custom lain (mis. mencocokkan konfirmasi kata
+            // sandi) boleh mencegah submit — hormati keputusannya.
+            if (event.defaultPrevented) return;
+
+            event.preventDefault();
+
+            // Guard — masih ada proses berjalan? return saja.
+            if (isSubmitting) return;
+
+            isSubmitting = true;
+
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = loadingHtml;
+            }
+
+            const csrfToken = form.querySelector('input[name="_token"]')?.value;
+
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                        Accept: "application/json",
+                        "X-Requested-With": "XMLHttpRequest",
+                        ...(csrfToken ? { "X-CSRF-TOKEN": csrfToken } : {}),
+                    },
+                    body: new FormData(form),
+                });
+
+                // 419 = sesi/CSRF kadaluarsa — muat ulang halaman untuk
+                // mendapat token baru (tombol locked selama reload).
+                if (response.status === 419) {
+                    window.location.reload();
+                    return;
+                }
+
+                const data = await response.json().catch(() => null);
+
+                if (!response.ok) {
+                    throw new Error(
+                        data?.message ||
+                            options.fallbackError ||
+                            "Terjadi kesalahan saat memproses permintaan.",
+                    );
+                }
+
+                // Sukses — JANGAN reset `isSubmitting` / enable tombol.
+                // Biarkan locked sampai browser berpindah halaman.
+                window.location.href =
+                    data?.redirect || options.fallbackRedirect || "/";
+            } catch (error) {
+                // Gagal — reset state, refresh Turnstile bila diminta.
+                resetSubmitState();
+
+                if (options.resetTurnstile && window.turnstile) {
+                    window.turnstile.reset();
+                }
+
+                if (window.toastMagic) {
+                    window.toastMagic.error(
+                        options.errorTitle || "Error",
+                        error.message,
+                    );
+                }
+            }
+        });
+    };
+
+    // Daftarkan lewat DOMContentLoaded supaya listener inline
+    // (validasi custom) yang terdaftar lebih dulu bisa berjalan
+    // sebelum fetch dikirim.
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", attach);
+    } else {
+        attach();
+    }
+};
+
+const LOADING_TEMPLATE = (text) =>
+    `<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>${text}</span>`;
+
+// Login — refresh Turnstile saat gagal karena token-nya sekali pakai.
+const loginForm = document.getElementById("astramu-login-form");
+
+if (loginForm) {
+    bindAjaxSubmit(loginForm, {
+        loadingHtml: LOADING_TEMPLATE("Logging in..."),
+        resetTurnstile: true,
+        errorTitle: "Login Gagal",
+    });
+}
+
+// Logout — topbar, sidebar, dan form di halaman wajib ganti kata sandi.
+document.querySelectorAll("form[data-logout-form]").forEach((form) => {
+    bindAjaxSubmit(form, {
+        loadingHtml: LOADING_TEMPLATE("Logging out..."),
+        errorTitle: "Logout Gagal",
+        fallbackRedirect: "/login",
+    });
+});
+
+// Kirim tautan reset kata sandi lewat email.
+const forgotForm = document.getElementById("astramu-forgot-form");
+
+if (forgotForm) {
+    bindAjaxSubmit(forgotForm, {
+        loadingHtml: LOADING_TEMPLATE("Mengirim..."),
+        errorTitle: "Gagal Mengirim",
+    });
+}
+
+// Simpan kata sandi baru — via tautan email maupun wajib ganti
+// setelah login (dua mode memakai form yang sama).
+const resetForm = document.getElementById("astramu-reset-form");
+
+if (resetForm) {
+    bindAjaxSubmit(resetForm, {
+        loadingHtml: LOADING_TEMPLATE("Menyimpan..."),
+        errorTitle: "Gagal Simpan Kata Sandi",
+    });
+}
+
+/* ------------------------------------------------------------------
     Tombol submit loading state
    Semua <button type="submit" class="btn-loading"> otomatis
    disable + tampilkan spinner saat form-nya di-submit, dan
@@ -169,8 +332,33 @@ if (passwordInput && passwordToggleButton && passwordToggleIcon) {
 
 const submittingForms = new WeakSet();
 
+/**
+ * Idempotency key unik per percobaan submit. Dipertimbangkan sisi
+ * server lewat middleware PreventDoubleSubmission (Cache::add atomik).
+ */
+const newIdempotencyKey = () => {
+    if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+
+    const bytes = new Uint8Array(16);
+    window.crypto?.getRandomValues?.(bytes);
+
+    const hex = Array.from(bytes, (byte) => String(byte).padStart(2, "0")).join(
+        "",
+    );
+
+    return (
+        hex || `${Date.now()}-${Math.round(Math.random() * 1e12)}`
+    );
+};
+
 document.addEventListener("submit", (event) => {
     const form = event.target;
+
+    // Form yang memakai helper AJAX (fetch) menangani dirinya sendiri.
+    if (form.dataset?.ajaxSubmitReady) return;
+
+    // Form boleh membatalkan submit lewat validasi custom sendiri.
+    if (event.defaultPrevented) return;
 
     let button = event.submitter;
     if (!button || !button.classList.contains("btn-loading")) {
@@ -184,14 +372,26 @@ document.addEventListener("submit", (event) => {
     }
     submittingForms.add(form);
 
-    const label = button.textContent.trim();
+    // Idempotency: hidden input unik per percobaan submit. Dibaca
+    // PreventDoubleSubmission (header X-Idempotency-Key ATAU field ini).
+    let idempotencyInput = form.querySelector('input[name="_idempotency"]');
+
+    if (!idempotencyInput) {
+        idempotencyInput = document.createElement("input");
+        idempotencyInput.type = "hidden";
+        idempotencyInput.name = "_idempotency";
+        form.appendChild(idempotencyInput);
+    }
+    idempotencyInput.value = newIdempotencyKey();
 
     button.disabled = true;
     button.classList.add("opacity-70", "cursor-not-allowed");
+
+    // Label seragam "Menyimpan..." — create/edit memakai form POST biasa
+    // (full reload), jadi state tidak perlu direset manual: sukses maupun
+    // gagal mengarah ke halaman baru yang tombolnya sudah fresh.
     button.innerHTML =
-        '<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>' +
-        label +
-        "</span>";
+        '<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>Menyimpan...</span>';
 });
 
 /* ------------------------------------------------------------------

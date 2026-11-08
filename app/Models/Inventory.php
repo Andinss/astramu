@@ -4,6 +4,8 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
+use SimpleSoftwareIO\QrCode\Facades\QrCode;
 
 class Inventory extends Model
 {
@@ -24,6 +26,7 @@ class Inventory extends Model
         'name',
         'quantity',
         'category',
+        'qr_token',
         'brand',
         'serial_number',
         'pic_name',
@@ -47,6 +50,61 @@ class Inventory extends Model
     public function room()
     {
         return $this->belongsTo(Room::class);
+    }
+
+    /**
+     * Pastikan inventaris ini punya token QR. Token diisi sekali saat
+     * data dibuat (dan diisi susulan untuk data lama yang masih kosong).
+     */
+    public function ensureQrToken(): string
+    {
+        if (empty($this->qr_token)) {
+            $this->qr_token = (string) \Illuminate\Support\Str::uuid();
+            $this->save();
+        }
+
+        return $this->qr_token;
+    }
+
+    /**
+     * Path file QR tersimpan (satu file per inventaris).
+     * QR dibuat sekali lalu tampil permanen setiap buka detail.
+     */
+    public function qrStoragePath(): string
+    {
+        return 'qr-inventories/' . $this->id . '.svg';
+    }
+
+    public function hasQrFile(): bool
+    {
+        return Storage::disk('public')->exists($this->qrStoragePath());
+    }
+
+    /**
+     * Generate file QR hanya jika belum ada — panggilan berikutnya
+     * kembali ke file yang sudah tersimpan tanpa regenerate ulang.
+     */
+    public function generateQrFile(): string
+    {
+        if (! $this->hasQrFile()) {
+            $this->ensureQrToken();
+
+            Storage::disk('public')->put(
+                $this->qrStoragePath(),
+                QrCode::size(300)->generate($this->qrScanUrl()),
+            );
+        }
+
+        return Storage::disk('public')->url($this->qrStoragePath());
+    }
+
+    /**
+     * URL yang di-encode ke dalam QR. Saat token dipindai, browser
+     * membuka route scan dan di-redirect ke halaman tujuan.
+     */
+    public function qrScanUrl(): string
+    {
+        return route('inventory.qr.scan', $this->ensureQrToken());
     }
 
     public static function generateCode(): string
