@@ -24,8 +24,10 @@ use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 
-Route::redirect('/', '/login');
-
+// Route::redirect('/', '/login');
+  Route::get('/', function () {
+            return view('welcome');
+        })->name('welcome');
 // Auth
 Route::get('/login', [AuthController::class, 'index'])->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
@@ -54,6 +56,10 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::prefix('dashboard')
     ->middleware(['auth'])
     ->group(function () {
+
+      Route::get('/notification', function () {
+            return view('notifications.index');
+        })->name('data-notification');
         // Users
         Route::get('/users', [UserController::class, 'index'])
             ->middleware('permission:users.view')
@@ -106,9 +112,7 @@ Route::prefix('dashboard')
         Route::get('/bookings/events', [BookingController::class, 'events'])
             ->middleware('permission:bookings.view')
             ->name('schedule.list');
-        Route::get('/notification', function () {
-            return view('notifications.index');
-        })->name('data-notification');
+      
         // Bookings (Management) — detail, approve & serah terima
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')

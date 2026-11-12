@@ -1,0 +1,254 @@
+html { -webkit-font-smoothing: antialiased; }
+body { overflow-x: hidden; }
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* ===== STICKY STACKING ===== */
+.stack-section {
+    position: sticky;
+    top: 0;
+    min-height: 100vh;
+    will-change: transform;
+    transform-origin: center top;
+}
+
+.stack-inner {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center top;
+    will-change: transform, opacity;
+    overflow: hidden;
+}
+
+/* Mobile & tablet: matikan stacking.
+   Konten (mis. 6 kartu fitur) lebih tinggi dari 1 layar, jadi kalau tetap
+   sticky bagian bawahnya tidak pernah terlihat sebelum section berikutnya
+   menutup. Dengan static, semua kartu di-scroll sampai habis dulu. */
+@media (max-width: 1023px) {
+    .stack-section {
+        position: static;
+        min-height: auto;
+        will-change: auto;
+    }
+
+    .stack-inner {
+        display: block;
+        min-height: auto;
+        will-change: auto;
+        overflow: visible;
+    }
+}
+
+/* ===== NAVBAR: dock di atas → pill saat scroll ===== */
+/* State dasar: max-width 100vw supaya interpolable dengan state pill (80rem).
+   Tanpa ini transisi max-width none → 80rem melompat instan saat 50% dari durasi. */
+#navbar {
+    max-width: 100vw;
+    margin-inline: auto;
+    transition: top 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                left 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                right 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-radius 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#navbar.is-pill {
+    top: 0.75rem;
+    left: 0.75rem;
+    right: 0.75rem;
+    max-width: 80rem; /* = max-w-7xl, konten tetap sejajar */
+    margin-inline: auto;
+    border-radius: 9999px;
+    border-color: rgb(226 232 240 / 0.95);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 18px 45px -15px rgb(15 23 42 / 0.3);
+}
+
+#navbar.is-pill #mobileMenu {
+    top: calc(100% + 0.5rem);
+    left: 0.5rem;
+    right: 0.5rem;
+    margin-top: 0;
+    border-radius: 1.25rem;
+}
+
+/* Reveal */
+.reveal { opacity: 0; transform: translateY(20px); }
+
+/* ===== FEATURE CARDS (adaptasi Uiverse, biru & putih, ikon Remix Icon) ===== */
+.feature-card {
+    position: relative;
+    border-radius: 1.25rem;
+    --card-glow: linear-gradient(-45deg, #2563eb 0%, #60a5fa 45%, #ffffff 100%);
+    --card-body: linear-gradient(-45deg, #2563eb 0%, #1d4ed8 55%, #1e3a8a 100%);
+}
+
+/* Glow biru-putih di belakang kartu */
+.feature-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--card-glow);
+    transform: translate3d(0, 0, 0) scale(0.95);
+    filter: blur(20px);
+    opacity: 0.8;
+    transition: opacity .3s ease;
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.card-body {
+    position: relative;
+    height: 270px;
+    border-radius: inherit;
+    overflow: hidden;
+    background: var(--card-body);
+    box-shadow: 0 18px 40px -12px rgba(30, 64, 175, 0.35);
+}
+
+/* Wajah ikon */
+.card-icon {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1), filter 1s;
+}
+
+.card-icon i {
+    font-size: 4rem;
+    line-height: 1;
+    color: #f5f8ff;
+    transition: color 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.card-body:hover .card-icon {
+    transform: scale(2.5) rotate(30deg);
+    filter: blur(7px);
+}
+
+.card-body:hover .card-icon i { color: transparent; }
+
+/* Konten muncul saat hover */
+.card-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    text-align: center;
+    padding: 1.5rem;
+    border-radius: inherit;
+    color: #ffffff;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(50px);
+    transition: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.card-body:hover .card-content,
+.card-body:focus-within .card-content {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.card-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.card-desc {
+    font-size: 0.85rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.88);
+}
+
+/* Mobile & layar sentuh: konten selalu tampil (bukan hover) */
+@media (hover: none), (max-width: 1023px) {
+    .feature-card::before { opacity: 0.5; }
+
+    .card-body {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+    }
+
+    .card-icon {
+        height: 108px;
+        transform: none !important;
+        filter: none !important;
+    }
+
+    .card-icon i {
+        font-size: 3.25rem;
+        color: #f5f8ff !important;
+    }
+
+    .card-content {
+        position: static;
+        inset: auto;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        border-radius: 0;
+        padding: 1.25rem 1.5rem 1.5rem;
+        gap: 0.4rem;
+    }
+
+    .card-title { font-size: 1.15rem; }
+}
+
+/* Reduced motion: matikan animasi kartu */
+@media (prefers-reduced-motion: reduce) {
+    .feature-card::before,
+    .card-icon,
+    .card-icon i,
+    .card-content {
+        transition: none !important;
+    }
+    .card-body:hover .card-icon { transform: none; filter: none; }
+}
+
+/* Kalender */
+.cal-day {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: .5rem;
+    font-size: .875rem;
+    cursor: pointer;
+    transition: all .15s;
+    color: #64748b;
+}
+.cal-day:hover { background: #f1f5f9; color: #0f172a; }
+.cal-day.today { background: #2563eb; color: white; font-weight: 600; }
+.cal-day.has-event { position: relative; font-weight: 600; color: #2563eb; }
+.cal-day.has-event::after {
+    content: '';
+    position: absolute;
+    bottom: 6px;
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: #2563eb;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1 !important; transform: none !important; }
+}

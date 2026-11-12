@@ -1,0 +1,28 @@
+@import 'tailwindcss';
+@import 'remixicon/fonts/remixicon.css';
+
+@theme {
+    --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #eff6ff;
+    --color-brand-100: #dbeafe;
+    --color-brand-200: #bfdbfe;
+    --color-brand-300: #93c5fd;
+    --color-brand-400: #60a5fa;
+    --color-brand-500: #3b82f6;
+    --color-brand-600: #2563eb;
+    --color-brand-700: #1d4ed8;
+    --color-brand-800: #1e40af;
+    --color-brand-900: #1e3a8a;
+
+    --color-sun-50: #fefce8;
+    --color-sun-100: #fef9c3;
+    --color-sun-200: #fef08a;
+    --color-sun-300: #fde047;
+    --color-sun-400: #facc15;
+    --color-sun-500: #eab308;
+    --color-sun-600: #ca8a04;
+    --color-sun-700: #a16207;
+    --color-sun-800: #854d0e;
+    --color-sun-900: #713f12;
+}
