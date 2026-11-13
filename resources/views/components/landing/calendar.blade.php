@@ -1,9 +1,9 @@
 {{-- ============ CALENDAR (BIRU GELAP) ============ --}}
 <section id="calendar" class="stack-section bg-brand-800 text-white">
     <div class="stack-inner">
-        <div class="max-w-6xl mx-auto px-6 py-24 w-full">
+        <div class="section-shell max-w-6xl mx-auto px-6 py-24 w-full">
 
-            <div class="text-center mb-12">
+            <div class="section-head-sm text-center mb-12">
                 <div class="reveal text-xs font-bold text-brand-300 mb-3 tracking-widest uppercase">Demo Interaktif</div>
                 <h2 class="reveal text-3xl md:text-4xl font-bold mb-4 text-white">
                     Mulai Atur Jadwal Anda
@@ -16,7 +16,7 @@
             <div class="reveal grid lg:grid-cols-3 gap-6">
 
                 {{-- Kalender --}}
-                <div class="lg:col-span-2 bg-white text-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
+                <div class="cal-panel lg:col-span-2 bg-white text-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
                     <div class="flex items-center justify-between mb-6">
                         <button id="prevMonth" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 grid place-items-center transition">
                             <i class="ri-arrow-left-s-line text-[18px]"></i>
@@ -37,7 +37,7 @@
                 </div>
 
                 {{-- Form --}}
-                <div class="bg-brand-900/50 border border-brand-700 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
+                <div class="cal-aside bg-brand-900/50 border border-brand-700 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
                     <h3 class="font-bold text-lg text-white mb-1">Tambah Agenda</h3>
                     <p class="text-sm text-brand-200 mb-5">
                         Tanggal: <span id="selectedDate" class="text-white font-semibold">—</span>
@@ -77,7 +77,7 @@
                         </button>
                     </form>
 
-                    <div class="mt-6 pt-5 border-t border-brand-700">
+                    <div class="cal-events mt-6 pt-5 border-t border-brand-700">
                         <h4 class="text-xs font-bold text-brand-300 uppercase tracking-wider mb-3">Daftar Agenda:</h4>
                         <div id="dayEvents" class="space-y-2 text-sm text-brand-200">
                             Belum ada agenda.

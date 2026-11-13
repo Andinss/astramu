@@ -1,8 +1,8 @@
 {{-- ============ FEATURES (PUTIH) ============ --}}
 <section id="features" class="stack-section bg-slate-50 border-t border-slate-200">
     <div class="stack-inner">
-        <div class="max-w-6xl mx-auto px-6 py-24 w-full">
-            <div class="mb-16 text-center">
+        <div class="section-shell max-w-6xl mx-auto px-6 py-24 w-full">
+            <div class="section-head mb-16 text-center">
                 <div class="reveal inline-flex items-center gap-2 text-xs font-bold text-brand-600 mb-3 tracking-widest uppercase">
                     <span class="w-6 h-px bg-brand-600"></span>
                     Fitur

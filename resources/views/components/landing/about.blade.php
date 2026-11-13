@@ -1,7 +1,7 @@
 {{-- ============ ABOUT (BIRU) ============ --}}
 <section id="about" class="stack-section bg-brand-600 text-white">
     <div class="stack-inner">
-        <div class="max-w-6xl mx-auto px-6 py-24 w-full">
+        <div class="section-shell max-w-6xl mx-auto px-6 py-24 w-full">
             <div class="grid md:grid-cols-2 gap-16 items-center">
 
                 {{-- KIRI --}}
@@ -35,7 +35,7 @@
                     <figure class="relative overflow-hidden rounded-2xl border border-white/20 shadow-xl">
                         <img src="{{ asset('logo/about.jpg') }}"
                              alt="Gedung Ma'soem University — kampus yang aset, sarana, dan tata ruangnya dikelola lewat AstraMU"
-                             class="w-full h-[320px] md:h-[420px] object-cover"
+                             class="about-img w-full h-[320px] md:h-[420px] object-cover"
                              width="2560" height="1011"
                              loading="lazy" decoding="async">
 

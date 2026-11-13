@@ -8,7 +8,7 @@
     <div class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-white via-white/85 to-white/10"></div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 py-16 lg:py-24">
+    <div class="hero-shell relative z-10 w-full max-w-7xl mx-auto px-6 py-16 lg:py-24">
         <div class="grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
 
             {{-- ===== KIRI: copy ===== --}}
