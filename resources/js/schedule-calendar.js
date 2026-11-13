@@ -20,24 +20,29 @@ import '../css/schedule-calendar.css'; // override (tombol biru→kuning + isi e
      <div id="calendar-loading" ...>           → indikator saat tarik data
      <div id="booking-calendar"
           data-url="route schedule.list"       → endpoint JSON event (axios)
-          data-period="<academic_period_id>"   → tahun ajaran tampil
-          data-unit="<unit_id>"                → filter fakultas (opsional)
+          data-period="<academic_period_id>"   → nilai awal tahun ajaran
+          data-prodi="<kode prodi>"            → nilai awal filter prodi
           data-slot-min="07:00:00"
           data-slot-max="21:00:00"
            data-labels='{"title":"Kegiatan","unit":"Unit","time":"Waktu","room":"Peminjaman","extra":"Status"}'>
      </div>
+     <select data-calendar-filter="period|prodi"> → filter hidup; opsinya
+          bisa membawa data-label & data-active untuk ringkasan
+     <span id="calendar-summary">[data-summary="period|active|prodi|
+          prodi-line|count"]                      → ringkasan di header kartu
 
    Perilaku:
    • Event ditarik lewat axios per rentang tampil; hasil di-cache di
-     memori (per periode + fakultas + rentang) supaya pindah-pindah
+     memori (per periode + program studi + rentang) supaya pindah-pindah
      minggu/bulan tampil instan.
-   • Warna event menunjukkan fakultas (dikirim server per event).
-   • Isi event: view bulan KOMPAK (judul + nama fakultas); view
-     minggu/agenda berlabel & dibiarkan bungkus ke bawah (tanpa potong
-     "…"): Mata Kuliah / Fakultas / Waktu / Ruangan (Code) / Dosen.
-     Detail lengkap juga muncul sebagai tooltip saat hover.
-   • [data-autosubmit]: form berisi select (mis. filter tahun ajaran
-     / fakultas) auto-submit saat nilainya berubah.
+   • Ganti filter TIDAK memuat ulang halaman: nilai dibaca langsung dari
+     <select> tiap tarikan, lalu kalender di-refetch (jadwal baru datang
+     dari endpoint yang sama) + ringkasan & rentang jam ikut diperbarui.
+   • Warna event menunjukkan program studi (dikirim server per event).
+   • Isi event: view bulan KOMPAK (judul saja); view minggu/agenda
+     berlabel & dibiarkan bungkus ke bawah (tanpa potong
+     "…"): Waktu / Ruangan (Code). Program Studi TIDAK ditulis di
+     badan event — hanya muncul di tooltip saat hover.
 ------------------------------------------------------------------ */
 
 let calendar = null;
@@ -46,7 +51,7 @@ let calendar = null;
     lewat atribut data-labels (JSON) pada #booking-calendar. */
 const DEFAULT_EVENT_LABELS = {
     title: 'Mata Kuliah',
-    unit: 'Fakultas',
+    prodi: 'Program Studi',
     time: 'Waktu',
     room: 'Ruangan',
     extra: 'Dosen',
@@ -55,7 +60,7 @@ const DEFAULT_EVENT_LABELS = {
 /** Label aktif untuk halaman yang sedang dibuka. */
 let activeEventLabels = { ...DEFAULT_EVENT_LABELS };
 
-/** Cache event per (periode, fakultas, rentang) supaya navigasi ulang instan. */
+/** Cache event per (periode, prodi, rentang) supaya navigasi ulang instan. */
 const eventCache = new Map();
 
 /** Event minggu berjalan yang disuntik server — dipakai render pertama. */
@@ -71,13 +76,106 @@ function setLoading(isLoading) {
     }
 }
 
-function initAutoSubmit() {
-    document.querySelectorAll('[data-autosubmit]').forEach((form) => {
-        const select = form.querySelector('select');
+/**
+ * Nilai filter hidup — dibaca dari <select> tiap tarikan data, bukan dari
+ * atribut data-* saat init. Atribut itu hanya jadi nilai awal untuk halaman
+ * yang tidak punya dropdown (mis. saat embed kalender di tempat lain).
+ */
+function filterValue(kind, fallback) {
+    const control = document.querySelector(`[data-calendar-filter="${kind}"]`);
 
-        if (!select) return;
+    return control ? control.value : fallback;
+}
 
-        select.addEventListener('change', () => form.submit());
+function filterOption(kind) {
+    const control = document.querySelector(`[data-calendar-filter="${kind}"]`);
+
+    return control ? control.options[control.selectedIndex] : null;
+}
+
+/** Teks bersih sebuah opsi — data-label bila ada (tanpa imbuhan "(Aktif)"). */
+function optionLabel(option) {
+    if (!option) return '';
+
+    return (option.dataset.label || option.textContent).trim();
+}
+
+/**
+ * Ringkasan di header kartu ("Tahun Ajaran · Program Studi X · N jadwal").
+ * Ikut ditulis ulang dari payload AJAX karena halaman tidak di-reload.
+ */
+function renderSummary(payload) {
+    const summary = document.getElementById('calendar-summary');
+
+    if (!summary) return;
+
+    const periodOption = filterOption('period');
+    const periodEl = summary.querySelector('[data-summary="period"]');
+
+    if (periodEl && periodOption) {
+        periodEl.textContent = optionLabel(periodOption);
+    }
+
+    const activeEl = summary.querySelector('[data-summary="active"]');
+
+    if (activeEl && periodOption) {
+        activeEl.hidden = periodOption.dataset.active !== '1';
+    }
+
+    // Baris "· Tahun Ajaran X" hanya perlu saat pilihan bukan SEMUA.
+    const periodLine = summary.querySelector('[data-summary="period-line"]');
+
+    if (periodLine) {
+        periodLine.hidden = !periodOption || !periodOption.value || periodOption.value === 'all';
+    }
+
+    const prodiOption = filterOption('prodi');
+    const prodiLabel = prodiOption && prodiOption.value ? optionLabel(prodiOption) : '';
+    const prodiEl = summary.querySelector('[data-summary="prodi"]');
+
+    if (prodiEl) {
+        prodiEl.textContent = prodiLabel;
+    }
+
+    const prodiLine = summary.querySelector('[data-summary="prodi-line"]');
+
+    if (prodiLine) {
+        prodiLine.hidden = prodiLabel === '';
+    }
+
+    const countEl = summary.querySelector('[data-summary="count"]');
+
+    if (countEl && payload.count !== undefined) {
+        countEl.textContent = `· ${payload.count} jadwal`;
+    }
+}
+
+/** Lebar kolom jam mengikuti jadwal paling pagi / paling malam. */
+let slotRange = { min: '', max: '' };
+
+function applySlotRange(payload) {
+    if (!calendar || !payload.slotMinTime || !payload.slotMaxTime) return;
+
+    if (slotRange.min === payload.slotMinTime && slotRange.max === payload.slotMaxTime) {
+        return;
+    }
+
+    slotRange = { min: payload.slotMinTime, max: payload.slotMaxTime };
+
+    calendar.batchRendering(() => {
+        calendar.setOption('slotMinTime', slotRange.min);
+        calendar.setOption('slotMaxTime', slotRange.max);
+    });
+}
+
+/** Ganti filter = tarik ulang kalender (tanpa submit form / reload halaman). */
+function initCalendarFilters() {
+    document.querySelectorAll('[data-calendar-filter]').forEach((control) => {
+        control.addEventListener('change', () => {
+            if (calendar) {
+                calendar.refetchEvents();
+            }
+        });
     });
 }
 
@@ -95,16 +193,18 @@ function eventTimeRange(event) {
 }
 
 /* Isi event di kalender — DIBATASI ringkas: hanya Waktu, Ruangan, dan
-   Fakultas/Unit. Detail lengkap (mata kuliah/kegiatan, dosen, status,
-   kode booking) tetap tersedia di tooltip hover.
+   Unit (label khusus event booking). Program Studi jadwal sengaja TIDAK
+   ditampilkan di sini — hanya lewat tooltip hover. Detail lengkap
+   (mata kuliah/kegiatan, dosen, status, kode booking) juga tetap
+   tersedia di tooltip hover.
    View bulan: kompak tanpa label (nilai saja).
    View minggu/agenda: berlabel.
    Label baris per event bisa dioverride lewat props.labels (JSON dari
    server) — dipakai saat satu kalender mencampur jenis event berbeda
    (mis. jadwal kuliah + booking user di halaman Peminjaman Saya). */
-function renderEventContent(arg) {
+export function renderEventContent(arg) {
     const props = arg.event.extendedProps || {};
-    const isMonth = arg.view.type === 'dayGridMonth';
+    const isMonth = arg.view.type === 'dayGridMonth' || props.compact === true;
     const labels = { ...activeEventLabels, ...(props.labels || {}) };
 
     const wrap = document.createElement('div');
@@ -145,7 +245,7 @@ function renderEventContent(arg) {
 /* ------------------------------------------------------------------
    Tooltip detail — muncul mengikuti kursor saat hover sebuah event
    (menggantikan atribut title native yang lambat & polos). Isinya
-   judul, kode booking (bila ada), unit/fakultas, waktu, ruangan, dan
+   judul, kode booking (bila ada), program studi/unit, waktu, ruangan, dan
    dosen/status — label mengikuti jenis event (props.labels).
 ------------------------------------------------------------------ */
 let eventTooltipEl = null;
@@ -171,6 +271,7 @@ function buildTooltipContent(event) {
     const timeValue = [props.day, props.time || eventTimeRange(event)].filter(Boolean).join(', ');
 
     const rows = [
+        { label: labels.prodi, value: props.prodi },
         { label: labels.unit, value: props.unit },
         { label: labels.time, value: timeValue },
         { label: labels.room, value: props.room || props.room_code },
@@ -256,7 +357,7 @@ function hideEventTooltip() {
 }
 
 /** Pasang hover listener di elemen event (eventDidMount). */
-function attachEventTooltip(arg) {
+export function attachEventTooltip(arg) {
     const el = arg.el;
     const event = arg.event;
 
@@ -277,7 +378,7 @@ function attachEventTooltip(arg) {
 }
 
 /** Lepas listener & sembunyikan tooltip saat event dilepas (eventWillUnmount). */
-function detachEventTooltip(arg) {
+export function detachEventTooltip(arg) {
     if (typeof arg.el.fcEventTooltipDetach === 'function') {
         arg.el.fcEventTooltipDetach();
     } else {
@@ -289,27 +390,36 @@ function formatTime(date) {
     return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
 }
 
-function fetchEvents(fetchInfo, success, failure, listUrl, periodId, unitId) {
+function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodiFallback) {
+    const periodId = filterValue('period', periodFallback);
+    const prodiCode = filterValue('prodi', prodiFallback);
+
     if (!listUrl || !periodId) {
         success([]);
         return;
     }
 
-    const cacheKey = `${periodId}|${unitId}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
+    const cacheKey = `${periodId}|${prodiCode}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
 
     if (eventCache.has(cacheKey)) {
-        success(eventCache.get(cacheKey));
+        const cached = eventCache.get(cacheKey);
+
+        applySlotRange(cached.payload);
+        renderSummary(cached.payload);
+        success(cached.events);
+
         return;
     }
 
     // Render pertama: pakai event minggu berjalan yang disuntik server
-    // supaya jadwal langsung tampil tanpa menunggu request axios.
+    // supaya jadwal langsung tampil tanpa menunggu request axios. Ringkasan
+    // biarkan seperti yang ditulis Blade — angkanya sudah benar.
     if (pendingInitialEvents) {
         const initial = pendingInitialEvents;
 
         pendingInitialEvents = null;
         window.__SCHEDULES_INITIAL__ = null;
-        eventCache.set(cacheKey, initial);
+        eventCache.set(cacheKey, { events: initial, payload: {} });
 
         success(initial);
 
@@ -324,13 +434,17 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodId, unitId) {
                 start: fetchInfo.startStr,
                 end: fetchInfo.endStr,
                 period: periodId,
-                unit: unitId,
+                prodi: prodiCode,
             },
         })
         .then((response) => {
-            const events = (response.data && response.data.events) || [];
+            const payload = response.data || {};
+            const events = payload.events || [];
 
-            eventCache.set(cacheKey, events);
+            eventCache.set(cacheKey, { events, payload });
+
+            applySlotRange(payload);
+            renderSummary(payload);
 
             success(events);
         })
@@ -344,8 +458,13 @@ function initScheduleCalendar() {
     if (!calendarEl) return;
 
     const listUrl = calendarEl.getAttribute('data-url');
-    const periodId = calendarEl.getAttribute('data-period') || '';
-    const unitId = calendarEl.getAttribute('data-unit') || '';
+    const periodFallback = calendarEl.getAttribute('data-period') || '';
+    const prodiFallback = calendarEl.getAttribute('data-prodi') || '';
+
+    slotRange = {
+        min: calendarEl.getAttribute('data-slot-min') || '07:00:00',
+        max: calendarEl.getAttribute('data-slot-max') || '21:00:00',
+    };
 
     // Label baris event (opsional) — halaman booking mengirim label
     // sendiri; tanpa atribut ini tetap memakai label jadwal kuliah.
@@ -391,10 +510,10 @@ function initScheduleCalendar() {
             hour12: false,
             meridiem: false,
         },
-        slotMinTime: calendarEl.getAttribute('data-slot-min') || '07:00:00',
-        slotMaxTime: calendarEl.getAttribute('data-slot-max') || '21:00:00',
+        slotMinTime: slotRange.min,
+        slotMaxTime: slotRange.max,
         events: (fetchInfo, success, failure) => {
-            fetchEvents(fetchInfo, success, failure, listUrl, periodId, unitId);
+            fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodiFallback);
         },
         eventContent: renderEventContent,
         eventDidMount: attachEventTooltip,
@@ -404,8 +523,9 @@ function initScheduleCalendar() {
 
     calendar.render();
 
+    initCalendarFilters();
+
     window.bookingCalendar = calendar;
 }
 
-initAutoSubmit();
 initScheduleCalendar();

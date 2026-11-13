@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 @import 'remixicon/fonts/remixicon.css';
+/* Styles SlimSelect diimpor di sini (bukan lewat import JS) supaya
+   layer-nya sama seperti app.css dashboard: CSS paket lebih dulu,
+   penyesuaian AstraMU di bagian bawah file menang lewat urutan. */
+@import 'slim-select/styles';
 
 @theme {
     --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -25,4 +29,47 @@
     --color-sun-700: #a16207;
     --color-sun-800: #854d0e;
     --color-sun-900: #713f12;
+}
+
+/* ------------------------------------------------------------------
+   SlimSelect — dropdown filter program studi di section "Jadwal".
+
+   Landing tidak memuat app.css (tema emas dashboard), jadi dropdown
+   ditata ulang di sini agar menyatu dengan kartu putih kalender: tinggi
+   2.25rem, teks 12px, aksen biru brand. Aturan TANPA layer di bawah
+   menang atas utility Tailwind yang ikut tersalin ke .ss-main /
+   .ss-content oleh SlimSelect — pola yang sama dengan app.css.
+------------------------------------------------------------------ */
+:root {
+    --ss-main-height: 2.25rem;
+    --ss-border-radius: 0.5rem;
+    --ss-border-color: #e2e8f0;
+    --ss-font-color: #334155;
+    --ss-bg-color: #ffffff;
+    --ss-focus-color: var(--color-brand-600);
+    --ss-primary-color: var(--color-brand-600);
+    --ss-disabled-color: #f1f5f9;
+    --ss-placeholder-color: #94a3b8;
+}
+
+html .ss-main {
+    padding: 0 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+/* Class asli <select> (pl-3 pr-8 dsb.) ikut tersalin ke panel opsi. */
+.ss-content {
+    padding: 0;
+    font-size: 0.75rem;
+}
+
+.ss-content .ss-search input,
+.ss-content .ss-list .ss-option {
+    font-size: 0.75rem;
+}
+
+.ss-main.ss-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }

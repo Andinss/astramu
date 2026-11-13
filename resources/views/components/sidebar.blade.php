@@ -1,7 +1,7 @@
 <aside id="app-sidebar"
     class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-50 flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-h-0 flex-1">
-        <!-- Logo & Brand -->
+      
         <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
             <a class="flex items-center gap-3 min-w-0 h-full" href="{{ route('dashboard') }}">
                 <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-10" 
@@ -9,7 +9,6 @@
             </a>
         </div>
 
-        <!-- Navigasi -->
         <nav class="flex flex-col px-3 py-4 space-y-1.5 overflow-y-auto flex-1 custom-scrollbar">
             @php
                 /** @var \App\Models\User|null $authUser */
@@ -99,6 +98,13 @@
                                 'match' => ['data-academic-period', 'academic-period.create', 'academic-period.show', 'academic-period.edit'],
                             ],
                             [
+                                'module' => 'study-programs',
+                                'label' => 'Program Studi',
+                                'icon' => 'ri-graduation-cap-line',
+                                'route' => 'data-study-program',
+                                'match' => ['data-study-program', 'study-program.create', 'study-program.edit'],
+                            ],
+                            [
                                 'module' => 'rooms',
                                 'label' => 'Ruangan',
                                 'icon' => 'ri-door-open-line',
@@ -184,7 +190,7 @@
                     ],
                 ];
 
-                // Filter item di dalam grup berdasarkan permission & role
+             
                 foreach ($menuGroups as $gKey => $group) {
                     if (!isset($group['items'])) continue;
                     
@@ -232,7 +238,7 @@
                         </a>
                     @endforeach
                 @else
-                    {{-- Accordion Grup --}}
+                    
                     <details class="group" @if($isGroupActive) open @endif>
                         <summary class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors list-none [&::-webkit-details-marker]:hidden @if($isGroupActive) text-blue-700 bg-blue-50/50 @endif">
                             <div class="flex items-center gap-3">

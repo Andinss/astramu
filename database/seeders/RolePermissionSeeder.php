@@ -24,8 +24,8 @@ class RolePermissionSeeder extends Seeder
         $assignments = [
             'SuperAdmin' => null, // Semua modul (kecuali user-only)
             'Admin Sarpras' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'complaints', 'item-requests', 'my-item-requests'],
-            'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods', 'my-supplies'],
-            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'item-requests', 'my-item-requests', 'academic-periods', 'my-supplies'],
+            'Admin Akademik' => ['dashboard', 'bookings', 'my-bookings', 'schedule', 'rooms', 'archives', 'my-item-requests', 'academic-periods', 'study-programs', 'my-supplies'],
+            'Pimpinan' => ['dashboard', 'inventories', 'supplies', 'bookings', 'my-bookings', 'schedule', 'my-complaints', 'archives', 'log-audits', 'item-requests', 'my-item-requests', 'academic-periods', 'study-programs', 'my-supplies'],
             'Dosen' => ['dashboard', 'my-bookings', 'my-item-requests', 'my-complaints', 'my-supplies'],
             'Auditor' => ['dashboard', 'inventories', 'my-complaints', 'log-audits', 'my-item-requests', 'my-supplies'],
         ];
@@ -38,6 +38,7 @@ class RolePermissionSeeder extends Seeder
             ],
             'Pimpinan' => [
                 'item-requests' => ['view', 'approve-step-2'],
+                'study-programs' => ['view'],
             ],
         ];
 

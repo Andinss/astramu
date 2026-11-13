@@ -1,7 +1,7 @@
 <header id="app-topbar"
     class="fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200/80 z-40 flex items-center gap-3 px-4 sm:px-8">
     <div class="flex items-center gap-4 ml-auto">
-        <!-- Tombol Notifikasi -->
+
         <div class="relative">
             <button id="notif-menu-button" type="button" aria-controls="notif-menu" aria-expanded="false"
                 aria-haspopup="true" aria-label="Notifikasi"
@@ -10,7 +10,7 @@
                 <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
             </button>
 
-            <!-- Dropdown Notifikasi (data dummy) -->
+       
             <div id="notif-menu"
                 class="hidden fixed inset-x-2 top-[68px] w-auto rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                 <!-- Header -->
@@ -25,7 +25,7 @@
                         dibaca</button>
                 </div>
 
-                <!-- Daftar -->
+          
                 <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                     <a href="#"
                         class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
@@ -104,7 +104,7 @@
                     </a>
                 </div>
 
-                <!-- Footer -->
+               
                 <div class="p-1.5 border-t border-slate-100">
                     <a href="{{ route('data-notification') }}"
                         class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[13px] font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">

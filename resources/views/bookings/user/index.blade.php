@@ -74,31 +74,33 @@
         <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col">
                 <span class="text-sm font-semibold text-slate-900">Kalender Peminjaman Saya</span>
-                <span class="text-xs text-slate-500">
+                <span class="text-xs text-slate-500" id="calendar-summary">
                     Jadwal mata kuliah &amp; peminjaman Anda
-                    @if ($periodFilter)
-                        &middot; {{ $periodFilter->name }}
-                    @endif
-                    @if ($unitFilter)
-                        &middot; Fakultas {{ $unitFilter->name }}
-                    @endif
-                    &middot; {{ $schedules->count() }} jadwal
+                    <span data-summary="period-line" @if (!$periodFilter) hidden @endif>&middot;
+                        <span data-summary="period">{{ $periodFilter?->name }}</span></span>
+                    <span data-summary="prodi-line" @if (!$prodiFilter) hidden @endif>&middot; Program Studi
+                        <span data-summary="prodi">{{ $prodiFilter?->name }}</span></span>
+                    <span data-summary="count">&middot; {{ $schedules->count() }} jadwal</span>
                     &middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
                     &middot; {{ $stats['completed'] }} selesai
                 </span>
             </div>
 
-            <!-- Filter tahun ajaran & fakultas (auto-submit) + legend warna -->
+            <!-- Filter kalender: tanpa reload, dibaca langsung oleh
+                 schedule-calendar.js (kalender di-refetch via axios)
+                 + legend warna -->
             <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:ml-auto">
-                <form method="GET" action="{{ route('data-my-booking') }}" data-autosubmit class="flex items-center gap-2">
-                    <input type="hidden" name="unit" value="{{ $unitFilter?->code_unit }}">
+                <div class="flex items-center gap-2">
                     <label for="period" class="text-xs font-medium text-slate-500 shrink-0">Tahun Ajaran</label>
                     <div class="relative">
-                        <select id="period" name="period"
+                        <select id="period" name="period" data-slim data-calendar-filter="period"
                             class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                            <option value="" @selected(!$periodFilter)>Semua Tahun Ajaran</option>
+                            <option value="all" data-label="Semua Tahun Ajaran" @selected(!$periodFilter)>Semua Tahun
+                                Ajaran</option>
                             @foreach ($academicPeriods as $periodOption)
-                                <option value="{{ $periodOption->id }}" @selected($periodFilter?->id === $periodOption->id)>
+                                <option value="{{ $periodOption->id }}" data-label="{{ $periodOption->name }}"
+                                    data-active="{{ $periodOption->is_active ? 1 : 0 }}"
+                                    @selected($periodFilter?->id === $periodOption->id)>
                                     {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }}
                                 </option>
                             @endforeach
@@ -106,31 +108,31 @@
                         <i
                             class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                     </div>
-                </form>
+                </div>
 
-                <form method="GET" action="{{ route('data-my-booking') }}" data-autosubmit class="flex items-center gap-2">
-                    <input type="hidden" name="period" value="{{ $periodFilter?->id }}">
-                    <label for="unit" class="text-xs font-medium text-slate-500 shrink-0">Fakultas</label>
+                <div class="flex items-center gap-2">
+                    <label for="prodi" class="text-xs font-medium text-slate-500 shrink-0">Program Studi</label>
                     <div class="relative">
-                        <select id="unit" name="unit"
+                        <select id="prodi" name="prodi" data-slim data-calendar-filter="prodi"
                             class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                            <option value="" @selected(!$unitFilter)>Semua Fakultas</option>
-                            @foreach ($units as $unitOption)
-                                <option value="{{ $unitOption->code_unit }}" @selected($unitFilter?->id === $unitOption->id)>
-                                    {{ $unitOption->name }}
+                            <option value="" @selected(!$prodiFilter)>Semua Program Studi</option>
+                            @foreach ($studyPrograms as $prodiOption)
+                                <option value="{{ $prodiOption->code }}" data-label="{{ $prodiOption->name }}"
+                                    @selected($prodiFilter?->code === $prodiOption->code)>
+                                    {{ $prodiOption->name }}
                                 </option>
                             @endforeach
                         </select>
                         <i
                             class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                     </div>
-                </form>
+                </div>
 
-                <!-- Legend warna: jadwal (per fakultas, pastel) + status booking (solid) -->
+                <!-- Legend warna: jadwal (per program studi, pastel) + status booking (solid) -->
                 <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
                     <span class="flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-500"></span>Jadwal Kuliah
-                        <span class="text-slate-400 font-normal">(per fakultas)</span>
+                        <span class="text-slate-400 font-normal">(per program studi)</span>
                     </span>
                     <span class="flex items-center gap-1.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-amber-600"></span>Pending
@@ -166,15 +168,15 @@
             </div>
 
             {{-- Tanpa data-labels: jadwal memakai label bawaan (Mata Kuliah/
-                 Fakultas/…); event booking membawa labelnya sendiri lewat
+                 Program Studi/…); event booking membawa labelnya sendiri lewat
                  extendedProps.labels dari server.
 
                  data-period: uuid tahun ajaran terpilih, atau sentinel
                  "all" (Semua Tahun Ajaran) — server hanya memfilter bila
-                 nilainya uuid valid. data-unit: kode fakultas terpilih
-                 (kosong = semua). --}}
+                 nilainya uuid valid. data-prodi: kode program studi
+                 terpilih (kosong = semua). --}}
             <div id="booking-calendar" data-url="{{ route('my-booking.events') }}"
-                data-period="{{ $periodFilter?->id ?? 'all' }}" data-unit="{{ $unitFilter?->code_unit }}"
+                data-period="{{ $periodFilter?->id ?? 'all' }}" data-prodi="{{ $prodiFilter?->code }}"
                 data-slot-min="{{ $slotMinTime }}" data-slot-max="{{ $slotMaxTime }}"></div>
         </div>
     </div>

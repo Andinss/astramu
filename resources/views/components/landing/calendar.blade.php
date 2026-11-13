@@ -1,91 +1,59 @@
-{{-- ============ CALENDAR (BIRU GELAP) ============ --}}
+
 <section id="calendar" class="stack-section bg-brand-800 text-white">
     <div class="stack-inner">
         <div class="section-shell max-w-6xl mx-auto px-6 py-24 w-full">
 
             <div class="section-head-sm text-center mb-12">
-                <div class="reveal text-xs font-bold text-brand-300 mb-3 tracking-widest uppercase">Demo Interaktif</div>
+                  <div class="reveal inline-flex items-center text-white gap-2 text-xs font-bold text-brand-600 mb-3 tracking-widest uppercase">
+                   Jadwal
+                </div>
                 <h2 class="reveal text-3xl md:text-4xl font-bold mb-4 text-white">
-                    Mulai Atur Jadwal Anda
+                       Jadwal kuliah dan ruangan dalam satu kalender akademik.
                 </h2>
-                <p class="reveal text-brand-200 text-base max-w-xl mx-auto">
-                    Pilih tanggal pada kalender untuk menambahkan agenda baru.
-                </p>
+              
             </div>
 
-            <div class="reveal grid lg:grid-cols-3 gap-6">
+          
+            <div class="reveal landing-cal-card bg-white text-slate-800 rounded-2xl shadow-xl overflow-hidden">
 
-                {{-- Kalender --}}
-                <div class="cal-panel lg:col-span-2 bg-white text-slate-800 rounded-2xl p-6 md:p-8 shadow-xl">
-                    <div class="flex items-center justify-between mb-6">
-                        <button id="prevMonth" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 grid place-items-center transition">
-                            <i class="ri-arrow-left-s-line text-[18px]"></i>
-                        </button>
-                        <h3 id="monthLabel" class="text-lg font-bold text-slate-900"></h3>
-                        <button id="nextMonth" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 grid place-items-center transition">
-                            <i class="ri-arrow-right-s-line text-[18px]"></i>
-                        </button>
+                <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
+                    <div class="flex flex-col">
+                        <span class="text-sm font-semibold text-slate-900">Kalender Jadwal Kuliah</span>
+                        <span class="text-xs text-slate-500">
+
+                            <span id="landing-cal-count">Memuat jadwal…</span>
+                        </span>
                     </div>
 
-                    <div class="grid grid-cols-7 gap-1 mb-2 text-center text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                        @foreach (['Sen','Sel','Rab','Kam','Jum','Sab','Min'] as $day)
-                            <div class="py-2">{{ $day }}</div>
-                        @endforeach
-                    </div>
+                    <!-- Filter program studi: dikerjakan sepenuhnya di klien
+                         (event disembunyikan), jadi tidak ada reload halaman
+                         dan tidak ada request ulang. -->
+                    <div class="flex flex-wrap items-center gap-3">
+                        <div class="relative">
+                            <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
+                            <!-- Panah & tampilan dropdown digantikan SlimSelect
+                                 (lihat resources/css/welcome.css). -->
+                            <select id="landing-cal-prodi" disabled
+                                class="h-9 w-full max-w-[220px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600 disabled:cursor-not-allowed disabled:opacity-60">
+                                <option value="">Semua Program Studi</option>
+                            </select>
+                        </div>
 
-                    <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+                        <!-- Legend warna per program studi — diisi landing-calendar.js
+                             dari event yang sedang tampil. -->
+                        <div id="landing-cal-legend"
+                            class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600"></div>
+                    </div>
                 </div>
 
-                {{-- Form --}}
-                <div class="cal-aside bg-brand-900/50 border border-brand-700 rounded-2xl p-6 shadow-lg backdrop-blur-sm">
-                    <h3 class="font-bold text-lg text-white mb-1">Tambah Agenda</h3>
-                    <p class="text-sm text-brand-200 mb-5">
-                        Tanggal: <span id="selectedDate" class="text-white font-semibold">—</span>
-                    </p>
-
-                    <form id="scheduleForm" class="space-y-4">
-                        @csrf
-                        <div>
-                            <label class="block text-xs font-medium text-brand-200 mb-1.5">Judul Agenda</label>
-                            <input type="text" name="title" required maxlength="100" placeholder="Meeting Klien"
-                                   class="w-full bg-brand-800/50 border border-brand-600 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-brand-400 focus:ring-1 focus:ring-white focus:border-white outline-none transition-all">
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="block text-xs font-medium text-brand-200 mb-1.5">Mulai</label>
-                                <input type="time" name="start_time" required
-                                       class="w-full bg-brand-800/50 border border-brand-600 rounded-lg px-3.5 py-2.5 text-sm text-white focus:ring-1 focus:ring-white outline-none transition-all [color-scheme:dark]">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-brand-200 mb-1.5">Selesai</label>
-                                <input type="time" name="end_time"
-                                       class="w-full bg-brand-800/50 border border-brand-600 rounded-lg px-3.5 py-2.5 text-sm text-white focus:ring-1 focus:ring-white outline-none transition-all [color-scheme:dark]">
-                            </div>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-medium text-brand-200 mb-1.5">Catatan (Opsional)</label>
-                            <textarea name="notes" rows="2" maxlength="300" placeholder="Lokasi, link meeting, dll."
-                                      class="w-full bg-brand-800/50 border border-brand-600 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-brand-400 focus:ring-1 focus:ring-white outline-none resize-none transition-all"></textarea>
-                        </div>
-
-                        <input type="hidden" name="date" id="dateInput">
-
-                        <button type="submit" class="w-full bg-white text-brand-800 hover:bg-brand-50 py-2.5 rounded-lg text-sm font-bold transition shadow-md">
-                            Simpan Agenda
-                        </button>
-                    </form>
-
-                    <div class="cal-events mt-6 pt-5 border-t border-brand-700">
-                        <h4 class="text-xs font-bold text-brand-300 uppercase tracking-wider mb-3">Daftar Agenda:</h4>
-                        <div id="dayEvents" class="space-y-2 text-sm text-brand-200">
-                            Belum ada agenda.
-                        </div>
+                <div class="p-3 sm:p-4 relative">
+                    <div class="landing-cal-holder" data-lenis-prevent>
+                        <div id="landing-calendar" data-url="{{ route('landing.schedule') }}"></div>
                     </div>
                 </div>
 
             </div>
+
         </div>
     </div>
 </section>

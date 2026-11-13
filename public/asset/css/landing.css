@@ -110,33 +110,48 @@ html.lenis, html.lenis body { height: auto; }
     #features .card-desc { font-size: clamp(0.76rem, 1.7vh, 0.85rem); }
 }
 
-/* Kalender di layar pendek: rapatkan panel & form */
-@media (min-width: 1024px) and (max-height: 820px) {
-    #calendar .cal-panel { padding: clamp(0.9rem, 2.6vh, 2rem); }
-    #calendar .cal-panel > div:first-child { margin-bottom: 0.85rem; }
-    #calendar .cal-aside { padding: clamp(0.9rem, 2.6vh, 1.5rem); }
-    #calendar .cal-aside h3 { font-size: 1rem; }
-    #calendar .cal-aside > p { margin-bottom: 0.65rem; font-size: 0.8rem; }
-    #calendar form > * + * { margin-top: 0.6rem; }
-    #calendar form label { margin-bottom: 0.2rem; font-size: 0.68rem; }
-    #calendar form input,
-    #calendar form textarea { padding-top: 0.42rem; padding-bottom: 0.42rem; font-size: 0.8rem; }
-    #calendar form textarea { height: 2.4rem; }
-    #calendar form button[type="submit"] { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-    #calendar .cal-events { margin-top: 0.8rem; padding-top: 0.7rem; }
-    #calendar .cal-events h4 { margin-bottom: 0.4rem; }
-    #calendar .cal-day { aspect-ratio: auto; height: clamp(1.6rem, 4.4vh, 2.75rem); }
+/* Kalender landing = FullCalendar (theme breezy, sama seperti dashboard).
+   Holder dikunci tingginya supaya section tetap muat satu layar → sticky
+   stacking dan animasinya tidak terganggu. Kalau jadwal lebih panjang,
+   FullCalendar membuat scroll internal sendiri. */
+.landing-cal-holder {
+    height: clamp(360px, 46vh, 560px);
 }
 
-/* Laptop sangat pendek (mis. 1366x768 + zoom 110-125%): rapatkan lagi
-   supaya section tetap muat tanpa mengorbankan background/animasi. */
-@media (min-width: 1024px) and (max-height: 620px) {
-    #calendar .section-head-sm { margin-bottom: 0.8rem; }
-    #calendar .cal-aside > p { margin-bottom: 0.45rem; }
-    #calendar form > * + * { margin-top: 0.45rem; }
-    #calendar form textarea { height: 2rem; }
-    #calendar .cal-events { margin-top: 0.5rem; padding-top: 0.5rem; }
-    #calendar .cal-events h4 { margin-bottom: 0.3rem; }
+.landing-cal-holder #landing-calendar {
+    height: 100%;
+}
+
+@media (min-width: 1024px) {
+    .landing-cal-holder { height: clamp(260px, 46vh, 560px); }
+    #calendar .landing-cal-card > div:first-child { padding-top: clamp(0.6rem, 1.6vh, 1rem); padding-bottom: clamp(0.6rem, 1.6vh, 1rem); }
+}
+
+@media (max-width: 620px) {
+    .landing-cal-holder { height: 440px; }
+}
+
+/* Layar kecil: kalender TETAP tampilan minggu (bukan diubah ke bulan).
+   Kolom hari tidak dirapatkan — lebarnya dikunci minimal 720px lalu
+   holdernya di-scroll horizontal, sama seperti tabel lebar di halaman
+   dashboard. Scroll vertikal jam tetap ditangani FullCalendar sendiri. */
+@media (max-width: 1023px) {
+    .landing-cal-holder {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .landing-cal-holder #landing-calendar {
+        width: max(720px, 100%);
+    }
+}
+
+/* Laptop pendek (termasuk 1366x650 / zoom ~110-125%): navbar pill menutup
+   bagian atas section. Sembunyikan subjudul agar judul tetap terlihat penuh. */
+@media (min-width: 1024px) and (max-height: 700px) {
+    #calendar .section-head-sm p { display: none; }
+    #calendar .section-head-sm { margin-bottom: 0.9rem; }
 }
 
 /* ===== NAVBAR: dock di atas → pill saat scroll ===== */
@@ -315,30 +330,6 @@ html.lenis, html.lenis body { height: auto; }
         transition: none !important;
     }
     .card-body:hover .card-icon { transform: none; filter: none; }
-}
-
-/* Kalender */
-.cal-day {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: .5rem;
-    font-size: .875rem;
-    cursor: pointer;
-    transition: all .15s;
-    color: #64748b;
-}
-.cal-day:hover { background: #f1f5f9; color: #0f172a; }
-.cal-day.today { background: #2563eb; color: white; font-weight: 600; }
-.cal-day.has-event { position: relative; font-weight: 600; color: #2563eb; }
-.cal-day.has-event::after {
-    content: '';
-    position: absolute;
-    bottom: 6px;
-    width: 4px; height: 4px;
-    border-radius: 50%;
-    background: #2563eb;
 }
 
 /* Reduced motion */

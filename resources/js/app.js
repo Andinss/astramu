@@ -1235,8 +1235,8 @@ window.ImageUploadField = FileUploadField;
      • class Tailwind ikut disalin SlimSelect ke UI barunya, jadi tinggi
        40px, sudut rounded-xl, dan state error (@error → border-red-400)
        tetap tampil (di-counter ulang lewat CSS di app.css).
-     • event `change` tetap dipancarkan ke <select> asli, jadi
-       [data-autosubmit] (filter otomatis) tetap berfungsi.
+     • event `change` tetap dipancarkan ke <select> asli, jadi listener
+       filter hidup (mis. data-calendar-filter di kalender) tetap jalan.
      • opsi yang diganti dari JS (mis. dependensi unit → ruangan)
        disinkron otomatis lewat MutationObserver bawaan SlimSelect.
 

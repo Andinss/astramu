@@ -3,7 +3,7 @@
     $isEdit = (bool) $formSchedule;
 
     $selectedPeriod = old('academic_period_id', $formSchedule?->academic_period_id ?? $academicPeriod?->id);
-    $selectedUnit = old('unit_id', $formSchedule?->unit_id);
+    $selectedProdi = old('study_program_id', $formSchedule?->study_program_id);
     $selectedRoom = old('room_id', $formSchedule?->room_id);
     $selectedDay = old('day_of_week', $formSchedule?->day_of_week);
     $startTime = old('start_time', $formSchedule?->start_time?->format('H:i'));
@@ -11,7 +11,7 @@
 
     $backUrl = route('data-schedule', array_filter([
         'period' => $formSchedule?->academic_period_id ?? $academicPeriod?->id,
-        'unit'   => $formSchedule?->unit?->code_unit ?? request('unit'),
+        'prodi'  => $formSchedule?->studyProgram?->code ?? request('prodi'),
     ]));
 @endphp
 
@@ -55,25 +55,25 @@
             @enderror
         </div>
 
-        <!-- Fakultas / Unit (opsional) -->
+        <!-- Program Studi (opsional) -->
         <div class="flex flex-col gap-1.5">
-            <label for="unit_id" class="text-xs font-semibold text-slate-600">
-                Unit <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
+            <label for="study_program_id" class="text-xs font-semibold text-slate-600">
+                Program Studi <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
             </label>
             <div class="relative">
-                <select id="unit_id" name="unit_id"
-                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror">
-                    <option value="" @selected(!$selectedUnit)>Tanpa Unit</option>
-                    @foreach ($units as $unitOption)
-                        <option value="{{ $unitOption->id }}" @selected($selectedUnit == $unitOption->id)>
-                            {{ $unitOption->name }}
+                <select id="study_program_id" name="study_program_id"
+                    class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('study_program_id') border-red-400 @enderror">
+                    <option value="" @selected(!$selectedProdi)>Tanpa Program Studi</option>
+                    @foreach ($studyPrograms as $prodiOption)
+                        <option value="{{ $prodiOption->id }}" @selected($selectedProdi == $prodiOption->id)>
+                            {{ $prodiOption->name }}
                         </option>
                     @endforeach
                 </select>
                 <i
                     class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
             </div>
-            @error('unit_id')
+            @error('study_program_id')
                 <span class="text-[11px] text-red-600">{{ $message }}</span>
             @enderror
         </div>
