@@ -2,10 +2,10 @@
 @section('title', 'AstraMU | Jadwal')
 @section('content')
     <x-page-header title="Jadwal"
-        description="Kelola jadwal kuliah per tahun ajaran: fakultas, mata kuliah, dosen, kelas, hari, dan jam pelaksanaan."
+        description="Kelola jadwal kuliah per tahun ajaran: program studi, mata kuliah, dosen, kelas, hari, dan jam pelaksanaan."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Jadwal', 'url']]">
         @if (auth()->user()?->hasPermission('schedule.create'))
-            <a href="{{ route('schedule.create', array_filter(['period' => $academicPeriod?->id, 'unit' => $unitFilter?->code_unit])) }}"
+            <a href="{{ route('schedule.create', array_filter(['period' => $academicPeriod?->id, 'prodi' => $prodiFilter?->code])) }}"
                 class="inline-flex items-center gap-2 px-4 h-10 rounded-xl text-[13px] font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition-all active:scale-[0.99]">
                 <i class="ri-add-line text-[18px] text-[#facc15]"></i>
                 <span>Tambah Jadwal</span>
@@ -34,14 +34,14 @@
         </div>
 
         <div class="flex items-center gap-2">
-            <label for="unit" class="text-xs font-medium text-slate-500 shrink-0">Fakultas</label>
+            <label for="prodi" class="text-xs font-medium text-slate-500 shrink-0">Program Studi</label>
             <div class="relative">
-                <select id="unit" name="unit" data-slim data-table-filter="unit"
+                <select id="prodi" name="prodi" data-slim data-table-filter="prodi"
                     class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
-                    <option value="" @selected(!$unitFilter)>Semua Fakultas</option>
-                    @foreach ($units as $unitOption)
-                        <option value="{{ $unitOption->id }}" @selected($unitFilter?->id === $unitOption->id)>
-                            {{ $unitOption->name }}
+                    <option value="" @selected(!$prodiFilter)>Semua Program Studi</option>
+                    @foreach ($studyPrograms as $prodiOption)
+                        <option value="{{ $prodiOption->code }}" @selected($prodiFilter?->code === $prodiOption->code)>
+                            {{ $prodiOption->name }}
                         </option>
                     @endforeach
                 </select>
@@ -51,7 +51,7 @@
         </div>
     </div>
 
-        <table data-table data-search-placeholder="Cari mata kuliah, fakultas, dosen, ruangan ..."
+        <table data-table data-search-placeholder="Cari mata kuliah, program studi, dosen, ruangan ..."
             data-label="data-jadwal" data-total-label="Jadwal" data-page-size="10" data-page-sizes="10,25,50,100"
             class="w-full text-left border-collapse">
             <thead>
@@ -60,7 +60,7 @@
                     <th class="py-3.5 px-5">Hari</th>
                     <th class="py-3.5 px-5">Jam</th>
                     <th class="py-3.5 px-5">Mata Kuliah</th>
-                    <th class="py-3.5 px-5">Fakultas</th>
+                    <th class="py-3.5 px-5">Program Studi</th>
                     <th class="py-3.5 px-5">Dosen</th>
                     <th class="py-3.5 px-5">Kelas / Ruangan</th>
                     <th class="py-3.5 px-5 text-right w-20">Aksi</th>
@@ -70,10 +70,10 @@
                 @foreach ($schedules as $schedule)
                     @php($dayColor = \App\Models\Schedule::DAY_COLORS[$schedule->day_of_week]
                         ?? ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'])
-                    @php($unitColor = \App\Models\Schedule::unitColor($schedule->unit_id))
+                    @php($prodiColor = \App\Models\Schedule::prodiColor($schedule->study_program_id))
                     <tr class="hover:bg-slate-50/60 transition-colors"
                         data-filter-period="{{ $schedule->academic_period_id }}"
-                        data-filter-unit="{{ $schedule->unit_id }}"
+                        data-filter-prodi="{{ $schedule->studyProgram?->code }}"
                         @if ($academicPeriod && $schedule->academic_period_id !== $academicPeriod->id) hidden @endif>
                         <td class="py-3.5 px-5 whitespace-nowrap">
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"
@@ -88,10 +88,10 @@
                             <span class="font-semibold text-slate-900 leading-snug">{{ $schedule->course }}</span>
                         </td>
                         <td class="py-3.5 px-5 whitespace-nowrap">
-                            @if ($schedule->unit)
+                            @if ($schedule->studyProgram)
                                 <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"
-                                    style="background-color: {{ $unitColor['bg'] }}; color: {{ $unitColor['fg'] }}; border-color: {{ $unitColor['border'] }};">
-                                    {{ $schedule->unit->name }}
+                                    style="background-color: {{ $prodiColor['bg'] }}; color: {{ $prodiColor['fg'] }}; border-color: {{ $prodiColor['border'] }};">
+                                    {{ $schedule->studyProgram->name }}
                                 </span>
                             @else
                                 <span class="text-xs text-slate-400">—</span>
@@ -145,7 +145,7 @@
                                     <span class="text-[14px] font-semibold text-slate-900">Tidak ada jadwal yang
                                         cocok</span>
                                     <span class="text-[12px] text-slate-500">Coba ubah kata kunci atau filter tahun
-                                        ajaran/fakultas.</span>
+                                        ajaran/program studi.</span>
                                 @endif
                             </div>
                         </div>

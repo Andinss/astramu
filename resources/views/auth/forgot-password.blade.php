@@ -5,7 +5,7 @@
 @section('content')
     <div class="w-full max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col my-auto">
 
-        <!-- Header Card -->
+   
         <div class="flex flex-col items-center text-center mb-8">
             <div class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white mb-4">
                 <i class="ri-lock-unlock-line text-[24px]"></i>
@@ -16,7 +16,7 @@
             </p>
         </div>
 
-        <!-- Info -->
+
         <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3 mb-5">
             <i class="ri-information-line text-blue-700 mt-0.5 text-[18px]"></i>
             <div class="text-[12px] text-blue-900 leading-relaxed">
@@ -30,7 +30,7 @@
             action="{{ route('password.email') }}" method="POST">
             @csrf
 
-            <!-- Email -->
+         
             <div class="flex flex-col gap-1.5">
                 <label class="text-[14px] text-slate-900 text-left" for="email-input">
                     Email Terdaftar
@@ -51,7 +51,7 @@
                 @enderror
             </div>
 
-            <!-- Tombol Submit -->
+           
             <button
                 class="btn-loading mt-2 h-11 w-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
                 id="forgot-submit-button" type="submit">
@@ -66,14 +66,13 @@
             <span class="absolute bg-white px-3 text-[11px] text-slate-500 uppercase tracking-wider">atau</span>
         </div>
 
-        <!-- Tombol Kembali ke Login -->
-        <a href="{{ route('login') }}"
+        <a href="{{ route('login.view') }}"
             class="h-11 w-full bg-white hover:bg-slate-50 border border-slate-200 text-slate-900 text-[14px] font-medium rounded-xl flex items-center justify-center gap-2 transition-colors">
             <i class="ri-arrow-left-line text-[18px]"></i>
             <span>Kembali ke Halaman Masuk</span>
         </a>
 
-        <!-- Footer Bantuan -->
+  
         <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[13px] text-slate-500">
             <span>Kendala masuk sistem?</span>
             <a class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5" href="#">

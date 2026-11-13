@@ -8,10 +8,11 @@ use App\Models\Booking;
 use App\Models\BookingInventory;
 use App\Models\BookingRoom;
 use App\Models\Schedule;
-use App\Models\Unit;
+use App\Models\StudyProgram;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
@@ -31,17 +32,17 @@ class BookingController extends Controller
             ?? $activePeriod
             ?? $academicPeriods->first();
 
-        // Filter fakultas (dropdown di atas kalender) — hanya unit aktif,
-        // dipilih lewat kode unit (code_unit) supaya tidak bocor uuid di URL.
-        $units = Unit::where('is_active', true)->orderBy('name')->get();
-        $unitFilter = $units->firstWhere('code_unit', $request->query('unit'));
+        // Filter program studi (dropdown di atas kalender) — hanya prodi aktif,
+        // dipilih lewat kode prodi (`code`) supaya tidak bocor uuid di URL.
+        $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
+        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
 
         $schedulesQuery = $academicPeriod
-            ? $academicPeriod->schedules()->with(['room', 'unit'])
+            ? $academicPeriod->schedules()->with(['room', 'studyProgram'])
             : null;
 
-        if ($schedulesQuery && $unitFilter) {
-            $schedulesQuery->where('unit_id', $unitFilter->id);
+        if ($schedulesQuery && $prodiFilter) {
+            $schedulesQuery->where('study_program_id', $prodiFilter->id);
         }
 
         $schedules = $schedulesQuery ? $schedulesQuery->get() : collect();
@@ -79,8 +80,8 @@ class BookingController extends Controller
             'academicPeriods' => $academicPeriods,
             'academicPeriod'  => $academicPeriod,
             'activePeriod'    => $activePeriod,
-            'units'           => $units,
-            'unitFilter'      => $unitFilter,
+            'studyPrograms'   => $studyPrograms,
+            'prodiFilter'     => $prodiFilter,
             'schedules'       => $schedules,
             'initialEvents'   => $initialEvents,
             'slotMinTime'     => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
@@ -96,10 +97,17 @@ class BookingController extends Controller
      */
     public function events(Request $request)
     {
+        // data-period dari kalender: hanya uuid valid yang dipakai sebagai
+        // filter (sentinel "all" / kosong berarti tidak ada jadwal ditandai).
         $periodId = $request->query('period');
 
-        if (! $periodId) {
-            return response()->json(['events' => []]);
+        if (! is_string($periodId) || ! Str::isUuid($periodId)) {
+            return response()->json([
+                'events'      => [],
+                'count'       => 0,
+                'slotMinTime' => '07:00:00',
+                'slotMaxTime' => '21:00:00',
+            ]);
         }
 
         $from = Carbon::parse($request->query('start') ?? now())->subDay()->startOfDay();
@@ -111,19 +119,31 @@ class BookingController extends Controller
             $until = $maxUntil;
         }
 
-        $events = Schedule::query()
-            ->with(['room', 'unit', 'academicPeriod'])
+        $schedules = Schedule::query()
+            ->with(['room', 'studyProgram', 'academicPeriod'])
             ->where('academic_period_id', $periodId)
-            ->when($request->query('unit'), fn ($query, $unitCode) => $query->whereHas(
-                'unit',
-                fn ($unitQuery) => $unitQuery->where('code_unit', $unitCode)
+            ->when($request->query('prodi'), fn ($query, $prodiCode) => $query->whereHas(
+                'studyProgram',
+                fn ($prodiQuery) => $prodiQuery->where('code', $prodiCode)
             ))
-            ->get()
+            ->get();
+
+        $events = $schedules
             ->flatMap(fn (Schedule $schedule) => $schedule->calendarEvents($from, $until))
             ->values()
             ->all();
 
-        return response()->json(['events' => $events]);
+        // Jumlah jadwal + rentang jam ikut dikirim karena filter kalender
+        // dikerjakan tanpa reload halaman: JS yang memperbaruinya.
+        $earliestHour = $schedules->min(fn (Schedule $schedule) => (int) $schedule->start_time->format('G'));
+        $latestHour = $schedules->max(fn (Schedule $schedule) => (int) $schedule->end_time->format('G'));
+
+        return response()->json([
+            'events'      => $events,
+            'count'       => $schedules->count(),
+            'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
+            'slotMaxTime' => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
+        ]);
     }
 
     /**

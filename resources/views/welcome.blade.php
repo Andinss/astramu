@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AstraMU</title>
     <link rel="stylesheet" href="{{ asset('asset/css/landing.css') }}">
-    @vite(['resources/css/welcome.css'])
+    @vite(['resources/css/welcome.css', 'resources/js/landing-calendar.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('asset/lenis/lenis.min.js') }}"></script>
@@ -30,8 +30,6 @@
 
     <script src="{{ asset('asset/js/landing.js') }}"></script>
 
-    {{-- Vanta: dimuat tanpa defer tepat sebelum init, supaya p5 & VANTA
-         sudah pasti tersedia saat halaman pertama kali dibuka. --}}
     <script src="{{ asset('asset/vanta/p5.min.js') }}"></script>
     <script src="{{ asset('asset/vanta/vanta.topology.min.js') }}"></script>
     <script>
@@ -50,7 +48,7 @@
                     return;
                 }
 
-                // Tunggu sampai container punya ukuran (CSS sudah diterapkan).
+         
                 if (!el.clientWidth || !el.clientHeight) {
                     if (ticks++ < 100) {
                         requestAnimationFrame(initVanta);
@@ -80,7 +78,7 @@
                     backgroundColor: 0xffffff
                 });
 
-                // Sesuaikan canvas dengan ukuran final setelah font/layout selesai.
+                
                 requestAnimationFrame(function () {
                     window.dispatchEvent(new Event('resize'));
                 });

@@ -127,15 +127,50 @@ if (typeof gsap === 'undefined') {
         });
     }
 
-    // ===== STACKING: background mengecil saat scroll (desktop saja) =====
+    // ===== FIT CHECK: kalau setelah dirapatkan masih ada section yang lebih
+    // tinggi dari viewport (mis. jendela sangat pendek / zoom besar), SEMUA
+    // section dibuat mengalir normal. Jangan campur static + sticky: section
+    // sticky akan menimpa section static di bawahnya (background terlihat
+    // hilang/tertumpuk). Animasi scale/opacity tetap dikelola GSAP. =====
+    const flowCheck = () => {
+        const sections = Array.from(document.querySelectorAll('.stack-section'));
+
+        // Ukur tinggi natural dulu (lepas is-flow dari semua section)
+        sections.forEach((section) => section.classList.remove('is-flow'));
+
+        // Mobile/tablet sudah static lewat CSS, tidak perlu fallback ini.
+        if (window.innerWidth < 1024) {
+            if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+            return;
+        }
+
+        const taller = sections.some((section) => {
+            const inner = section.querySelector('.stack-inner');
+            return inner && inner.scrollHeight > window.innerHeight + 2;
+        });
+
+        sections.forEach((section) => section.classList.toggle('is-flow', taller));
+
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+    };
+
+    let flowT;
+    window.addEventListener('resize', () => {
+        clearTimeout(flowT);
+        flowT = setTimeout(flowCheck, 150);
+    });
+    window.addEventListener('load', flowCheck);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(flowCheck);
+    flowCheck();
+
+    // ===== STACKING: background mengecil saat scroll (desktop) =====
     const stackMM = gsap.matchMedia();
 
     stackMM.add('(min-width: 1024px)', () => {
-        gsap.utils.toArray('.stack-section').forEach((section, i, arr) => {
-            if (i === arr.length - 1) return;
-
+        gsap.utils.toArray('.stack-section').forEach((section) => {
+            const next = section.nextElementSibling; // termasuk section non-stack (cara-kerja)
             const inner = section.querySelector('.stack-inner');
-            if (!inner) return;
+            if (!next || !inner) return;
 
             gsap.to(inner, {
                 scale: 0.9,
@@ -143,7 +178,7 @@ if (typeof gsap === 'undefined') {
                 borderRadius: '2rem',
                 ease: 'none',
                 scrollTrigger: {
-                    trigger: arr[i + 1],
+                    trigger: next,
                     start: 'top 80%',
                     end: 'top top',
                     scrub: 0.6,

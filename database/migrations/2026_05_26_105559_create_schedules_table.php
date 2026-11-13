@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('schedules', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('academic_period_id')->constrained('academic_periods')->cascadeOnDelete();
-            $table->foreignUuid('unit_id')->nullable()->constrained('units')->nullOnDelete();
+            $table->foreignUuid('study_program_id')->nullable()->constrained('study_programs')->nullOnDelete();
             $table->foreignUuid('room_id')->constrained('rooms')->cascadeOnDelete();
             $table->string('course');
             $table->string('lecturer')->nullable();

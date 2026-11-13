@@ -298,7 +298,7 @@
             <button class="btn-loading px-6 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors"
                 type="submit">
                 <i class="ri-save-3-line text-[18px]"></i>
-                <span>{{ $isEdit ? 'Perbarui Booking' : 'Simpan Booking' }}</span>
+                <span>{{ $isEdit ? 'Perbarui Peminjaman' : 'Ajukan Peminjaman' }}</span>
             </button>
         </div>
     </div>

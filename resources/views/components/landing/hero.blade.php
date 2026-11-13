@@ -1,17 +1,16 @@
-{{-- ============ HERO ============ --}}
+
 <section id="hero" class="relative min-h-screen flex items-center overflow-hidden bg-white pt-16">
 
-    {{-- Background: Vanta Topology --}}
+
     <div id="hero-vanta" class="absolute inset-0 z-0" aria-hidden="true"></div>
 
-    {{-- Overlay agar teks tetap kontras di atas animasi --}}
     <div class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-white via-white/85 to-white/10"></div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
 
-    <div class="relative z-10 w-full max-w-7xl mx-auto px-6 py-16 lg:py-24">
+    <div class="hero-shell relative z-10 w-full max-w-7xl mx-auto px-6 py-16 lg:py-24">
         <div class="grid lg:grid-cols-[1.05fr_1fr] gap-14 lg:gap-10 items-center">
 
-            {{-- ===== KIRI: copy ===== --}}
+        
             <div>
              
  
@@ -29,12 +28,12 @@
 
                 <div class="reveal flex flex-col sm:flex-row gap-3 mb-9">
                     <a href="{{ route('login.view') }}"
-                       class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-7 py-3.5 rounded-xl font-semibold transition shadow-lg shadow-brand-600/25">
+                       class="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white px-7 py-3.5 rounded-full font-semibold transition shadow-lg shadow-brand-600/25">
                         Masuk
                      
                     </a>
                     <a href="#about"
-                       class="inline-flex items-center justify-center gap-2 bg-white/80 hover:bg-white border border-slate-200 text-slate-700 px-7 py-3.5 rounded-xl font-semibold transition shadow-sm">
+                       class="inline-flex items-center justify-center gap-2 bg-white/80 hover:bg-white border border-slate-200 text-slate-700 px-7 py-3.5 rounded-full font-semibold transition shadow-sm">
                         Tentang AstraMU
                     </a>
                 </div>

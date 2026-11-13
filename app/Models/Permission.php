@@ -71,15 +71,15 @@ class Permission extends Model
             'icon' => 'ri-calendar-2-line',
             'description' => 'Periode / tahun ajaran akademik',
         ],
+        'study-programs' => [
+            'label' => 'Program Studi',
+            'icon' => 'ri-graduation-cap-line',
+            'description' => 'Data program studi per fakultas',
+        ],
         'rooms' => [
             'label' => 'Ruangan',
             'icon' => 'ri-door-open-line',
             'description' => 'Data gedung & ruangan',
-        ],
-        'facilities' => [
-            'label' => 'Fasilitas',
-            'icon' => 'ri-tools-line',
-            'description' => 'Data fasilitas pada tiap ruangan',
         ],
         'complaints' => [
             'label' => 'Keluhan',

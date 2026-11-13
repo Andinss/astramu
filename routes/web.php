@@ -12,6 +12,7 @@ use App\Http\Controllers\ItemRequests\Management\ItemRequestController as Manage
 use App\Http\Controllers\ItemRequests\User\ItemRequestController as UserItemRequestController;
 use App\Http\Controllers\Complaints\Management\FacilityComplaintController as ManagementComplaintController;
 use App\Http\Controllers\Complaints\User\FacilityComplaintController as UserComplaintController;
+use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LetterArchiveController;
 use App\Http\Controllers\LogAuditController;
 use App\Http\Controllers\PermissionController;
@@ -21,6 +22,7 @@ use App\Http\Controllers\RoomController;
 use App\Http\Controllers\Schedule\Management\ScheduleController;
 use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
 use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
+use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 
@@ -28,6 +30,11 @@ use App\Http\Controllers\UserController;
   Route::get('/', function () {
             return view('welcome');
         })->name('welcome');
+
+// Data kalender section "Jadwal" landing page (publik, tanpa login).
+Route::get('/landing/jadwal', [LandingController::class, 'schedule'])
+    ->middleware('throttle:30,1')
+    ->name('landing.schedule');
 // Auth
 Route::get('/login', [AuthController::class, 'index'])->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
@@ -458,6 +465,26 @@ Route::prefix('dashboard')
         Route::delete('/academic-periods/{academicPeriod}', [AcademicPeriodController::class, 'destroy'])
             ->middleware('permission:academic-periods.delete')
             ->name('academic-period.destroy');
+
+        // Study Program (Program Studi)
+        Route::get('/study-programs', [StudyProgramController::class, 'index'])
+            ->middleware('permission:study-programs.view')
+            ->name('data-study-program');
+        Route::get('/study-programs/create', [StudyProgramController::class, 'create'])
+            ->middleware('permission:study-programs.create')
+            ->name('study-program.create');
+        Route::post('/study-programs', [StudyProgramController::class, 'store'])
+            ->middleware('permission:study-programs.create')
+            ->name('study-program.store');
+        Route::get('/study-programs/{studyProgram}/edit', [StudyProgramController::class, 'edit'])
+            ->middleware('permission:study-programs.edit')
+            ->name('study-program.edit');
+        Route::put('/study-programs/{studyProgram}', [StudyProgramController::class, 'update'])
+            ->middleware('permission:study-programs.edit')
+            ->name('study-program.update');
+        Route::delete('/study-programs/{studyProgram}', [StudyProgramController::class, 'destroy'])
+            ->middleware('permission:study-programs.delete')
+            ->name('study-program.destroy');
 
         // LogAudit
         Route::get('/log-audits', [LogAuditController::class, 'index'])

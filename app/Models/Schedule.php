@@ -44,13 +44,13 @@ class Schedule extends Model
     ];
 
     /**
-     * Palet warna event kalender — satu pasangan warna PER FAKULTAS / UNIT
+     * Palet warna event kalender — satu pasangan warna PER PROGRAM STUDI
      * (bukan per hari), gaya aksen: background lembut + strip warna di tepi
      * kiri (bukan blok warna penuh, supaya tampilan bulan/agenda tidak ramai).
-     * Dipilih deterministik dari id unit lewat `unitColor()` — satu fakultas
-     * selalu mendapat warna yang sama tanpa perlu tabel mapping.
+     * Dipilih deterministik dari id prodi lewat `prodiColor()` — satu program
+     * studi selalu mendapat warna yang sama tanpa perlu tabel mapping.
      */
-    public const UNIT_COLORS = [
+    public const PRODI_COLORS = [
         ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'], // biru
         ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'], // kuning
         ['bg' => '#f0fdf4', 'fg' => '#166534', 'border' => '#22c55e'], // hijau
@@ -60,9 +60,9 @@ class Schedule extends Model
     ];
 
     /**
-     * Warna netral untuk jadwal tanpa fakultas / unit.
+     * Warna netral untuk jadwal tanpa program studi.
      */
-    public const NO_UNIT_COLOR = ['bg' => '#f8fafc', 'fg' => '#475569', 'border' => '#94a3b8'];
+    public const NO_PRODI_COLOR = ['bg' => '#f8fafc', 'fg' => '#475569', 'border' => '#94a3b8'];
 
     public $incrementing = false;
 
@@ -70,7 +70,7 @@ class Schedule extends Model
 
     protected $fillable = [
         'academic_period_id',
-        'unit_id',
+        'study_program_id',
         'room_id',
         'course',
         'lecturer',
@@ -85,16 +85,16 @@ class Schedule extends Model
     ];
 
     /**
-     * Warna fakultas untuk satu unit — deterministik: id unit yang sama
-     * selalu mendapat pasangan warna yang sama dari palet UNIT_COLORS.
+     * Warna program studi untuk satu jadwal — deterministik: id prodi yang
+     * sama selalu mendapat pasangan warna yang sama dari palet PRODI_COLORS.
      */
-    public static function unitColor(?string $unitId): array
+    public static function prodiColor(?string $studyProgramId): array
     {
-        if (! $unitId) {
-            return self::NO_UNIT_COLOR;
+        if (! $studyProgramId) {
+            return self::NO_PRODI_COLOR;
         }
 
-        return self::UNIT_COLORS[crc32($unitId) % count(self::UNIT_COLORS)];
+        return self::PRODI_COLORS[crc32($studyProgramId) % count(self::PRODI_COLORS)];
     }
 
     /**
@@ -106,11 +106,11 @@ class Schedule extends Model
     }
 
     /**
-     * Fakultas / unit (master `units`) pemilik jadwal ini (opsional).
+     * Program studi (master `study_programs`) pemilik jadwal ini (opsional).
      */
-    public function unit(): BelongsTo
+    public function studyProgram(): BelongsTo
     {
-        return $this->belongsTo(Unit::class);
+        return $this->belongsTo(StudyProgram::class);
     }
 
     /**
@@ -161,8 +161,8 @@ class Schedule extends Model
             return [];
         }
 
-        // Warna event per fakultas / unit (netral bila tanpa fakultas).
-        $color = self::unitColor($this->unit_id);
+        // Warna event per program studi (netral bila tanpa prodi).
+        $color = self::prodiColor($this->study_program_id);
 
         $roomCode = $this->room?->code ?? '-';
         $roomLabel = $this->room
@@ -200,7 +200,7 @@ class Schedule extends Model
                 'extendedProps'   => [
                     'schedule_id' => $this->id,
                     'course'      => $this->course,
-                    'unit'        => $this->unit?->name,
+                    'prodi'       => $this->studyProgram?->name,
                     'lecturer'    => $this->lecturer,
                     'room_code'   => $roomCode,
                     'room'        => $roomLabel,

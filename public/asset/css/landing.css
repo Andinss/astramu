@@ -46,6 +46,114 @@ html.lenis, html.lenis body { height: auto; }
     }
 }
 
+/* Fallback ekstrem: kalau setelah dirapatkan masih lebih tinggi dari viewport
+   (mis. jendela sangat pendek), section mengalir normal supaya tidak terpotong.
+   transform/opacity tetap dikelola GSAP → animasi tidak dimatikan. */
+.stack-section.is-flow {
+    position: static;
+    min-height: auto;
+    will-change: auto;
+}
+
+.stack-section.is-flow .stack-inner {
+    display: block;
+    min-height: auto;
+    will-change: auto;
+    overflow: visible;
+}
+
+/* ===== SECTION FLUID: menyesuaikan tinggi layar (laptop) =====
+   Hanya untuk desktop; mobile/tablet tetap memakai spasi aslinya.
+   Padding & tinggi kartu memakai satuan vh, jadi di layar pendek (720p/768p)
+   konten tiap section tetap muat satu layar. Dengan begitu sticky stacking
+   dan animasinya tetap jalan, tanpa ada bagian yang terpotong. */
+@media (min-width: 1024px) {
+    #hero .hero-shell {
+        padding-top: clamp(1.25rem, 4.5vh, 6rem);
+        padding-bottom: clamp(1.25rem, 4.5vh, 6rem);
+    }
+
+    #about .section-shell,
+    #features .section-shell,
+    #calendar .section-shell {
+        padding-top: clamp(1.5rem, 5vh, 6rem);
+        padding-bottom: clamp(1.5rem, 5vh, 6rem);
+    }
+
+    #features .section-head { margin-bottom: clamp(1.25rem, 4vh, 4rem); }
+    #calendar .section-head-sm { margin-bottom: clamp(1rem, 4vh, 3rem); }
+
+    /* Hero: teks mengecil mengikuti tinggi viewport, bukan hanya lebar */
+    #hero h1 {
+        font-size: clamp(2rem, 4.6vh + 0.55vw, 3.4rem);
+        margin-bottom: clamp(0.9rem, 2.2vh, 1.5rem);
+    }
+    #hero h1 + p {
+        font-size: clamp(0.95rem, 1.9vh, 1.125rem);
+        margin-bottom: clamp(1rem, 2.8vh, 2rem);
+    }
+    #hero p + div { margin-bottom: clamp(1.1rem, 3vh, 2.25rem); }
+
+    #about h2,
+    #features h2,
+    #calendar h2 { font-size: clamp(1.6rem, 4.4vh, 2.25rem); }
+
+    /* Foto About ikut mengecil di layar pendek */
+    #about .about-img { height: clamp(14rem, 48vh, 26.25rem); }
+}
+
+/* Kartu fitur: 2 baris harus tetap muat di laptop */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+    #features .card-body { height: clamp(9.5rem, 27vh, 16.875rem); }
+    #features .card-icon i { font-size: clamp(2.4rem, 6.5vh, 4rem); }
+    #features .card-title { font-size: clamp(1.1rem, 2.7vh, 1.4rem); }
+    #features .card-desc { font-size: clamp(0.76rem, 1.7vh, 0.85rem); }
+}
+
+/* Kalender landing = FullCalendar (theme breezy, sama seperti dashboard).
+   Holder dikunci tingginya supaya section tetap muat satu layar → sticky
+   stacking dan animasinya tidak terganggu. Kalau jadwal lebih panjang,
+   FullCalendar membuat scroll internal sendiri. */
+.landing-cal-holder {
+    height: clamp(360px, 46vh, 560px);
+}
+
+.landing-cal-holder #landing-calendar {
+    height: 100%;
+}
+
+@media (min-width: 1024px) {
+    .landing-cal-holder { height: clamp(260px, 46vh, 560px); }
+    #calendar .landing-cal-card > div:first-child { padding-top: clamp(0.6rem, 1.6vh, 1rem); padding-bottom: clamp(0.6rem, 1.6vh, 1rem); }
+}
+
+@media (max-width: 620px) {
+    .landing-cal-holder { height: 440px; }
+}
+
+/* Layar kecil: kalender TETAP tampilan minggu (bukan diubah ke bulan).
+   Kolom hari tidak dirapatkan — lebarnya dikunci minimal 720px lalu
+   holdernya di-scroll horizontal, sama seperti tabel lebar di halaman
+   dashboard. Scroll vertikal jam tetap ditangani FullCalendar sendiri. */
+@media (max-width: 1023px) {
+    .landing-cal-holder {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .landing-cal-holder #landing-calendar {
+        width: max(720px, 100%);
+    }
+}
+
+/* Laptop pendek (termasuk 1366x650 / zoom ~110-125%): navbar pill menutup
+   bagian atas section. Sembunyikan subjudul agar judul tetap terlihat penuh. */
+@media (min-width: 1024px) and (max-height: 700px) {
+    #calendar .section-head-sm p { display: none; }
+    #calendar .section-head-sm { margin-bottom: 0.9rem; }
+}
+
 /* ===== NAVBAR: dock di atas → pill saat scroll ===== */
 /* State dasar: max-width 100vw supaya interpolable dengan state pill (80rem).
    Tanpa ini transisi max-width none → 80rem melompat instan saat 50% dari durasi. */
@@ -222,30 +330,6 @@ html.lenis, html.lenis body { height: auto; }
         transition: none !important;
     }
     .card-body:hover .card-icon { transform: none; filter: none; }
-}
-
-/* Kalender */
-.cal-day {
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: .5rem;
-    font-size: .875rem;
-    cursor: pointer;
-    transition: all .15s;
-    color: #64748b;
-}
-.cal-day:hover { background: #f1f5f9; color: #0f172a; }
-.cal-day.today { background: #2563eb; color: white; font-weight: 600; }
-.cal-day.has-event { position: relative; font-weight: 600; color: #2563eb; }
-.cal-day.has-event::after {
-    content: '';
-    position: absolute;
-    bottom: 6px;
-    width: 4px; height: 4px;
-    border-radius: 50%;
-    background: #2563eb;
 }
 
 /* Reduced motion */

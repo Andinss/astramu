@@ -135,10 +135,10 @@ class ItemRequest extends Model
     {
         return match ($this->status) {
             'Pending'   => 'Menunggu ACC Tahap 1',
-            'Approved'  => 'Di-ACC Tahap 1 — Menunggu ACC Tahap 2',
+            'Approved'  => 'Di-ACC Tahap 1 - Menunggu ACC Tahap 2',
             'Rejected'  => 'Ditolak',
-            'Ongoing'   => 'Disetujui — Barang Belum Diambil',
-            'Completed' => 'Selesai / Diambil',
+            'Ongoing'   => 'Disetujui & Diproses',
+            'Completed' => 'Selesai Sudah Bisa Diambil',
             default     => $this->status,
         };
     }

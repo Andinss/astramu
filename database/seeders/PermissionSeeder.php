@@ -29,7 +29,6 @@ class PermissionSeeder extends Seeder
             'my-supplies' => ['label' => 'Persediaan Saya', 'actions' => ['view']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
             'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'facilities' => ['label' => 'Fasilitas', 'actions' => ['view', 'create', 'edit', 'delete']],
             'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
             'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update']],
             'my-complaints' => ['label' => 'Pengaduan Saya', 'actions' => ['view', 'create', 'delete']],
@@ -40,6 +39,7 @@ class PermissionSeeder extends Seeder
             'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'approve-step-1', 'approve-step-2', 'retrieve']],
             'my-item-requests' => ['label' => 'Pengajuan Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'academic-periods' => ['label' => 'Tahun Ajaran', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'study-programs' => ['label' => 'Program Studi', 'actions' => ['view', 'create', 'edit', 'delete']],
             'log-audits' => ['label' => 'Log Audit', 'actions' => ['view']],
         ];
 
@@ -71,9 +71,12 @@ class PermissionSeeder extends Seeder
             }
         }
 
-        // Modul lama hasil rename "penjadwalan" → "schedule": hapus baris
+        // Modul yang halamannya sudah dihapus/diubah namanya: buang baris
         // permission beserta tautan role-nya supaya tidak menumpuk.
-        $orphanIds = DB::table('permissions')->where('module', 'penjadwalan')->pluck('id');
+        // 'penjadwalan' → digantikan 'schedule', 'facilities' → halamannya tidak ada lagi.
+        $orphanIds = DB::table('permissions')
+            ->whereIn('module', ['penjadwalan', 'facilities'])
+            ->pluck('id');
 
         if ($orphanIds->isNotEmpty()) {
             DB::table('role_permissions')->whereIn('permission_id', $orphanIds)->delete();

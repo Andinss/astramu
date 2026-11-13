@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
 use App\Models\Room;
 use App\Models\Schedule;
-use App\Models\Unit;
+use App\Models\StudyProgram;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -14,7 +14,7 @@ use Illuminate\Validation\ValidationException;
 class ScheduleController extends Controller
 {
     /**
-     * Halaman Jadwal: daftar jadwal per tahun ajaran & fakultas.
+     * Halaman Jadwal: daftar jadwal per tahun ajaran & program studi.
      */
     public function index(Request $request)
     {
@@ -29,16 +29,16 @@ class ScheduleController extends Controller
             ?? $activePeriod
             ?? $academicPeriods->first();
 
-        // Filter fakultas (dropdown) — hanya unit aktif, dipilih lewat kode
-        // unit (code_unit) supaya tidak bocor uuid di URL. Nilainya dipakai
+        // Filter program studi (dropdown) — hanya prodi aktif, dipilih lewat
+        // kode prodi (`code`) supaya tidak bocor uuid di URL. Nilainya dipakai
         // sebagai pilihan awal filter client-side.
-        $units = Unit::where('is_active', true)->orderBy('name')->get();
-        $unitFilter = $units->firstWhere('code_unit', $request->query('unit'));
+        $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
+        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
 
-        // Semua jadwal dimuat agar filter tahun ajaran & fakultas bisa
+        // Semua jadwal dimuat agar filter tahun ajaran & program studi bisa
         // menyaring langsung di sisi klien tanpa reload halaman.
         $schedules = Schedule::query()
-            ->with(['room', 'unit'])
+            ->with(['room', 'studyProgram'])
             ->get()
             ->sortBy(fn (Schedule $schedule) => [
                 Schedule::DAY_INDEX[$schedule->day_of_week] ?? 0,
@@ -49,8 +49,8 @@ class ScheduleController extends Controller
         return view('schedule.management.index', [
             'academicPeriods' => $academicPeriods,
             'academicPeriod'  => $academicPeriod,
-            'units'           => $units,
-            'unitFilter'      => $unitFilter,
+            'studyPrograms'   => $studyPrograms,
+            'prodiFilter'     => $prodiFilter,
             'schedules'       => $schedules,
         ]);
     }
@@ -70,7 +70,7 @@ class ScheduleController extends Controller
     {
         return view('schedule.management.edit', array_merge(
             $this->formData($request, $schedule->academic_period_id),
-            ['schedule' => $schedule->load(['room', 'unit'])]
+            ['schedule' => $schedule->load(['room', 'studyProgram'])]
         ));
     }
 
@@ -90,7 +90,7 @@ class ScheduleController extends Controller
 
             return redirect()->route('data-schedule', [
                 'period' => $schedule->academic_period_id,
-                'unit'   => $schedule->unit?->code_unit,
+                'prodi'  => $schedule->studyProgram?->code,
             ]);
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
@@ -120,7 +120,7 @@ class ScheduleController extends Controller
 
             return redirect()->route('data-schedule', [
                 'period' => $schedule->academic_period_id,
-                'unit'   => $schedule->unit?->code_unit,
+                'prodi'  => $schedule->studyProgram?->code,
             ]);
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
@@ -140,7 +140,7 @@ class ScheduleController extends Controller
     {
         $course = $schedule->course;
         $periodId = $schedule->academic_period_id;
-        $unitCode = $schedule->unit?->code_unit;
+        $prodiCode = $schedule->studyProgram?->code;
 
         $schedule->delete();
 
@@ -154,7 +154,7 @@ class ScheduleController extends Controller
 
         return redirect()->route('data-schedule', [
             'period' => $periodId,
-            'unit'   => $unitCode,
+            'prodi'  => $prodiCode,
         ]);
     }
 
@@ -179,7 +179,7 @@ class ScheduleController extends Controller
             'academicPeriods' => $academicPeriods,
             'academicPeriod'  => $academicPeriod,
             'activePeriod'    => $activePeriod,
-            'units'           => Unit::where('is_active', true)->orderBy('name')->get(),
+            'studyPrograms'   => StudyProgram::where('is_active', true)->orderBy('name')->get(),
             'rooms'           => Room::where('is_active', true)->orderBy('code')->get(),
         ];
     }
@@ -191,7 +191,7 @@ class ScheduleController extends Controller
     {
         return $request->validate([
             'academic_period_id' => ['required', 'exists:academic_periods,id'],
-            'unit_id'            => ['nullable', 'exists:units,id'],
+            'study_program_id'   => ['nullable', 'exists:study_programs,id'],
             'room_id'            => ['required', 'exists:rooms,id'],
             'course'             => ['required', 'string', 'max:255'],
             'lecturer'           => ['required', 'string', 'max:255'],

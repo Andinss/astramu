@@ -10,6 +10,7 @@ use App\Models\BookingRoom;
 use App\Models\Inventory;
 use App\Models\Room;
 use App\Models\Schedule;
+use App\Models\StudyProgram;
 use App\Models\Unit;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
@@ -24,7 +25,7 @@ class BookingController extends Controller
     /**
      * Halaman "Peminjaman Saya" — statistik, tabel, dan kalender yang
      * mencampur jadwal mata kuliah (bisa difilter tahun ajaran /
-     * fakultas, default SEMUA jadwal) dengan booking milik user.
+     * program studi, default SEMUA jadwal) dengan booking milik user.
      */
     public function index(Request $request)
     {
@@ -46,13 +47,14 @@ class BookingController extends Controller
             ->get();
         $periodFilter = $academicPeriods->firstWhere('id', $request->query('period'));
 
-        $units = Unit::where('is_active', true)->orderBy('name')->get();
-        $unitFilter = $units->firstWhere('code_unit', $request->query('unit'));
+        $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
+        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
 
         // Kalender mencampur DUA jenis event:
-        // 1. Jadwal mata kuliah (warna per fakultas, sama dengan halaman
-        //    Peminjaman management) — disuntik untuk minggu berjalan,
-        //    mengikuti filter tahun ajaran / fakultas di atas kalender.
+        // 1. Jadwal mata kuliah (warna per program studi, sama dengan
+        //    halaman Peminjaman management) — disuntik untuk minggu
+        //    berjalan, mengikuti filter tahun ajaran / program studi di
+        //    atas kalender.
         // 2. Booking milik user (warna per status) — disuntik juga,
         //    ditampilkan DI ATAS jadwal (urutan akhir array) dan TIDAK
         //    ikut difilter, supaya peminjaman user selalu terlihat.
@@ -61,9 +63,9 @@ class BookingController extends Controller
         $weekEnd = $now->copy()->endOfWeek()->addDay();
 
         $schedules = Schedule::query()
-            ->with(['room', 'unit', 'academicPeriod'])
+            ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodFilter, fn ($query) => $query->where('academic_period_id', $periodFilter->id))
-            ->when($unitFilter, fn ($query) => $query->where('unit_id', $unitFilter->id))
+            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
             ->get();
 
         $initialScheduleEvents = $schedules
@@ -98,8 +100,8 @@ class BookingController extends Controller
             'stats'           => $stats,
             'academicPeriods' => $academicPeriods,
             'periodFilter'    => $periodFilter,
-            'units'           => $units,
-            'unitFilter'      => $unitFilter,
+            'studyPrograms'   => $studyPrograms,
+            'prodiFilter'     => $prodiFilter,
             'schedules'       => $schedules,
             'initialEvents'   => $initialEvents,
             'slotMinTime'     => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
@@ -110,7 +112,7 @@ class BookingController extends Controller
     /**
      * Data event kalender (JSON) untuk FullCalendar di halaman
      * "Peminjaman Saya" — mencampur jadwal mata kuliah (bisa difilter
-     * tahun ajaran / fakultas lewat query `period` & `unit`) dengan
+     * tahun ajaran / program studi lewat query `period` & `prodi`) dengan
      * booking milik user yang login (booking rejected / cancelled tidak
      * ditampilkan karena tidak menempati jadwal; booking tidak ikut
      * difilter). Booking tampil di atas jadwal.
@@ -125,25 +127,27 @@ class BookingController extends Controller
             $until = $maxUntil;
         }
 
-        // Filter tahun ajaran / fakultas dari kalender (data-period bisa
-        // berisi sentinel "all" — hanya uuid valid yang dipakai sebagai
-        // filter; data-unit berisi code_unit, dipetakan ke unit id).
+        // Filter tahun ajaran / program studi dari kalender (data-period
+        // bisa berisi sentinel "all" — hanya uuid valid yang dipakai sebagai
+        // filter; data-prodi berisi kode prodi, dipetakan ke prodi id).
         $periodParam = (string) $request->query('period', '');
         $periodId = Str::isUuid($periodParam) ? $periodParam : null;
 
-        $unitCode = (string) $request->query('unit', '');
-        $unitFilter = $unitCode !== ''
-            ? Unit::query()->where('code_unit', $unitCode)->first()
+        $prodiCode = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiCode !== ''
+            ? StudyProgram::query()->where('code', $prodiCode)->first()
             : null;
 
         // 1. Jadwal mata kuliah di rentang tampil (dipotong otomatis ke
         //    tahun ajaran masing-masing jadwal oleh calendarEvents();
-        //    difilter tahun ajaran / fakultas sesuai pilihan di kalender).
-        $scheduleEvents = Schedule::query()
-            ->with(['room', 'unit', 'academicPeriod'])
+        //    difilter tahun ajaran / program studi sesuai pilihan di kalender).
+        $schedules = Schedule::query()
+            ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodId, fn ($query) => $query->where('academic_period_id', $periodId))
-            ->when($unitFilter, fn ($query) => $query->where('unit_id', $unitFilter->id))
-            ->get()
+            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
+            ->get();
+
+        $scheduleEvents = $schedules
             ->flatMap(fn (Schedule $schedule) => $schedule->calendarEvents($from, $until))
             ->values()
             ->all();
@@ -151,16 +155,34 @@ class BookingController extends Controller
         // 2. Booking milik user (di atas jadwal) — TIDAK ikut difilter
         //    supaya peminjaman user tetap terlihat walau filter jadwal
         //    sedang aktif.
-        $bookingEvents = Booking::with(['unit', 'rooms.room', 'items.inventory'])
+        $bookings = Booking::with(['unit', 'rooms.room', 'items.inventory'])
             ->where('user_id', Auth::id())
             ->whereNotIn('status', ['rejected', 'cancelled'])
             ->whereBetween('date', [$from->toDateString(), $until->toDateString()])
-            ->get()
+            ->get();
+
+        $bookingEvents = $bookings
             ->map(fn (Booking $booking) => $this->toCalendarEvent($booking))
             ->values()
             ->all();
 
-        return response()->json(['events' => array_merge($scheduleEvents, $bookingEvents)]);
+        // Jumlah jadwal + rentang jam ikut dikirim karena filter kalender
+        // dikerjakan tanpa reload halaman: JS yang memperbaruinya.
+        $earliestHour = $schedules
+            ->map(fn (Schedule $schedule) => (int) $schedule->start_time->format('G'))
+            ->concat($bookings->map(fn (Booking $booking) => (int) substr((string) $booking->start_time, 0, 2)))
+            ->min();
+        $latestHour = $schedules
+            ->map(fn (Schedule $schedule) => (int) $schedule->end_time->format('G'))
+            ->concat($bookings->map(fn (Booking $booking) => (int) substr((string) $booking->end_time, 0, 2)))
+            ->max();
+
+        return response()->json([
+            'events'      => array_merge($scheduleEvents, $bookingEvents),
+            'count'       => $schedules->count(),
+            'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
+            'slotMaxTime' => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
+        ]);
     }
 
     public function show(Booking $booking)
@@ -316,7 +338,7 @@ class BookingController extends Controller
 
     /**
      * Ubah satu booking menjadi event FullCalendar.
-     * Warna mengikuti status (solid, dibedakan dari palet fakultas):
+     * Warna mengikuti status (solid, dibedakan dari palet program studi):
      * Pending (amber), Disetujui (biru), Selesai (hijau),
      * Ditolak (merah), Dibatalkan (abu).
      */
@@ -337,7 +359,7 @@ class BookingController extends Controller
                 : $itemCount . ' barang';
         }
 
-        // Warna SOLID per status — sengaja dibedakan dari palet fakultas
+        // Warna SOLID per status — sengaja dibedakan dari palet program studi
         // yang lembut (pastel) supaya event peminjaman mudah dikenali
         // sekilas di kalender yang mencampur jadwal kuliah + booking.
         $colors = match ($booking->status) {

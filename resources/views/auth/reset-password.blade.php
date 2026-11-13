@@ -85,7 +85,7 @@
     </button>
 </form>
 
-{{-- Tombol Logout hanya untuk reset wajib setelah login --}}
+
 @if (! $isEmailReset)
     <form method="POST" action="{{ route('logout') }}" data-logout-form class="mt-4">
         @csrf
