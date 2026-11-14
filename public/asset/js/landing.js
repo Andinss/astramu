@@ -127,41 +127,81 @@ if (typeof gsap === 'undefined') {
         });
     }
 
-    // ===== FIT CHECK: kalau setelah dirapatkan masih ada section yang lebih
-    // tinggi dari viewport (mis. jendela sangat pendek / zoom besar), SEMUA
-    // section dibuat mengalir normal. Jangan campur static + sticky: section
-    // sticky akan menimpa section static di bawahnya (background terlihat
-    // hilang/tertumpuk). Animasi scale/opacity tetap dikelola GSAP. =====
-    const flowCheck = () => {
+    // ===== FIT: About / Fitur / Jadwal = satu layar pada semua tinggi viewport =====
+    // CSS mengunci tiap .stack-section ke 100svh. Kalau isi section lebih
+    // tinggi dari layar (laptop pendek, zoom browser, font sistem besar),
+    // sisinya tidak dipotong dan sticky tidak dimatikan — isinya diperkecil
+    // lewat --shell-scale. offsetHeight tidak dipengaruhi transform, jadi yang
+    // terukur selalu tinggi natural isi. Hero & timeline tidak ikut: keduanya
+    // memang mengalir sesuai content sendiri.
+    const NAV_BAND = 64;    // navbar (h-16) menutupi bagian atas layar
+    const MIN_SCALE = 0.72; // di bawah ini teks terlalu kecil untuk dibaca
+
+    const fitSections = () => {
         const sections = Array.from(document.querySelectorAll('.stack-section'));
-
-        // Ukur tinggi natural dulu (lepas is-flow dari semua section)
-        sections.forEach((section) => section.classList.remove('is-flow'));
-
-        // Mobile/tablet sudah static lewat CSS, tidak perlu fallback ini.
-        if (window.innerWidth < 1024) {
-            if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
-            return;
-        }
-
-        const taller = sections.some((section) => {
-            const inner = section.querySelector('.stack-inner');
-            return inner && inner.scrollHeight > window.innerHeight + 2;
+        const shells = [];
+        sections.forEach((section) => {
+            const shell = section.querySelector('.section-shell');
+            if (shell) shells.push(shell);
         });
 
-        sections.forEach((section) => section.classList.toggle('is-flow', taller));
+        const clear = () => {
+            sections.forEach((section) => section.classList.remove('is-flow'));
+            shells.forEach((shell) => shell.style.removeProperty('--shell-scale'));
+        };
+
+        clear();
+
+        // Mobile/tablet: section sudah static lewat CSS, biarkan mengalir.
+        if (window.innerWidth >= 1024) {
+            const available = window.innerHeight - NAV_BAND;
+            let worst = 1;
+
+            const scales = shells.map((shell) => {
+                const natural = shell.offsetHeight;
+                if (!natural) return 1;
+
+                const scale = available / natural;
+                worst = Math.min(worst, scale);
+                return scale;
+            });
+
+            if (worst < MIN_SCALE) {
+                // Semua section sekaligus: mencampur static + sticky membuat
+                // background saling menimpa, dan isi yang dipaksa menyusut di
+                // bawah batas baca hanya menghasilkan teks kecil yang tetap
+                // meluber. Jadi biarkan section ini mengalir penuh.
+                sections.forEach((section) => section.classList.add('is-flow'));
+            } else {
+                shells.forEach((shell, i) => {
+                    if (scales[i] < 1) shell.style.setProperty('--shell-scale', scales[i].toFixed(4));
+                });
+            }
+        }
 
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
     };
 
-    let flowT;
-    window.addEventListener('resize', () => {
-        clearTimeout(flowT);
-        flowT = setTimeout(flowCheck, 150);
-    });
-    window.addEventListener('load', flowCheck);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(flowCheck);
-    flowCheck();
+    let fitT;
+    const scheduleFit = () => {
+        clearTimeout(fitT);
+        fitT = setTimeout(fitSections, 150);
+    };
+
+    window.addEventListener('resize', scheduleFit);
+    window.addEventListener('orientationchange', scheduleFit);
+    window.addEventListener('load', fitSections);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSections);
+
+    // Kalender, SlimSelect, dan foto bisa mengubah tinggi isi setelah paint
+    // pertama → ukur ulang (debounce: pergantian is-flow juga memicu observer,
+    // keputusan keduanya idempoten jadi tidak berputar terus).
+    if (typeof ResizeObserver !== 'undefined') {
+        const fitRO = new ResizeObserver(scheduleFit);
+        document.querySelectorAll('.stack-inner, .landing-cal-holder').forEach((el) => fitRO.observe(el));
+    }
+
+    fitSections();
 
     // ===== STACKING: background mengecil saat scroll (desktop) =====
     const stackMM = gsap.matchMedia();
@@ -192,4 +232,3 @@ if (typeof gsap === 'undefined') {
         window.addEventListener('load', () => ScrollTrigger.refresh());
     }
 }
-
