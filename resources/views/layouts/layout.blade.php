@@ -21,9 +21,6 @@
         })();
 
          window.__ROUTES__ = {
-            // Parameter {room} diisi placeholder; JS menukarnya dengan kode
-            // ruangan. String kosong tidak lagi valid sebagai parameter rute
-            // di Laravel 12 (UrlGenerationException).
             roomUploadImage: "{{ route('room.upload.image', ['room' => '__ROOM__']) }}",
             roomDeleteImage: "{{ route('room.delete.image', ['room' => '__ROOM__']) }}",
         };

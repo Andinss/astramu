@@ -8,6 +8,8 @@
     <link rel="stylesheet" href="{{ asset('asset/css/landing.css') }}">
     @vite(['resources/css/welcome.css', 'resources/js/landing-calendar.js'])
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('asset/lenis/lenis.min.js') }}"></script>
     <script src="{{ asset('asset/gsap/gsap.min.js') }}"></script>

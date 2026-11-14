@@ -46,28 +46,80 @@ html.lenis, html.lenis body { height: auto; }
     }
 }
 
-/* Fallback ekstrem: kalau setelah dirapatkan masih lebih tinggi dari viewport
-   (mis. jendela sangat pendek), section mengalir normal supaya tidak terpotong.
+/* Fallback ekstrem: penyusutan --shell-scale saja tidak cukup (isi harus
+   lebih kecil dari batas baca), jadi section mengalir normal. height:auto
+   melepas kunci 100svh, --shell-scale dinolkan supaya isi tampil utuh.
    transform/opacity tetap dikelola GSAP → animasi tidak dimatikan. */
 .stack-section.is-flow {
     position: static;
+    height: auto;
     min-height: auto;
+    margin-bottom: 0; /* statis: margin = jeda kosong sungguhan, bukan sticky */
     will-change: auto;
 }
 
 .stack-section.is-flow .stack-inner {
     display: block;
+    height: auto;
     min-height: auto;
     will-change: auto;
     overflow: visible;
 }
 
-/* ===== SECTION FLUID: menyesuaikan tinggi layar (laptop) =====
-   Hanya untuk desktop; mobile/tablet tetap memakai spasi aslinya.
-   Padding & tinggi kartu memakai satuan vh, jadi di layar pendek (720p/768p)
-   konten tiap section tetap muat satu layar. Dengan begitu sticky stacking
-   dan animasinya tetap jalan, tanpa ada bagian yang terpotong. */
+.stack-section .section-shell {
+    --shell-scale: 1;
+}
+
+.stack-section.is-flow .section-shell {
+    --shell-scale: 1 !important;
+    transform: none;
+}
+
+/* ===== SECTION FLUID: About / Fitur / Jadwal = satu layar penuh =====
+   Hanya tiga section .stack-section yang dikunci ke tinggi viewport
+   (100svh) supaya tidak pernah lebih panjang dari layar — di monitor,
+   laptop, maupun laptop pendek. Isi yang kebetulan lebih tinggi tidak
+   dipotong: landing.js mengecilkan isinya lewat --shell-scale (<= 1).
+   Clamp berbasis vh membuat spasi & ukuran elemen ikut tinggi layar.
+   Hero dan timeline "Cara kerja" sengaja tidak ikut: keduanya mengalir
+   sesuai content-nya sendiri.
+   Sticky stacking + animasi GSAP tidak diubah: transform pada anak tidak
+   mengubah tinggi layout, jadi posisi trigger ScrollTrigger tetap akurat. */
 @media (min-width: 1024px) {
+    .stack-section {
+        height: 100vh;
+        height: 100svh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .stack-inner {
+        height: 100%;
+        min-height: 0;
+    }
+
+    /* JEDA (dwell): tanpa ini, section berikutnya langsung naik menimpa
+       section yang sedang sticky — tingginya kan persis 1 layar, jadi jeda
+       sebelum overlap cuma ~20% layar dan tidak pernah terasa "full".
+       Margin transparan: selama jeda, section sticky tetap menutupi seluruh
+       viewport (tingginya = 100svh, top:0), jadi tidak ada band putih. */
+    .stack-section { margin-bottom: 60svh; }
+
+    .stack-section .section-shell {
+        transform: scale(var(--shell-scale));
+        transform-origin: center center;
+    }
+
+    /* Satu lebar isi untuk Hero + About/Fitur/Jadwal supaya tepi kiri-kanan
+       sejajar di monitor. Aturan harus berbasis ID karena max-w-7xl / max-w-6xl
+       dari Tailwind dimuat setelah file ini, jadi kelas biasa akan kalah. */
+    #hero .hero-shell,
+    #about .section-shell,
+    #features .section-shell,
+    #calendar .section-shell {
+        max-width: 88rem;
+    }
+
     #hero .hero-shell {
         padding-top: clamp(1.25rem, 4.5vh, 6rem);
         padding-bottom: clamp(1.25rem, 4.5vh, 6rem);
@@ -76,12 +128,12 @@ html.lenis, html.lenis body { height: auto; }
     #about .section-shell,
     #features .section-shell,
     #calendar .section-shell {
-        padding-top: clamp(1.5rem, 5vh, 6rem);
-        padding-bottom: clamp(1.5rem, 5vh, 6rem);
+        padding-top: clamp(1.5rem, 5vh, 7rem);
+        padding-bottom: clamp(1.5rem, 5vh, 7rem);
     }
 
-    #features .section-head { margin-bottom: clamp(1.25rem, 4vh, 4rem); }
-    #calendar .section-head-sm { margin-bottom: clamp(1rem, 4vh, 3rem); }
+    #features .section-head { margin-bottom: clamp(1.25rem, 4vh, 4.5rem); }
+    #calendar .section-head-sm { margin-bottom: clamp(1rem, 4vh, 3.5rem); }
 
     /* Hero: teks mengecil mengikuti tinggi viewport, bukan hanya lebar */
     #hero h1 {
@@ -96,18 +148,44 @@ html.lenis, html.lenis body { height: auto; }
 
     #about h2,
     #features h2,
-    #calendar h2 { font-size: clamp(1.6rem, 4.4vh, 2.25rem); }
+    #calendar h2 { font-size: clamp(1.6rem, 4.4vh, 2.5rem); }
 
-    /* Foto About ikut mengecil di layar pendek */
-    #about .about-img { height: clamp(14rem, 48vh, 26.25rem); }
+    #about .about-img { height: clamp(14rem, 48vh, 30rem); }
+}
+
+/* Monitor besar (1440p/4K): tiga section di atas sudah satu layar penuh,
+   tapi batas atas clamp menahan ukuran elemen, jadi sisanya ruang kosong.
+   Batas atas dinaikkan lagi pada layar tinggi supaya isi ikut membesar. */
+@media (min-width: 1440px) and (min-height: 1000px) {
+    /* Layar besar: ruang scroll longgar, jeda penuh satu layar biar tiap
+       section sempat dinikmati sebelum ditimpa. */
+    .stack-section { margin-bottom: 100svh; }
+
+    #about .section-shell,
+    #features .section-shell,
+    #calendar .section-shell {
+        padding-top: clamp(4rem, 9vh, 9rem);
+        padding-bottom: clamp(4rem, 9vh, 9rem);
+    }
+
+    #about h2,
+    #features h2,
+    #calendar h2 { font-size: 2.75rem; }
+
+    #about .about-img { height: clamp(20rem, 52vh, 34rem); }
+    #features .card-body { height: clamp(13rem, 30vh, 22rem); }
+    #features .card-icon i { font-size: 4.25rem; }
+    #features .card-title { font-size: 1.55rem; }
+    #features .card-desc { font-size: 0.9rem; }
+    .landing-cal-holder { height: clamp(420px, 52vh, 720px); }
 }
 
 /* Kartu fitur: 2 baris harus tetap muat di laptop */
 @media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
-    #features .card-body { height: clamp(9.5rem, 27vh, 16.875rem); }
-    #features .card-icon i { font-size: clamp(2.4rem, 6.5vh, 4rem); }
-    #features .card-title { font-size: clamp(1.1rem, 2.7vh, 1.4rem); }
-    #features .card-desc { font-size: clamp(0.76rem, 1.7vh, 0.85rem); }
+    #features .card-body { height: clamp(9.5rem, 27vh, 20rem); }
+    #features .card-icon i { font-size: clamp(2.4rem, 6.5vh, 4.25rem); }
+    #features .card-title { font-size: clamp(1.1rem, 2.7vh, 1.5rem); }
+    #features .card-desc { font-size: clamp(0.76rem, 1.7vh, 0.9rem); }
 }
 
 /* Kalender landing = FullCalendar (theme breezy, sama seperti dashboard).
@@ -123,7 +201,7 @@ html.lenis, html.lenis body { height: auto; }
 }
 
 @media (min-width: 1024px) {
-    .landing-cal-holder { height: clamp(260px, 46vh, 560px); }
+    .landing-cal-holder { height: clamp(260px, 46vh, 620px); }
     #calendar .landing-cal-card > div:first-child { padding-top: clamp(0.6rem, 1.6vh, 1rem); padding-bottom: clamp(0.6rem, 1.6vh, 1rem); }
 }
 
