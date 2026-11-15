@@ -16,7 +16,7 @@
           
             <div class="reveal landing-cal-card bg-white text-slate-800 rounded-2xl shadow-xl overflow-hidden">
 
-                <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-col items-center gap-3 px-5 py-4 text-center border-b border-slate-100 md:flex-row md:items-center md:justify-between md:text-left">
                     <div class="flex flex-col">
                         <span class="text-sm font-semibold text-slate-900">Kalender Jadwal Kuliah</span>
                         <span class="text-xs text-slate-500">
@@ -26,7 +26,7 @@
                     </div>
 
                  
-                    <div class="flex flex-wrap items-center gap-3">
+                    <div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
                          

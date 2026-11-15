@@ -9,7 +9,9 @@
     var finishProgress = window.__landingProgressDone || function () {};
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+    // Mouse/trackpad asli. Di layar sentuh (HP & tablet) kontrol mouse dan
+    // listener scroll Vanta tidak berguna, jadi dimatikan.
+    var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     if (reduceMotion) {
         finishProgress();
@@ -56,6 +58,40 @@
         });
     }
 
+    /**
+     * Batasi kerapatan piksel kanvas p5.
+     *
+     * Instance p5 baru dibuat Vanta saat setup() berjalan di frame pertama,
+     * jadi effect.p5 belum ada tepat setelah VANTA.TOPOLOGY() dipanggil.
+     * Karena itu tunggu sampai instance-nya siap, baru atur density.
+     * Tanpa ini kanvas memakai devicePixelRatio penuh (3x di HP) — 9x lebih
+     * banyak piksel daripada yang terlihat, dan itu sumber utama frame drop.
+     */
+    function capPixelDensity(effect, maxDensity) {
+        var tries = 0;
+
+        function apply() {
+            var p5 = effect && effect.p5;
+
+            if (!p5 || typeof p5.pixelDensity !== 'function') {
+                if (tries++ < 120) requestAnimationFrame(apply);
+                return;
+            }
+
+            var dpr = window.devicePixelRatio || 1;
+
+            if (dpr > maxDensity) {
+                try {
+                    p5.pixelDensity(maxDensity);
+                } catch (error) {
+                    // Bukan masalah: hanya optimasi tambahan.
+                }
+            }
+        }
+
+        apply();
+    }
+
     function start() {
         if (typeof VANTA === 'undefined' || !VANTA.TOPOLOGY) {
             throw new Error('VANTA.TOPOLOGY tidak tersedia');
@@ -63,7 +99,10 @@
 
         var effect = VANTA.TOPOLOGY({
             el: el,
-            mouseControls: true,
+            // Di layar sentuh tidak ada kursor mouse. Mematikan mouseControls
+            // juga menghapus listener scroll Vanta yang membaca rect kanvas
+            // pada setiap scroll — salah satu sumber patah-patah di mobile.
+            mouseControls: finePointer,
             touchControls: true,
             gyroControls: false,
             minHeight: 200.00,
@@ -74,17 +113,9 @@
             backgroundColor: 0xffffff
         });
 
-
-        try {
-            var p5 = effect && effect.p5;
-            var dpr = window.devicePixelRatio || 1;
-
-            if (p5 && p5.pixelDensity && dpr > 1.5) {
-                p5.pixelDensity(1.5);
-            }
-        } catch (error) {
-     
-        }
+        // Perangkat sentuh (HP/tablet): 1x. Desktop HiDPI: maksimal 1.5x.
+        // Animasi tetap sama, jumlah piksel yang digambar turun drastis.
+        capPixelDensity(effect, finePointer ? 1.5 : 1);
 
         window.__heroVanta = effect;
 

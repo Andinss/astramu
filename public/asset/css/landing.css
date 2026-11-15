@@ -55,6 +55,67 @@ body { overflow-x: hidden; }
     #hero-vanta canvas { transition: none; }
 }
 
+/* ===== MOBILE: RINGAN & RAPI ===== */
+@media (max-width: 1023px) {
+    /* Kanvas Vanta hanya setinggi satu layar. Di mobile hero jauh lebih
+       tinggi dari viewport (teks + screenshot), jadi menggambar seluruh
+       tinggi hero hanya membebani GPU tanpa terlihat. Mask membuat tepi
+       bawah animasi menyatu dengan background putih. */
+    #hero-vanta {
+        bottom: auto;
+        height: 100svh;
+        -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 68%, transparent 100%);
+    }
+
+    /* Blur backdrop di atas konten solid tidak menambah detail di layar
+       kecil, tapi cukup mahal saat scroll. */
+    #navbar {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        background-color: rgb(255 255 255 / 0.96);
+    }
+
+    #mobileMenu,
+    #cara-kerja .backdrop-blur {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    /* Glow blur besar + glow kartu fitur: matikan di mobile. */
+    #hero .blur-3xl,
+    #cara-kerja .blur-3xl,
+    #features .feature-card::before {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) {
+    /* Spasi vertikal lebih ringkas supaya halaman tidak terlalu panjang
+       dan pekerjaan scroll berkurang. */
+    #hero .hero-shell {
+        padding-top: 1.5rem;
+        padding-bottom: 2.5rem;
+    }
+
+    #about .section-shell,
+    #features .section-shell,
+    #calendar .section-shell {
+        padding-top: 4rem;
+        padding-bottom: 4rem;
+    }
+
+    #cara-kerja > div {
+        padding-top: 5rem;
+        padding-bottom: 5rem;
+    }
+
+    #features .section-head,
+    #calendar .section-head-sm {
+        margin-bottom: 2.5rem;
+    }
+}
+
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

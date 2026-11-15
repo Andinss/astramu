@@ -5,9 +5,9 @@
             <div class="grid md:grid-cols-2 gap-16 items-center">
 
 
-                <div>
+                <div class="text-center md:text-left">
                     <div
-                        class="reveal inline-flex items-center gap-2 text-xs font-bold text-sun-300 mb-4 tracking-widest uppercase">
+                        class="reveal inline-flex items-center justify-center md:justify-start gap-2 text-xs font-bold text-sun-300 mb-4 tracking-widest uppercase">
                         Tentang Kami
                     </div>
 
@@ -31,10 +31,10 @@
 
                 </div>
 
-                <div class="reveal relative">
+                <div class="reveal relative mx-auto w-full">
                     <div class="absolute -inset-3 bg-sun-400/20 rounded-3xl blur-2xl"></div>
 
-                    <figure class="relative overflow-hidden rounded-2xl border border-white/20 shadow-xl">
+                    <figure class="relative mx-auto overflow-hidden rounded-2xl border border-white/20 shadow-xl">
                         <img src="{{ asset('logo/about.webp') }}"
                             alt="Gedung Ma'soem University — kampus yang aset, sarana, dan tata ruangnya dikelola lewat AstraMU"
                             class="about-img w-full h-[320px] md:h-[420px] object-cover" width="1280" height="1011"

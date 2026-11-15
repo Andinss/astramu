@@ -8,9 +8,13 @@ document.querySelectorAll('.mobile-link').forEach(link => {
 
 // ===== Lenis =====
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Smooth-scroll hanya untuk perangkat dengan kursor presisi (mouse/trackpad).
+// Di layar sentuh, Lenis menambah satu loop rAF + transform tiap frame;
+// scroll native jauh lebih ringan dan tidak terasa "patah-patah".
+const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 let lenis = null;
 
-if (!reduceMotion && typeof Lenis !== 'undefined') {
+if (!reduceMotion && finePointer && typeof Lenis !== 'undefined') {
     lenis = new Lenis({
         duration: 1.1,
         easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -48,27 +52,43 @@ if (typeof gsap === 'undefined') {
     }
 
     // ===== Reveal on scroll =====
-    gsap.utils.toArray('.reveal').forEach((el) => {
-        gsap.fromTo(el,
-            { opacity: 0, y: 24 },
-            {
-                opacity: 1,
-                y: 0,
-                duration: 0.8,
-                ease: 'power2.out',
-                scrollTrigger: {
-                    trigger: el,
-                    start: 'top 90%',
-                    toggleActions: 'play none none none',
-                },
-            }
-        );
-    });
+    // Langkah timeline punya markup terpisah untuk mobile (lg:hidden) dan
+    // desktop (hidden lg:block). Elemen yang display:none tidak perlu diberi
+    // ScrollTrigger sama sekali — animasinya tidak akan pernah terlihat dan
+    // hanya menambah pengukuran layout. gsap.matchMedia membuat ulang daftar
+    // saat breakpoint berubah, jadi tidak ada elemen yang tertinggal opacity 0.
+    const bindReveal = () => {
+        gsap.utils.toArray('.reveal').forEach((el) => {
+            if (el.offsetParent === null) return;
+
+            gsap.fromTo(el,
+                { opacity: 0, y: 24 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: 'power2.out',
+                    scrollTrigger: {
+                        trigger: el,
+                        start: 'top 90%',
+                        toggleActions: 'play none none none',
+                    },
+                }
+            );
+        });
+    };
+
+    const revealMM = gsap.matchMedia();
+    revealMM.add('(min-width: 1024px)', bindReveal);
+    revealMM.add('(max-width: 1023px)', bindReveal);
 
     // ===== HERO: logo Astra mengambang + parallax kursor =====
     const heroLogoWrap = document.getElementById('heroLogoWrap');
 
-    if (heroLogoWrap && !reduceMotion) {
+    // Animasi mengambang berjalan terus-menerus. Di layar sentuh efek ini
+    // memaksa repaint besar tiap frame tanpa kursor yang mengendalikannya,
+    // jadi cukup dijalankan di perangkat dengan mouse.
+    if (heroLogoWrap && !reduceMotion && finePointer) {
         gsap.to(heroLogoWrap, {
             y: -14,
             rotate: 1.2,
@@ -108,7 +128,9 @@ if (typeof gsap === 'undefined') {
 
     // ===== TIMELINE: garis progresif mengikuti scroll =====
     const timelineSection = document.getElementById('cara-kerja');
-    const timelineProgress = document.querySelectorAll('.timeline-progress');
+    // Hanya garis pada timeline yang tampil (mobile atau desktop).
+    const timelineProgress = gsap.utils.toArray('.timeline-progress')
+        .filter((line) => line.offsetParent !== null);
 
     if (timelineSection && timelineProgress.length && !reduceMotion) {
         timelineProgress.forEach((line) => {
@@ -138,6 +160,12 @@ if (typeof gsap === 'undefined') {
     const MIN_SCALE = 0.72; // di bawah ini teks terlalu kecil untuk dibaca
 
     const fitSections = () => {
+        // Di bawah 1024px semua .stack-section sudah mengalir statis lewat
+        // CSS: tidak ada yang perlu diukur atau diskalakan, dan
+        // ScrollTrigger.refresh() memaksa layout seluruh halaman (mahal saat
+        // scroll). Jadi berhenti lebih awal.
+        if (window.innerWidth < 1024) return;
+
         const sections = Array.from(document.querySelectorAll('.stack-section'));
         const shells = [];
         sections.forEach((section) => {

@@ -30,14 +30,14 @@
 
     <div id="mobileMenu" class="md:hidden hidden absolute top-full left-3 right-3 mt-2 bg-white/95 backdrop-blur border border-slate-100 rounded-2xl shadow-lg overflow-hidden">
         <div class="px-6 py-4 flex flex-col gap-2 text-sm font-medium">
+            <a href="#home" class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Beranda</a>
             <a href="#about" class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Tentang</a>
             <a href="#features" class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Fitur</a>
             <a href="#calendar" class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Jadwal</a>
             <a href="#cara-kerja" class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Penggunaan</a>
 
             <hr class="border-slate-100 my-1">
-            <a href="{{ route('login.view') }}" class="px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Masuk</a>
-            <a href="{{ route('login.view') }}" class="bg-brand-600 text-white px-4 py-2.5 rounded-xl text-center font-semibold">
+             <a href="{{ route('login.view') }}" class="bg-brand-600 text-white px-4 py-2.5 rounded-xl text-center font-semibold">
                 Masuk
             </a>
         </div>
