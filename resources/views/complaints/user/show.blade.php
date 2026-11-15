@@ -47,7 +47,7 @@
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Ruangan</dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-door-line text-slate-500 text-sm"></i>{{ $complaint->room?->name_building ?? '-' }}
+                                <i class="ri-door-line text-slate-500 text-sm"></i>{{ $complaint->room?->name ?? '-' }}
                             </dd>
                         </div>
                         <div class="md:col-span-2">

@@ -24,6 +24,7 @@ class StudyProgram extends Model
         'unit_id',
         'name',
         'code',
+        'semester',
         'is_active',
     ];
 
@@ -33,6 +34,7 @@ class StudyProgram extends Model
      */
     protected $casts = [
         'is_active' => 'boolean',
+        'semester' => 'integer',
     ];
 
     /**

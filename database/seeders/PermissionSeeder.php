@@ -71,20 +71,14 @@ class PermissionSeeder extends Seeder
             }
         }
 
-        // Modul yang halamannya sudah dihapus/diubah namanya: buang baris
-        // permission beserta tautan role-nya supaya tidak menumpuk.
-        // 'penjadwalan' → digantikan 'schedule', 'facilities' → halamannya tidak ada lagi.
         $orphanIds = DB::table('permissions')
-            ->whereIn('module', ['penjadwalan', 'facilities'])
+            ->whereIn('module', ['penjadwalan'])
             ->pluck('id');
 
         if ($orphanIds->isNotEmpty()) {
             DB::table('role_permissions')->whereIn('permission_id', $orphanIds)->delete();
             DB::table('permissions')->whereIn('id', $orphanIds)->delete();
         }
-
-        // Action lama modul bookings (create/edit/delete) diganti menjadi
-        // view + approve; hapus baris lama supaya tidak menumpuk.
         $orphanBookingIds = DB::table('permissions')
             ->where('module', 'bookings')
             ->whereNotIn('action', ['view_bookings', 'approve_bookings'])
@@ -94,9 +88,6 @@ class PermissionSeeder extends Seeder
             DB::table('role_permissions')->whereIn('permission_id', $orphanBookingIds)->delete();
             DB::table('permissions')->whereIn('id', $orphanBookingIds)->delete();
         }
-
-        // Upsert berdasarkan kolom `action` (unique) supaya aman dijalankan
-        // berulang tanpa menghasilkan baris permission duplikat.
         DB::table('permissions')->upsert(
             $permissions,
             ['action'],

@@ -2,7 +2,13 @@
 <section id="hero" class="relative min-h-screen flex items-center overflow-hidden bg-white pt-16">
 
 
-    <div id="hero-vanta" class="absolute inset-0 z-0" aria-hidden="true"></div>
+    {{-- Animasi Vanta Topology (sama seperti sebelumnya). URL aset dikirim
+         lewat data-* supaya loader tetap benar saat app dipasang di subfolder. --}}
+    <div id="hero-vanta"
+         class="absolute inset-0 z-0"
+         aria-hidden="true"
+         data-p5="{{ asset('asset/vanta/p5.min.js') }}"
+         data-vanta="{{ asset('asset/vanta/vanta.topology.min.js') }}"></div>
 
     <div class="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-r from-white via-white/85 to-white/10"></div>
     <div class="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-40 bg-gradient-to-t from-white via-white/60 to-transparent"></div>
@@ -15,7 +21,7 @@
              
  
                 <h1 class="reveal text-[2.15rem] text-sun-300 leading-[1.12] md:text-5xl xl:text-[3.4rem] font-extrabold tracking-tight  mb-6">
-                     Manajemen Sarana &amp; Prasarana, Kampus <br class="hidden sm:block">
+                     Aset Sarana &amp; dan Tata Ruang, Kampus <br class="hidden sm:block">
                     <span class="relative inline-block mt-1">
                         <span class="relative z-10 text-brand-700 ">Lebih Terorganisir.</span>
                              </span>
@@ -58,10 +64,10 @@
                             </div>
                         </div>
 
-                        <img src="{{ asset('logo/hero-img.png') }}"
+                        <img src="{{ asset('logo/hero-img.webp') }}"
                              alt="Tampilan dashboard AstraMU — ringkasan peminjaman, statistik ruangan, dan pengaduan sarpras"
                              class="w-full rounded-xl border border-slate-100"
-                             width="1915" height="941"
+                             width="1400" height="688"
                              fetchpriority="high" decoding="async">
                     </div>
                 </div>

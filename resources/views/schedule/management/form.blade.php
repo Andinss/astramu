@@ -66,7 +66,7 @@
                     <option value="" @selected(!$selectedProdi)>Tanpa Program Studi</option>
                     @foreach ($studyPrograms as $prodiOption)
                         <option value="{{ $prodiOption->id }}" @selected($selectedProdi == $prodiOption->id)>
-                            {{ $prodiOption->name }}
+                            {{ $prodiOption->name }} | Semester {{ $prodiOption->semester }}
                         </option>
                     @endforeach
                 </select>
@@ -90,7 +90,7 @@
                     </option>
                     @foreach ($rooms as $room)
                         <option value="{{ $room->id }}" @selected($selectedRoom == $room->id)>
-                            {{ $room->code }} — {{ $room->name_building }}
+                            {{ $room->code }} — {{ $room->name }}
                         </option>
                     @endforeach
                 </select>

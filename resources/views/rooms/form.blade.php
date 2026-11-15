@@ -2,6 +2,15 @@
     $formRoom = $room ?? null;
     $isEdit = (bool) $formRoom;
     $statusValue = old('is_active', $formRoom?->is_active ?? true);
+
+    // Opsi value dikirim apa adanya dari <select>; backend tidak menentukan prefix kode.
+    $buildingOptions = ['A' => 'Gedung Baru', 'B' => 'Gedung Lama'];
+    $typeCodeOptions = [
+        '1' => 'Ruang Kelas',
+        'R' => 'Ruang Rektor',
+        '3' => 'Ruang Fakultas',
+        '4' => 'Ruang Laboratorium',
+    ];
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -23,44 +32,96 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Kode Ruangan -->
+            <!-- Nama Ruangan -->
+            <div class="md:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
+                    Nama Ruangan <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
+                        id="name" name="name" type="text" required placeholder="Contoh: Smart Classroom 201"
+                        value="{{ old('name', $formRoom?->name) }}">
+                    <i
+                        class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('name')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Nama ruangan yang akan ditampilkan.</span>
+                @enderror
+            </div>
+
+            <!-- Gedung -->
             <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="building">
+                    Gedung <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('building') border-red-400 @enderror"
+                        id="building" name="building" required>
+                        <option value="" disabled @selected(!old('building', $formRoom?->building))>Pilih Gedung</option>
+                        @foreach ($buildingOptions as $value => $label)
+                            <option value="{{ $value }}" @selected((string) old('building', $formRoom?->building) === (string) $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+
+                 
+                </div>
+                @error('building')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih gedung, mis. A (Gedung Baru) atau B (Gedung
+                        Lama).</span>
+                @enderror
+            </div>
+
+            <!-- Tipe Ruangan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="typeCode">
+                    Tipe Ruangan <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('type_code') border-red-400 @enderror"
+                        id="typeCode" name="type_code" required>
+                        <option value="" disabled @selected(!old('type_code', $formRoom?->type_code))>Pilih Tipe</option>
+                        @foreach ($typeCodeOptions as $value => $label)
+                            <option value="{{ $value }}" @selected((string) old('type_code', $formRoom?->type_code) === (string) $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+
+               
+                </div>
+                @error('type_code')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Menentukan bagian kedua pada kode ruangan.</span>
+                @enderror
+            </div>
+            <!-- Pratinjau Kode Ruangan -->
+            <div class="md:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code-preview">
                     Kode Ruangan
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="code" name="code" type="text" readonly placeholder="Otomatis dibuat oleh sistem"
-                        value="{{ old('code', $formRoom?->code ?? $generatedCode ?? '') }}">
+                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px]  font-semibold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none transition-all @error('code') border-red-400 @enderror"
+                        id="code-preview" name="code_preview" type="text" readonly
+                        placeholder="Pilih gedung dan tipe ruangan" data-endpoint="{{ route('rooms.preview-code') }}"
+                        value="{{ old('code_preview', $formRoom?->code) }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
-                @enderror
-            </div>
-
-            <!-- Nama Gedung / Ruangan -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="nameBuilding">
-                    Nama Gedung / Ruangan <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name_building') border-red-400 @enderror"
-                        id="nameBuilding" name="name_building" type="text" required
-                        placeholder="Contoh: Smart Classroom 201"
-                        value="{{ old('name_building', $formRoom?->name_building) }}">
-                    <i
-                        class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('name_building')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama gedung atau ruangan yang akan
-                        ditampilkan.</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Dibuat otomatis: gedung + tipe + nomor urut
+                        (contoh: A201).</span>
                 @enderror
             </div>
 
@@ -108,7 +169,8 @@
                 @error('length')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter (opsional).</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter
+                        (opsional).</span>
                 @enderror
             </div>
 
@@ -152,7 +214,8 @@
                 @error('height')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tinggi ruangan dalam satuan meter (opsional).</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Tinggi ruangan dalam satuan meter
+                        (opsional).</span>
                 @enderror
             </div>
 
@@ -188,7 +251,8 @@
             <span class="text-[12px] text-slate-500 font-medium">Opsional (Maksimal 7 gambar, 5 MB/gambar)</span>
         </div>
 
-        <div class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl text-[13px] flex items-start gap-2">
+        <div
+            class="bg-blue-50 border border-blue-200 text-blue-700 px-4 py-3 rounded-xl text-[13px] flex items-start gap-2">
             <i class="ri-information-line text-[18px] mt-0.5"></i>
             <span>Foto akan diunggah bersamaan saat Anda menekan
                 <strong>{{ $isEdit ? 'Perbarui Ruangan' : 'Simpan Ruangan' }}</strong>. Menekan
@@ -205,10 +269,8 @@
             }
         @endphp
 
-        <div class="flex flex-col gap-4" data-room-upload
-            data-room-id="{{ $formRoom?->id ?? '' }}"
-            data-room-code="{{ $formRoom?->code ?? '' }}"
-            data-room-name="{{ $formRoom?->name_building ?? '' }}">
+        <div class="flex flex-col gap-4" data-room-upload data-room-id="{{ $formRoom?->id ?? '' }}"
+            data-room-code="{{ $formRoom?->code ?? '' }}" data-room-name="{{ $formRoom?->name ?? '' }}">
 
             <!-- Upload slots -->
             <div class="relative">
@@ -221,15 +283,15 @@
                                                 bg-slate-50 hover:bg-slate-100 transition-colors cursor-pointer
                                                 image-upload-slot"
                                         data-index="{{ $index }}" data-existing="1">
-                                        
+
                                         <div class="flex flex-col items-center justify-center gap-2">
                                             <img src="{{ asset('storage/' . $image) }}"
-                                                 alt="Foto ruangan {{ $formRoom?->name_building }}"
-                                                 class="w-full h-32 object-cover rounded-lg mb-2">
+                                                alt="Foto ruangan {{ $formRoom?->name }}"
+                                                class="w-full h-32 object-cover rounded-lg mb-2">
                                             <span class="text-[12px] text-slate-600">Klik untuk ganti</span>
                                             <input type="file" class="hidden room-image-input" accept="image/*"
-                                                   data-index="{{ $index }}" data-existing="1"
-                                                   data-existing-path="{{ $image }}">
+                                                data-index="{{ $index }}" data-existing="1"
+                                                data-existing-path="{{ $image }}">
                                         </div>
                                     </div>
                                 </li>
@@ -245,7 +307,7 @@
                                             <i class="ri-add-line text-[32px] text-slate-400"></i>
                                             <span class="text-[12px] text-slate-600">Tambah foto</span>
                                             <input type="file" class="hidden room-image-input" accept="image/*"
-                                                   data-index="{{ $i }}" data-existing="0">
+                                                data-index="{{ $i }}" data-existing="0">
                                         </div>
                                     </div>
                                 </li>
@@ -260,7 +322,8 @@
             @enderror
 
             <div class="text-[11px] text-slate-500 mt-1">
-                <p>Maksimal 7 foto. Disimpan dalam folder berdasarkan kode ruangan ({{ $formRoom?->code ?? 'KODE' }}).</p>
+                <p>Maksimal 7 foto. Disimpan dalam folder berdasarkan kode ruangan ({{ $formRoom?->code ?? 'KODE' }}).
+                </p>
                 <p class="mt-1">Nama file: <code class="bg-slate-100 px-1 rounded">kode_index.extensi</code></p>
             </div>
         </div>
@@ -285,3 +348,82 @@
         </div>
     </div>
 </form>
+
+<script>
+    (() => {
+        const building = document.getElementById('building');
+        const typeCode = document.getElementById('typeCode');
+        const preview = document.getElementById('code-preview');
+
+        if (!building || !typeCode || !preview) return;
+
+        const defaultPlaceholder = 'Pilih gedung dan tipe ruangan';
+        let debounceTimer = null;
+        let requestController = null;
+
+        const resetPreview = () => {
+            clearTimeout(debounceTimer);
+
+            if (requestController) {
+                requestController.abort();
+                requestController = null;
+            }
+
+            preview.value = '';
+            preview.placeholder = defaultPlaceholder;
+        };
+
+        const requestPreview = () => {
+            const buildingValue = building.value;
+            const typeValue = typeCode.value;
+
+            // Reset jika salah satu select belum dipilih.
+            if (!buildingValue || !typeValue) {
+                resetPreview();
+                return;
+            }
+
+            preview.value = '';
+            preview.placeholder = 'Memuat kode...';
+
+            // Debounce 200ms agar tidak memanggil endpoint pada setiap perubahan.
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(async () => {
+                if (requestController) requestController.abort();
+                requestController = new AbortController();
+
+                const url = new URL(preview.dataset.endpoint, window.location.origin);
+                url.searchParams.set('building', buildingValue);
+                url.searchParams.set('type_code', typeValue);
+
+                try {
+                    const response = await fetch(url.toString(), {
+                        headers: {
+                            'Accept': 'application/json'
+                        },
+                        signal: requestController.signal,
+                    });
+
+                    if (!response.ok) throw new Error('Gagal memuat kode');
+
+                    const data = await response.json();
+                    preview.value = data.code ?? '';
+                    preview.placeholder = defaultPlaceholder;
+                } catch (error) {
+                    if (error.name === 'AbortError') return;
+
+                    preview.value = '';
+                    preview.placeholder = 'Gagal memuat kode';
+                }
+            }, 200);
+        };
+
+        building.addEventListener('change', requestPreview);
+        typeCode.addEventListener('change', requestPreview);
+
+        // Setelah validasi gagal: kombinasi sudah dipilih, tetapi preview belum terisi.
+        if (building.value && typeCode.value && !preview.value) {
+            requestPreview();
+        }
+    })();
+</script>

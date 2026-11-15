@@ -27,9 +27,7 @@ use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 
 // Route::redirect('/', '/login');
-  Route::get('/', function () {
-            return view('welcome');
-        })->name('welcome');
+Route::get('/', [LandingController::class, 'index'])->name('welcome');
 
 // Data kalender section "Jadwal" landing page (publik, tanpa login).
 Route::get('/landing/jadwal', [LandingController::class, 'schedule'])
@@ -303,10 +301,14 @@ Route::prefix('dashboard')
             ->name('data-room');
         Route::get('/rooms/create', [RoomController::class, 'create'])
             ->middleware('permission:rooms.create')
-            ->name('room.create');
+            ->name('rooms.create');
         Route::post('/rooms', [RoomController::class, 'store'])
             ->middleware('permission:rooms.create')
-            ->name('room.store');
+            ->name('rooms.store');
+        // Harus didaftarkan sebelum /rooms/{room} agar tidak ditangkap route show.
+        Route::get('/rooms/preview-code', [RoomController::class, 'previewCode'])
+            ->middleware('permission:rooms.view,rooms.create,rooms.edit')
+            ->name('rooms.preview-code');
         Route::get('/rooms/{room}/edit', [RoomController::class, 'edit'])
             ->middleware('permission:rooms.edit')
             ->name('room.edit');

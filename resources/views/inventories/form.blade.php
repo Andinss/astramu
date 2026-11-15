@@ -199,7 +199,7 @@
                         <option value="">— Pilih Ruangan —</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected(old('room_id', $formInventory?->room_id) == $room->id)>
-                                {{ $room->name_building }} — {{ $room->code }}
+                                {{ $room->name }} — {{ $room->code }}
                             </option>
                         @endforeach
                     </select>

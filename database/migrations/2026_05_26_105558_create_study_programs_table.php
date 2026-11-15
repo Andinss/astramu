@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('unit_id')->constrained('units')->cascadeOnDelete();
             $table->string('name');
+            $table->string('semester');
             $table->string('code')->unique();
             $table->boolean('is_active')->default(true);
             $table->timestamps();

@@ -207,7 +207,7 @@ class BookingController extends Controller
             $request,
             $bookingRoom,
             route('booking.show', $bookingRoom->booking),
-            'Ruangan "' . $bookingRoom->room?->name_building . '" diserahkan.'
+            'Ruangan "' . $bookingRoom->room?->name . '" diserahkan.'
         );
     }
 

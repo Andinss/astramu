@@ -148,8 +148,8 @@
         </div>
     </div>
 
-    <table data-table data-search-placeholder="Cari kode barang, harga barang ..." data-label="data-inventaris"
-        data-total-label="Inventaris" data-page-size="10" data-page-sizes="10,25,50,100"
+    <table data-table data-search-placeholder="Cari kode peminjaman, nama peminjam, nama unit ..." data-label="data-peminjaman"
+        data-total-label="Peminjaman" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>
             <tr
@@ -183,7 +183,7 @@
                     </td>
                     <td class="py-3.5 px-5">
                         @php
-                            $roomNames = $booking->rooms->pluck('room.name_building')->filter();
+                            $roomNames = $booking->rooms->pluck('room.name')->filter();
                             $itemNames = $booking->items->pluck('inventory.name')->filter();
                         @endphp
                         <div class="flex flex-col">

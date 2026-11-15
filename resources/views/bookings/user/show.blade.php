@@ -145,7 +145,7 @@
                                     <tr class="hover:bg-slate-50/60 transition-colors">
                                         <td class="py-3.5 px-5">
                                             <div class="flex flex-col">
-                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name_building ?? '-' }}</span>
+                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name ?? '-' }}</span>
                                                 <span class="text-xs text-slate-500 font-normal">Kode: {{ $bookingRoom->room?->code ?? '-' }}</span>
                                             </div>
                                         </td>
@@ -300,7 +300,7 @@
                     $allDetails = $booking->rooms->map(fn ($row) => [
                         'type'  => 'room',
                         'model' => $row,
-                        'label' => $row->room?->name_building ?? 'Ruangan',
+                        'label' => $row->room?->name ?? 'Ruangan',
                         'sub'   => 'Kode: ' . ($row->room?->code ?? '-'),
                     ])->concat($booking->items->map(fn ($row) => [
                         'type'  => 'item',

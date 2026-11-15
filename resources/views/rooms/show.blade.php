@@ -47,8 +47,8 @@
 
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
                         <div class="md:col-span-2">
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Gedung / Ruangan</dt>
-                            <dd class="text-base font-bold text-slate-900">{{ $room->name_building }}</dd>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Ruangan</dt>
+                            <dd class="text-base font-bold text-slate-900">{{ $room->name }}</dd>
                         </div>
 
                         <div>
@@ -179,7 +179,7 @@
                         @foreach ($images as $image)
                             <div class="relative w-full h-52 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center">
                                 <img class="w-full h-full object-cover"
-                                    data-alt="Foto {{ $room->name_building }}"
+                                    data-alt="Foto {{ $room->name }}"
                                     src="{{ asset('storage/' . $image) }}">
                                 <span class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-medium px-2 py-0.5 rounded backdrop-blur-sm">
                                     Code: #{{ $room->code }}
@@ -188,7 +188,7 @@
                         @endforeach
                         
                         <p class="text-xs text-slate-500 text-center italic mt-1">
-                            Foto Ruangan {{ $room->name_building }}
+                            Foto Ruangan {{ $room->name }}
                         </p>
                     @else
                         <!-- Tampilan jika tidak ada gambar -->

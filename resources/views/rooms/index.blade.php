@@ -4,7 +4,7 @@
     <x-page-header title="Ruangan" description="Kelola data ruangan dan fasilitas kampus AstraMU."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Ruangan']]">
         <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
-            href="{{ route('room.create') }}">
+            href="{{ route('rooms.create') }}">
             <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
                 <i class="ri-add-line"></i>
             </span>
@@ -102,7 +102,7 @@
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
-                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->name_building }}</span>
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->name }}</span>
                         </div>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">

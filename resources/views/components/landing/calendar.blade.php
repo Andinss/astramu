@@ -25,17 +25,20 @@
                         </span>
                     </div>
 
-                    <!-- Filter program studi: dikerjakan sepenuhnya di klien
-                         (event disembunyikan), jadi tidak ada reload halaman
-                         dan tidak ada request ulang. -->
+                 
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
-                            <!-- Panah & tampilan dropdown digantikan SlimSelect
-                                 (lihat resources/css/welcome.css). -->
-                            <select id="landing-cal-prodi" disabled
-                                class="h-9 w-full max-w-[220px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600 disabled:cursor-not-allowed disabled:opacity-60">
+                         
+                            <select id="landing-cal-prodi"
+                                class="h-9 w-full max-w-[260px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600">
                                 <option value="">Semua Program Studi</option>
+                                @foreach (($studyPrograms ?? collect()) as $prodi)
+                                    {{-- Nilai = kode prodi (unik); nama bisa sama antar semester. --}}
+                                    <option value="{{ $prodi->code }}">
+                                        {{ $prodi->name }} | Semester {{ $prodi->semester }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 

@@ -66,6 +66,7 @@
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE PRODI</th>
                 <th class="py-3.5 px-5">NAMA PROGRAM STUDI</th>
+                <th class="py-3.5 px-5">SEMESTER</th>
                 <th class="py-3.5 px-5">UNIT / FAKULTAS</th>
                 <th class="py-3.5 px-5 text-center">STATUS</th>
                 <th class="py-3.5 px-5 text-right w-20">AKSI</th>
@@ -82,6 +83,11 @@
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
                             <span class="font-semibold text-slate-900 leading-snug">{{ $prodi->name }}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-5">
+                        <div class="flex flex-col">
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $prodi->semester }}</span>
                         </div>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">

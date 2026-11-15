@@ -76,6 +76,7 @@
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">NAMA PERIODE</th>
                 <th class="py-3.5 px-5">TAHUN AKADEMIK</th>
+                <th class="py-3.5 px-5">SEMESTER</th>
                 <th class="py-3.5 px-5">TANGGAL MULAI</th>
                 <th class="py-3.5 px-5">TANGGAL SELESAI</th>
                 <th class="py-3.5 px-5 text-center">STATUS</th>
@@ -93,9 +94,16 @@
                     </td>
 
                     <!-- Tahun Akademik -->
+                            <td class="py-3.5 px-5 whitespace-nowrap">
+                                <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">
+                                    {{ $academicPeriod->academic_year }}
+                                </span>
+                            </td>
+
+                    <!-- Semester -->
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">
-                            {{ $academicPeriod->academic_year }}
+                            {{ $academicPeriod->semester_type === 'odd' ? 'Ganjil' : 'Genap' }}
                         </span>
                     </td>
 

@@ -6,11 +6,20 @@ use App\Models\Room;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RoomController extends Controller
 {
+    /**
+     * Whitelist value yang boleh dikirim dari <select> form.
+     * Generator kode tetap memakai nilai dari request, bukan konstanta ini.
+     */
+    private const BUILDINGS = ['A', 'B'];
+    private const TYPE_CODES = ['1', 'R', '3', '4'];
+
     public function index()
     {
         $rooms = Room::withCount('inventories')->latest()->get();
@@ -20,20 +29,21 @@ class RoomController extends Controller
     public function create()
     {
         return view('rooms.create', [
-            'action' => route('room.store'),
+            'action' => route('rooms.store'),
             'method' => 'POST',
             'room' => null,
-            'generatedCode' => Room::generateCode(),
         ]);
     }
 
     public function store(Request $request)
     {
-        $userId = Auth::id();
-
         try {
-            $data = $request->validate([
-                'name_building' => 'required|string|max:255',
+            // code_preview sengaja tidak divalidasi/dipakai: kode & nomor
+            // dibuat oleh event creating pada model Room.
+            $validated = $request->validate([
+                'name'          => 'required|string|max:255',
+                'building'      => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
+                'type_code'     => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
                 'width'         => 'nullable|numeric|min:0',
                 'height'        => 'nullable|numeric|min:0',
                 'length'        => 'nullable|numeric|min:0',
@@ -43,22 +53,23 @@ class RoomController extends Controller
                 'new_images.*'  => 'image|mimes:jpg,jpeg,png,webp|max:5120',
             ]);
 
-            $data['code'] = Room::generateCode();
+            $validated['user_id'] = Auth::id();
 
-            // Simpan gambar (multiple) sebagai JSON array di kolom image_room
-            $paths = [];
+            // Transaksi menahan lockForUpdate() dari generator sampai baris
+            // rooms benar-benar tersimpan (anti race condition).
+            $room = DB::transaction(fn () => Room::create($validated));
+
+            // Foto disimpan setelah kode ruangan terbentuk dari event creating.
             if ($request->hasFile('new_images')) {
+                $paths = [];
                 foreach ($request->file('new_images') as $index => $file) {
                     $ext = $file->getClientOriginalExtension() ?: $file->extension();
-                    $filename = $data['code'] . '_' . ($index + 1) . '.' . $ext;
-                    $paths[] = $file->storeAs('room-img/' . $data['code'], $filename, 'public');
+                    $filename = $room->code . '_' . ($index + 1) . '.' . $ext;
+                    $paths[] = $file->storeAs('room-img/' . $room->code, $filename, 'public');
                 }
+
+                $room->update(['image_room' => count($paths) ? json_encode($paths) : null]);
             }
-
-            $data['image_room'] = count($paths) ? json_encode($paths) : null;
-            $data['user_id'] = $userId;
-
-            Room::create($data);
 
             ToastMagic::success('Success', 'Berhasil membuat data ruangan!');
             return redirect()->route('data-room');
@@ -82,7 +93,9 @@ class RoomController extends Controller
     {
         try {
             $rules = [
-                'name_building' => 'required|string|max:255',
+                'name'          => 'required|string|max:255',
+                'building'      => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
+                'type_code'     => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
                 'width'         => 'nullable|numeric|min:0',
                 'height'        => 'nullable|numeric|min:0',
                 'length'        => 'nullable|numeric|min:0',
@@ -127,7 +140,9 @@ class RoomController extends Controller
                 $validated['image_room'] = json_encode(array_values($existing));
             }
 
-            $room->update($validated);
+            // Event updating pada model akan menghitung ulang number + code
+            // bila building/type_code berubah.
+            DB::transaction(fn () => $room->update($validated));
 
             ToastMagic::success('Success', 'Berhasil memperbarui data ruangan!');
             return redirect()->route('data-room');
@@ -141,7 +156,7 @@ class RoomController extends Controller
     public function destroy(Request $request, Room $room)
     {
         $wantsJson = $request->expectsJson();
-        $name = $room->name_building;
+        $name = $room->name;
         $images = json_decode($room->image_room ?? '[]', true) ?: [];
         if (count($images)) {
             Storage::disk('public')->delete($images);
@@ -165,7 +180,7 @@ class RoomController extends Controller
 
         ToastMagic::success(
             'Berhasil',
-            'Ruangan "' . $room->name_building . '" berhasil ' .
+            'Ruangan "' . $room->name . '" berhasil ' .
                 ($room->is_active ? 'diaktifkan' : 'dinonaktifkan') . '.'
         );
 
@@ -175,6 +190,22 @@ class RoomController extends Controller
     public function show(Room $room)
     {
         return view('rooms.show', compact('room'));
+    }
+
+    /**
+     * Endpoint JSON untuk pratinjau kode ruangan di form.
+     * Hanya membaca kombinasi dari query string, tidak menyimpan apa pun.
+     */
+    public function previewCode(Request $request)
+    {
+        $validated = $request->validate([
+            'building'  => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
+            'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
+        ]);
+
+        return response()->json([
+            'code' => Room::generateCode($validated['building'], $validated['type_code']),
+        ]);
     }
 
     public function uploadImage(Request $request, Room $room)
@@ -217,7 +248,7 @@ class RoomController extends Controller
 
             $room->update(['image_room' => json_encode(array_values($existing))]);
 
-            
+
             $absoluteUrl = Storage::url($path);
             $relativeUrl = parse_url($absoluteUrl, PHP_URL_PATH) ?: '/storage/' . ltrim($path, '/');
 

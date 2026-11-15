@@ -3,8 +3,9 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
 
         <a href="#hero" class="flex items-center shrink-0" aria-label="AstraMU — Beranda">
-            <img src="{{ asset('logo/logo.png') }}" alt="AstraMU"
-                 class="h-8 md:h-9 w-auto object-contain" draggable="false">
+            <img src="{{ asset('logo/logo.webp') }}" alt="AstraMU"
+                 class="h-8 md:h-9 w-auto object-contain" draggable="false"
+                 width="480" height="148" decoding="async">
         </a>
 
         <div class="hidden md:flex items-center gap-1.5 text-sm text-slate-600 font-medium">

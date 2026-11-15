@@ -15,6 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary()->unique();
             $table->string('name');
             $table->year('academic_year');
+            $table->enum('semester_type', ['odd', 'even']);
             $table->date('start_date');
             $table->date('end_date');
             $table->boolean('is_active')->default(true);

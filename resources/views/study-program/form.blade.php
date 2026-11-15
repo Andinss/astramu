@@ -65,8 +65,34 @@
                 @enderror
             </div>
 
-            <!-- Unit (Fakultas / Lembaga) -->
+            <!-- Semester -->
             <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="semester">
+                    Semester <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester') border-red-400 @enderror"
+                        id="semester" name="semester" required>
+                        <option value="" disabled @selected(!old('semester', $formStudyProgram?->semester))>-- Pilih Semester --</option>
+                        @for ($i = 1; $i <= 8; $i++)
+                            <option value="{{ $i }}" @selected(old('semester', $formStudyProgram?->semester) == $i)>
+                                Semester {{ $i }}
+                            </option>
+                        @endfor
+                    </select>
+                    <i class="ri-calendar-event-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <i class="ri-arrow-down-s-line text-[18px] text-slate-500 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                </div>
+                @error('semester')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih semester aktif (1-8).</span>
+                @enderror
+            </div>
+
+            <!-- Unit (Fakultas / Lembaga) -->
+            <div class="md:col-span-2">
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unitId">
                     Unit / Fakultas <span class="text-red-600">*</span>
                 </label>

@@ -10,7 +10,7 @@
                 <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-amber-500 rounded-full ring-2 ring-white"></span>
             </button>
 
-       
+
             <div id="notif-menu"
                 class="hidden fixed inset-x-2 top-[68px] w-auto rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden z-50 sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80">
                 <!-- Header -->
@@ -25,7 +25,7 @@
                         dibaca</button>
                 </div>
 
-          
+
                 <div class="max-h-80 overflow-y-auto divide-y divide-slate-100">
                     <a href="#"
                         class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative">
@@ -104,7 +104,7 @@
                     </a>
                 </div>
 
-               
+
                 <div class="p-1.5 border-t border-slate-100">
                     <a href="{{ route('data-notification') }}"
                         class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-[13px] font-semibold text-slate-700 hover:bg-slate-50 hover:text-slate-900 transition-colors">
@@ -123,12 +123,12 @@
             <button id="profile-menu-button" type="button" aria-controls="profile-menu" aria-expanded="false"
                 aria-haspopup="true"
                 class="flex items-center gap-3 cursor-pointer py-1 pl-1.5 pr-2 rounded-lg hover:bg-slate-50 transition-colors">
-                <img alt="Biro Sarpras"
-                    class="w-8 h-8 rounded-full object-cover border border-slate-200 shrink-0"
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDf4BPKDciCrdXCl1Jx6Sqt-3i_FbDGJaaxA-FiHgNd5OZ1DtfRaMJr-AeUmkaWE1Z5lM87jWvG9S9W5gogDe7d9hcrj31_qtkfMLJfqdeEHL5YQG1nkqaLMxK_1_NBWD1g2GCnuhVgnwOL_jIe0i1NJHNXl3xLNF1khmPkR0LE-idjVJQmJDKN10fsI0jAAyNUXFHeiqfR4rwMuvZC3bLEaJzRyCPAdIXe7ixTHAApHYhWcRsYoo8aA0zQVSL3zOSU">
+                <div
+                    class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center bg-slate-50 shrink-0 text-slate-500">
+                    <i class="ri-user-line text-[18px]"></i>
+                </div>
                 <div class="flex flex-col text-left hidden sm:flex">
-                    <span class="text-sm font-semibold text-slate-800 leading-tight">   {{ auth()->user()->name }}</span>
-                    <span class="text-[11px] text-slate-500 leading-tight">Ma'soem University</span>
+                    <span class="text-sm font-semibold text-slate-800 leading-tight"> {{ auth()->user()->name }}</span>
                 </div>
                 <i class="ri-arrow-down-s-line text-slate-400 text-[18px]"></i>
             </button>
@@ -137,12 +137,13 @@
             <div id="profile-menu"
                 class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-white border border-slate-200 shadow-lg shadow-slate-900/5 overflow-hidden">
                 <div class="flex items-center gap-3 px-4 py-3 border-b border-slate-100">
-                    <img alt="Biro Sarpras"
-                        class="w-10 h-10 rounded-full object-cover border border-slate-200 shrink-0"
-                        src="https://lh3.googleusercontent.com/aida-public/AB6AXuDf4BPKDciCrdXCl1Jx6Sqt-3i_FbDGJaaxA-FiHgNd5OZ1DtfRaMJr-AeUmkaWE1Z5lM87jWvG9S9W5gogDe7d9hcrj31_qtkfMLJfqdeEHL5YQG1nkqaLMxK_1_NBWD1g2GCnuhVgnwOL_jIe0i1NJHNXl3xLNF1khmPkR0LE-idjVJQmJDKN10fsI0jAAyNUXFHeiqfR4rwMuvZC3bLEaJzRyCPAdIXe7ixTHAApHYhWcRsYoo8aA0zQVSL3zOSU">
+                    <div
+                        class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center bg-slate-50 shrink-0 text-slate-500">
+                        <i class="ri-user-line text-[18px]"></i>
+                    </div>
                     <div class="min-w-0">
-                        <p class="text-sm font-semibold text-slate-800 leading-tight truncate">   {{ auth()->user()->name }}</p>
-                        <p class="text-[11px] text-slate-500 leading-tight truncate">Ma'soem University</p>
+                        <p class="text-sm font-semibold text-slate-800 leading-tight truncate">
+                            {{ auth()->user()->name }}</p>
                     </div>
                 </div>
 
@@ -151,11 +152,6 @@
                         class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
                         <i class="ri-user-line text-[18px]"></i>
                         <span>Profil Saya</span>
-                    </a>
-                    <a href="#"
-                        class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 transition-colors">
-                        <i class="ri-settings-3-line text-[18px]"></i>
-                        <span>Pengaturan</span>
                     </a>
                 </div>
 
