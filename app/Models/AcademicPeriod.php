@@ -18,6 +18,7 @@ class AcademicPeriod extends Model
     protected $fillable = [
         'name',
         'academic_year',
+        'semester_type',
         'start_date',
         'end_date',
         'is_active',

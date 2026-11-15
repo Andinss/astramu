@@ -16,7 +16,7 @@
           
             <div class="reveal landing-cal-card bg-white text-slate-800 rounded-2xl shadow-xl overflow-hidden">
 
-                <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex flex-col items-center gap-3 px-5 py-4 text-center border-b border-slate-100 md:flex-row md:items-center md:justify-between md:text-left">
                     <div class="flex flex-col">
                         <span class="text-sm font-semibold text-slate-900">Kalender Jadwal Kuliah</span>
                         <span class="text-xs text-slate-500">
@@ -25,17 +25,20 @@
                         </span>
                     </div>
 
-                    <!-- Filter program studi: dikerjakan sepenuhnya di klien
-                         (event disembunyikan), jadi tidak ada reload halaman
-                         dan tidak ada request ulang. -->
-                    <div class="flex flex-wrap items-center gap-3">
+                 
+                    <div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
-                            <!-- Panah & tampilan dropdown digantikan SlimSelect
-                                 (lihat resources/css/welcome.css). -->
-                            <select id="landing-cal-prodi" disabled
-                                class="h-9 w-full max-w-[220px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600 disabled:cursor-not-allowed disabled:opacity-60">
+                         
+                            <select id="landing-cal-prodi"
+                                class="h-9 w-full max-w-[260px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600">
                                 <option value="">Semua Program Studi</option>
+                                @foreach (($studyPrograms ?? collect()) as $prodi)
+                                    {{-- Nilai = kode prodi (unik); nama bisa sama antar semester. --}}
+                                    <option value="{{ $prodi->code }}">
+                                        {{ $prodi->name }} | Semester {{ $prodi->semester }}
+                                    </option>
+                                @endforeach
                             </select>
                         </div>
 

@@ -102,7 +102,7 @@
                             <div class="flex items-center gap-2">
                                 <span
                                     class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">{{ $schedule->room?->code ?? '-' }}</span>
-                                <span class="text-xs text-slate-500">{{ $schedule->room?->name_building }}</span>
+                                <span class="text-xs text-slate-500">{{ $schedule->room?->name }}</span>
                             </div>
                         </td>
                         <td class="py-3.5 px-5 text-right whitespace-nowrap">

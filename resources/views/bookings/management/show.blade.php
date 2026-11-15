@@ -55,7 +55,7 @@
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal</dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->date?->format('d F Y') ?? '-' }}
+                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->date?->format('d F Y, H:i') ?? '-' }}
                             </dd>
                         </div>
 
@@ -136,7 +136,7 @@
                                     <tr class="hover:bg-slate-50/60 transition-colors">
                                         <td class="py-3.5 px-5">
                                             <div class="flex flex-col">
-                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name_building ?? '-' }}</span>
+                                                <span class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name ?? '-' }}</span>
                                                 <span class="text-xs text-slate-500 font-normal">Kode: {{ $bookingRoom->room?->code ?? '-' }}</span>
                                             </div>
                                         </td>
@@ -331,7 +331,7 @@
                         $allDetails = $booking->rooms->map(fn ($row) => [
                             'type'   => 'room',
                             'model'  => $row,
-                            'label'  => $row->room?->name_building ?? 'Ruangan',
+                            'label'  => $row->room?->name ?? 'Ruangan',
                             'sub'    => $row->room?->code ?? '-',
                         ])->concat($booking->items->map(fn ($row) => [
                             'type'   => 'item',

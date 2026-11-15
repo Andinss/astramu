@@ -109,7 +109,7 @@
                                 'label' => 'Ruangan',
                                 'icon' => 'ri-door-open-line',
                                 'route' => 'data-room',
-                                'match' => ['data-room', 'room.create'],
+                                'match' => ['data-room', 'rooms.create'],
                             ],
                         ]
                     ],

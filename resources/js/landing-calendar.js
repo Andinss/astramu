@@ -28,13 +28,15 @@ import {
      <div id="landing-calendar" data-url="route landing.schedule"></div>
      <span id="landing-cal-count">   → "Tahun Ajaran · N jadwal"
      <div id="landing-cal-legend">   → legenda warna per program studi
-     <select id="landing-cal-prodi"> → filter program studi, dikerjakan di
-          klien saja (event disembunyikan, bukan request ulang / reload)
+     <select id="landing-cal-prodi"> → filter program studi; opsi sudah
+          dirender server (nama + semester, nilai = kode prodi), penyaringan
+          di klien
 
    Jadwal diambil dari endpoint PUBLIK `landing.schedule` (bukan endpoint
    dashboard yang butuh login) per rentang tampil, lalu di-cache di memori
    supaya pindah minggu/bulan tidak request ulang. Data yang datang sudah
    event bertanggal konkret dari Schedule::calendarEvents().
+   Endpoint hanya mengembalikan jadwal periode akademik yang sedang aktif.
 ------------------------------------------------------------------ */
 
 const MAX_LEGEND_ITEMS = 6;
@@ -55,19 +57,16 @@ let slotRangeApplied = false;
  */
 let prodiFilter = '';
 
-/** Semua nama prodi yang sudah pernah tampil (opsi dropdown). */
-const prodiNames = new Set();
-
 /** Dropdown filter prodi — instance SlimSelect, dibuat di initProdiFilter(). */
 let prodiSlim = null;
 
-/** Apakah satu event lolos filter prodi aktif? */
+/** Apakah satu event lolos filter prodi aktif? (dicocokkan lewat kode prodi) */
 function matchesProdi(event) {
     if (! prodiFilter) {
         return true;
     }
 
-    return (event.extendedProps?.prodi || '') === prodiFilter;
+    return (event.extendedProps?.prodi_code || '') === prodiFilter;
 }
 
 /**
@@ -88,30 +87,13 @@ function prodiSelect() {
 }
 
 /**
- * Opsi dropdown dibangun dari prodi yang sudah pernah tampil di kalender
- * (akumulatif, jadi pilihan tidak hilang saat pindah minggu/bulan).
+ * Opsi prodi sudah dirender server (nama + semester prodi), jadi tidak perlu
+ * dibangun ulang dari event. Filter tetap murni di sisi klien.
  */
-function collectProdiOptions(events) {
-    events.forEach((event) => {
-        const name = event.extendedProps?.prodi;
-
-        if (name) {
-            prodiNames.add(name);
-        }
-    });
-
+function setProdiOptionsState() {
     if (! prodiSlim) return;
 
-    prodiSlim.setData([
-        { text: 'Semua Program Studi', value: '', selected: ! prodiFilter },
-        ...[...prodiNames].sort().map((name) => ({
-            text: name,
-            value: name,
-            selected: name === prodiFilter,
-        })),
-    ]);
-
-    if (prodiNames.size > 0) {
+    if (prodiSelect()?.options.length > 1) {
         prodiSlim.enable();
     } else {
         prodiSlim.disable();
@@ -136,6 +118,8 @@ function initProdiFilter() {
 
     if (! select) return;
 
+    prodiFilter = select.value || '';
+
     prodiSlim = new SlimSelect({
         select,
         settings: {
@@ -147,19 +131,22 @@ function initProdiFilter() {
         },
     });
 
-    // Belum ada apa pun untuk dipilih sebelum tarikan data pertama.
-    prodiSlim.disable();
+    setProdiOptionsState();
 }
 
-/** Judul kecil di atas kalender: tahun ajaran + jumlah jadwal. */
+/** Judul kecil di atas kalender: periode aktif + jumlah jadwal. */
 function renderSummary(payload) {
     const countEl = document.getElementById('landing-cal-count');
 
     if (! countEl) return;
 
+    const semesterLabel = payload.semester_type === 'odd'
+        ? 'Ganjil'
+        : payload.semester_type === 'even' ? 'Genap' : '';
+
     countEl.textContent = payload.period
-        ? `${payload.period} · ${payload.count} jadwal`
-        : 'Belum ada tahun ajaran';
+        ? `${payload.period}${semesterLabel ? ` (${semesterLabel})` : ''} · ${payload.count} jadwal`
+        : 'Belum ada periode aktif';
 }
 
 /**
@@ -175,32 +162,49 @@ function renderLegend(events) {
     const seen = new Map();
 
     events.forEach((event) => {
-        const name = event.extendedProps?.prodi;
+        const props = event.extendedProps || {};
+        const name = props.prodi;
 
-        if (! name || seen.has(name)) {
+        if (! name) {
             return;
         }
 
-        seen.set(name, {
+        // Kunci per kode prodi: dua prodi boleh bernama sama (beda semester).
+        const key = props.prodi_code || name;
+
+        if (seen.has(key)) {
+            return;
+        }
+
+        seen.set(key, {
+            name,
+            semester: props.prodi_semester,
             bg: event.backgroundColor || '#eff6ff',
             border: event.borderColor || '#2563eb',
         });
     });
 
-    const entries = [...seen.entries()];
+    const entries = [...seen.values()];
 
-    const chips = entries.slice(0, MAX_LEGEND_ITEMS).map(([name, color]) => {
+    // Nama prodi yang muncul lebih dari sekali dibedakan dengan semester.
+    const nameCounts = new Map();
+
+    entries.forEach(({ name }) => nameCounts.set(name, (nameCounts.get(name) || 0) + 1));
+
+    const chips = entries.slice(0, MAX_LEGEND_ITEMS).map(({ name, semester, bg, border }) => {
         const item = document.createElement('span');
         item.className = 'flex items-center gap-1.5';
 
         const dot = document.createElement('span');
         dot.className = 'w-2.5 h-2.5 rounded-sm';
-        dot.style.backgroundColor = color.bg;
-        dot.style.borderColor = color.border;
+        dot.style.backgroundColor = bg;
+        dot.style.borderColor = border;
         dot.style.borderStyle = 'solid';
         dot.style.borderWidth = '1px';
 
-        const label = document.createTextNode(name);
+        const label = document.createTextNode(
+            (nameCounts.get(name) || 0) > 1 && semester ? `${name} · Smt ${semester}` : name,
+        );
 
         item.append(dot, label);
 
@@ -267,7 +271,6 @@ function fetchEvents(fetchInfo, success, failure, listUrl) {
             applySlotRange(payload);
             renderSummary(payload);
             renderLegend(events);
-            collectProdiOptions(events);
             success(events.map(prepare));
         })
         .catch((error) => {

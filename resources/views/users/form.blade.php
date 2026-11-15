@@ -108,9 +108,9 @@
             </div>
 
             <!-- Info Password -->
-            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3">
-                <i class="ri-lock-password-line text-blue-700 mt-0.5"></i>
-                <div class="text-[12px] text-blue-900 leading-relaxed">
+            <div class="bg-yellow-500   rounded-xl p-3.5 flex items-start gap-3">
+                <i class="ri-lock-password-line text-white mt-0.5"></i>
+                <div class="text-[12px] text-white leading-relaxed">
                     <strong class="font-semibold block mb-0.5">Password Akun</strong>
                     @if ($isEdit)
                         Password tidak dapat diubah dari halaman ini. Gunakan fitur <strong>Reset Password</strong> pada halaman detail pengguna.

@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/welcome.js',
+                'resources/js/landing-loader.js',
                 'resources/js/landing-calendar.js',
                 'resources/css/welcome.css'
             ],

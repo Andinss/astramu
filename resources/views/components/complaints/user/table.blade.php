@@ -16,7 +16,7 @@
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
-                            <span class="font-semibold text-slate-900 leading-snug">{{ $complaint->room?->name_building ?? '-' }}</span>
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $complaint->room?->name ?? '-' }}</span>
                             <span class="text-xs text-slate-500 font-normal">{{ $complaint->unit?->name ?? '-' }}</span>
                         </div>
                     </td>

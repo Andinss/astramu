@@ -166,7 +166,7 @@ class Schedule extends Model
 
         $roomCode = $this->room?->code ?? '-';
         $roomLabel = $this->room
-            ? trim(($this->room->name_building ?? '') . ' (Code: ' . $roomCode . ')')
+            ? trim(($this->room->name ?? '') . ' (Code: ' . $roomCode . ')')
             : '-';
 
         $startTime = $this->start_time->format('H:i:s');
@@ -201,6 +201,8 @@ class Schedule extends Model
                     'schedule_id' => $this->id,
                     'course'      => $this->course,
                     'prodi'       => $this->studyProgram?->name,
+                    'prodi_code'  => $this->studyProgram?->code,
+                    'prodi_semester' => $this->studyProgram?->semester,
                     'lecturer'    => $this->lecturer,
                     'room_code'   => $roomCode,
                     'room'        => $roomLabel,

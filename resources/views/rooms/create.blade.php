@@ -10,6 +10,5 @@
     @include('rooms.form', [
         'action' => $action,
         'method' => $method,
-        'generatedCode' => $generatedCode,
     ])
 @endsection

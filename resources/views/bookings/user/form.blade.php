@@ -206,7 +206,7 @@
                 <option value="" disabled @selected(!$selectedRoomId)>-- Pilih Ruangan --</option>
                 @forelse ($rooms as $room)
                     <option value="{{ $room->id }}" @selected($selectedRoomId == $room->id)>
-                        {{ $room->code }} — {{ $room->name_building }} ({{ $room->chair_total }} kursi)
+                        {{ $room->code }} — {{ $room->name }} ({{ $room->chair_total }} kursi)
                     </option>
                 @empty
                     <option value="" disabled>Belum ada data ruangan</option>

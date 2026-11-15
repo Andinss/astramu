@@ -125,7 +125,7 @@
                                 &amp; Ruangan</span>
                             <p class="text-sm font-semibold text-slate-800 flex items-center gap-1.5">
                                 <i
-                                    class="ri-building-2-line text-blue-600 text-sm"></i>{{ $inventory->room?->name_building ?? '-' }}
+                                    class="ri-building-2-line text-blue-600 text-sm"></i>{{ $inventory->room?->name ?? '-' }}
                             </p>
                             <span class="text-xs text-slate-500 block ml-5">{{ $inventory->room?->code ?? '' }}</span>
                         </div>

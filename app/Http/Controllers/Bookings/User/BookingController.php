@@ -318,7 +318,7 @@ class BookingController extends Controller
             $request,
             $booking,
             $room,
-            'Bukti pengembalian ruangan "' . ($room->room?->name_building ?? '-') . '" tercatat.'
+            'Bukti pengembalian ruangan "' . ($room->room?->name ?? '-') . '" tercatat.'
         );
     }
 
@@ -348,7 +348,7 @@ class BookingController extends Controller
         $start = substr((string) $booking->start_time, 0, 5);
         $end = substr((string) $booking->end_time, 0, 5);
 
-        $roomNames = $booking->rooms->pluck('room.name_building')->filter();
+        $roomNames = $booking->rooms->pluck('room.name')->filter();
         $itemCount = $booking->items->count();
 
         $summary = $roomNames->implode(', ');
@@ -429,7 +429,7 @@ class BookingController extends Controller
     {
         return [
             'units'       => Unit::orderBy('name')->get(),
-            'rooms'       => Room::orderBy('name_building')->get(),
+            'rooms'       => Room::orderBy('name')->get(),
             'inventories' => Inventory::orderBy('name')->get(),
         ];
     }

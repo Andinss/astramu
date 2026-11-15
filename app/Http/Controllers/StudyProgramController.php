@@ -36,27 +36,44 @@ class StudyProgramController extends Controller
     }
 
     public function store(Request $request)
-    {
-        try {
-            $validatedData = $request->validate($this->rules());
+{
+    try {
+        // Validasi langsung di sini (tanpa memanggil $this->rules())
+        $validatedData = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                
+            ],
+            'code' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('study_programs', 'code'),
+            ],
+            'unit_id' => ['required', 'uuid', 'exists:units,id'],
+            'semester' => ['required', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
+        ]);
 
-            StudyProgram::create($validatedData);
+        StudyProgram::create($validatedData);
 
-            ToastMagic::success('Success', 'Berhasil Membuat Data Program Studi!');
+        ToastMagic::success('Success', 'Berhasil Membuat Data Program Studi!');
 
-            return redirect()->route('data-study-program');
-        } catch (ValidationException $e) {
-            $message = implode("\n", $e->validator->errors()->all());
+        return redirect()->route('data-study-program');
+    } catch (ValidationException $e) {
+        $message = implode("\n", $e->validator->errors()->all());
 
-            ToastMagic::error('Validasi Gagal', $message);
+        ToastMagic::error('Validasi Gagal', $message);
 
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal membuat data program studi!');
+        return back()->withErrors($e->validator)->withInput();
+    } catch (\Exception $e) {
+        ToastMagic::error('Error', 'Gagal membuat data program studi! ' . $e->getMessage());
 
-            return back()->withInput();
-        }
+        return back()->withInput();
     }
+}
 
     public function edit(StudyProgram $studyProgram)
     {
@@ -68,28 +85,45 @@ class StudyProgramController extends Controller
         ]);
     }
 
-    public function update(Request $request, StudyProgram $studyProgram)
-    {
-        try {
-            $validatedData = $request->validate($this->rules($studyProgram));
+   public function update(Request $request, StudyProgram $studyProgram)
+{
+    try {
+        // Validasi langsung di sini
+        $validatedData = $request->validate([
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+            
+            ],
+            'code' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('study_programs', 'code')->ignore($studyProgram->id),
+            ],
+            'unit_id' => ['required', 'uuid', 'exists:units,id'],
+            'semester' => ['required', 'string', 'max:255'],
+            'is_active' => ['required', 'boolean'],
+        ]);
 
-            $studyProgram->update($validatedData);
+        $studyProgram->update($validatedData);
 
-            ToastMagic::success('Success', 'Berhasil Memperbarui Data Program Studi!');
+        ToastMagic::success('Success', 'Berhasil Memperbarui Data Program Studi!');
 
-            return redirect()->route('data-study-program');
-        } catch (ValidationException $e) {
-            $message = implode("\n", $e->validator->errors()->all());
+        return redirect()->route('data-study-program');
+    } catch (ValidationException $e) {
+        $message = implode("\n", $e->validator->errors()->all());
 
-            ToastMagic::error('Validasi Gagal', $message);
+        ToastMagic::error('Validasi Gagal', $message);
 
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Terjadi kesalahan saat memperbarui data. Coba lagi!');
+        return back()->withErrors($e->validator)->withInput();
+    } catch (\Exception $e) {
+        ToastMagic::error('Error', 'Terjadi kesalahan saat memperbarui data. Coba lagi!');
 
-            return back()->withInput();
-        }
+        return back()->withInput();
     }
+}
 
     public function destroy(StudyProgram $studyProgram)
     {
@@ -100,23 +134,5 @@ class StudyProgramController extends Controller
         return redirect()->route('data-study-program');
     }
 
-    private function rules(?StudyProgram $studyProgram = null): array
-    {
-        return [
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                Rule::unique('study_programs', 'name')->ignore($studyProgram?->id),
-            ],
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('study_programs', 'code')->ignore($studyProgram?->id),
-            ],
-            'unit_id' => ['required', 'uuid', 'exists:units,id'],
-            'is_active' => ['required', 'boolean'],
-        ];
-    }
+  
 }

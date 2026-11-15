@@ -14,7 +14,7 @@ return new class extends Migration {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('booking_id')->constrained('bookings')->onDelete('cascade');
             $table->foreignUuid('room_id')->constrained('rooms')->onDelete('cascade');
-            $table->date('date');
+            $table->dateTime('date');
             $table->time('time_start');
             $table->time('time_end');
             $table->text('notes')->nullable();
