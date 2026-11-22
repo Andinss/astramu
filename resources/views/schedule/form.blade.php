@@ -31,6 +31,25 @@
     </div>
 
     <div class="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <!-- Kode Jadwal (readonly — auto-generate) -->
+        <div class="flex flex-col gap-1.5">
+            <label for="code" class="text-xs font-semibold text-slate-600">
+                Kode Jadwal
+            </label>
+            <div class="relative">
+                <input id="code" name="code" type="text" readonly
+                    class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                    placeholder="Otomatis dibuat oleh sistem"
+                    value="{{ old('code', $formSchedule?->code ?? $generatedCode ?? '') }}">
+                <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            </div>
+            @error('code')
+                <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+            @else
+                <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
+            @enderror
+        </div>
+
         <!-- Tahun Ajaran -->
         <div class="flex flex-col gap-1.5">
             <label for="academic_period_id" class="text-xs font-semibold text-slate-600">
@@ -90,7 +109,7 @@
                     </option>
                     @foreach ($rooms as $room)
                         <option value="{{ $room->id }}" @selected($selectedRoom == $room->id)>
-                            {{ $room->code }} — {{ $room->name }}
+                            {{ $room->code }} | {{ $room->name }}
                         </option>
                     @endforeach
                 </select>
@@ -180,7 +199,7 @@
         <div class="sm:col-span-2 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-4 border-t border-slate-100 mt-1">
             <a href="{{ $backUrl }}"
                 class="inline-flex items-center justify-center gap-2 px-5 h-10 rounded-xl text-[13px] font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition-all">
-                <i class="ri-arrow-left-line text-[18px]"></i>
+                
                 Batal
             </a>
             <button type="submit"

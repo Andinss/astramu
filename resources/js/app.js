@@ -1,22 +1,16 @@
 import "./bootstrap";
 import "./data-table";
+import "./modal";
 import "./schedule-calendar";
 import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
 import SlimSelect from "slim-select";
+import { Calendar } from "vanilla-calendar-pro";
+import "vanilla-calendar-pro/styles/core.css";
 
 window.ApexCharts = ApexCharts;
 
-/* ------------------------------------------------------------------
-   Sidebar (buka / tutup)
-   ------------------------------------------------------------------
-   Seluruh state sidebar disimpan sebagai satu class `sidebar-open` pada
-   <html>. Sidebar, topbar, dan offset konten diatur lewat CSS di
-   resources/css/app.css, jadi ketiganya tidak akan pernah tidak sinkron.
-   State tutup TIDAK diingat antar refresh — default desktop selalu
-   terbuka (lihat inline script di layouts/layout.blade.php).
------------------------------------------------------------------- */
 
 const DESKTOP_BREAKPOINT = 1024;
 
@@ -779,20 +773,6 @@ document.addEventListener(
     true,
 );
 
-/* ------------------------------------------------------------------
-   Hapus AJAX via axios (btn-ajax-delete)
-   Class reusable — cukup taro `btn-ajax-delete` pada tombol plus
-   attribute `data-url` (endpoint DELETE). Klik memunculkan toast
-   konfirmasi; setelah "Ya, Hapus" data dihapus lewat axios tanpa
-   reload halaman, baris terdekat dihapus dari tabel, dan toast
-   sukses/gagal datang dari ToastMagic sisi klien.
-
-   Attribute opsional:
-     data-url              = URL DELETE (wajib)
-     data-confirm-message  = pesan toast konfirmasi
-     data-remove           = selector elemen yang dihapus dari DOM
-                             setelah sukses (default: tr terdekat)
------------------------------------------------------------------- */
 document.addEventListener(
     "click",
     (event) => {
@@ -824,11 +804,7 @@ document.addEventListener(
                 trigger.classList.add("opacity-50", "pointer-events-none");
 
                 try {
-                    // Kirim sebagai POST + spoofing _method=DELETE.
-                    // axios.delete() mengirim method DELETE polos, sedangkan
-                    // Laravel hanya mengenali DELETE yang datang dari POST
-                    // (form _method / header override) sehingga router menolak
-                    // dengan pesan "Supported methods: GET, HEAD, POST".
+              
                     const { data } = await window.axios.post(url, {
                         _method: "DELETE",
                     });
@@ -869,45 +845,6 @@ document.addEventListener(
     true,
 );
 
-/* ------------------------------------------------------------------
-   Upload berkas dengan preview + tombol remove (data-file-upload)
-   Class reusable untuk input type="file" — cukup bungkus area upload
-   dengan `data-file-upload`. Elemen preview (thumbnail/ikon, nama file,
-   ukuran) dan tombol remove dibuat oleh JS, jadi markup view tetap tipis
-   dan seragam di semua form. Drag & drop pada dropzone juga ditangani
-   kelas ini.
-
-   Kontrak markup:
-     <div class="flex flex-col gap-4" data-file-upload>
-         <label class="..." data-file-dropzone>
-             <input type="file" name="..." accept="..." data-file-input class="hidden">
-             ...
-         </label>
-     </div>
-
-   Alias khusus gambar (dipakai form ruangan):
-     data-image-upload, data-image-dropzone, data-image-input
-
-   Preview menyesuaikan jenis berkas:
-     • gambar (jpg/png/webp/...) → thumbnail <img>
-     • pdf/doc/docx/...          → ikon berkas (pdf merah, doc biru, dll.)
-
-   Attribute opsional pada wrapper:
-     data-file-alt / data-image-alt = alt thumbnail (default: "Preview gambar")
-
-   Event yang bisa ditangkap view:
-     file:change  → detail: { file } (null saat dibersihkan)
-     file:remove  → saat tombol remove ditekan
-     (alias lama: image:change / image:remove — ikut di-dispatch)
-
-   Inisialisasi ulang untuk konten yang dimasukkan dinamis:
-     FileUploadField.init(container)
-
-   Catatan: perintah show/hide dropzone & ganti jenis preview memakai
-   inline style display (bukan class `hidden`) karena elemennya punya
-   class `flex` — urutan utility display di CSS bisa membuat class
-   `hidden` kalah menimpa.
------------------------------------------------------------------- */
 
 const formatFileSize = (bytes) => {
     if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
@@ -1223,32 +1160,6 @@ window.FileUploadField = FileUploadField;
 // Alias lama (form ruangan) — kelas yang sama.
 window.ImageUploadField = FileUploadField;
 
-/* ------------------------------------------------------------------
-   SlimSelect — <select> di dalam <form> diganti dropdown SlimSelect
-   Library: slim-select (sudah terpasang di package.json).
-
-   Markup view TIDAK perlu diubah sama sekali: name, @selected, @error,
-   required, dan class Tailwind pada <select> tetap dipakai apa adanya.
-   Yang diandalkan dari SlimSelect:
-     • <select> aslinya cuma di-hide, bukan dihapus — submit form,
-       validasi required, dan baca value dari JS tetap jalan.
-     • class Tailwind ikut disalin SlimSelect ke UI barunya, jadi tinggi
-       40px, sudut rounded-xl, dan state error (@error → border-red-400)
-       tetap tampil (di-counter ulang lewat CSS di app.css).
-     • event `change` tetap dipancarkan ke <select> asli, jadi listener
-       filter hidup (mis. data-calendar-filter di kalender) tetap jalan.
-     • opsi yang diganti dari JS (mis. dependensi unit → ruangan)
-       disinkron otomatis lewat MutationObserver bawaan SlimSelect.
-
-   Attribute opsional pada <select>:
-     data-slim        → ikut dipasang meski di luar <form>
-     data-slim-search → selalu tampilkan kolom pencarian
-     data-slim-skip   → biarkan tetap memakai select bawaan browser
-
-   Inisialisasi ulang untuk konten yang dimasukkan dinamis:
-     SlimSelectField.init(container)
------------------------------------------------------------------- */
-
 const initSlimSelects = (root = document) => {
     if (!root || !root.querySelectorAll) return 0;
 
@@ -1264,9 +1175,7 @@ const initSlimSelects = (root = document) => {
         new SlimSelect({
             select: el,
             settings: {
-                // Kolom cari untuk daftar panjang atau <select> yang menandai
-                // data-slim-search (mis. pilihan ruangan); daftar pendek
-                // (status, kategori, dll.) pakai type-ahead bawaan.
+              
                 showSearch:
                     el.hasAttribute("data-slim-search") ||
                     el.options.length >= 8,
@@ -1286,13 +1195,7 @@ if (document.readyState === "loading") {
 
 window.SlimSelectField = { init: initSlimSelects, SlimSelect };
 
-/* ------------------------------------------------------------------
-   Room Image Upload (multi-image, Splide.js)
-   - Mode EDIT: upload/hapus langsung via AJAX ke /rooms/{id}/images
-   - Mode CREATE: file ditampung di memori, preview lokal (objectURL),
-     ikut terkirim saat form disubmit (input <input type="file"
-     name="new_images[]" multiple>)
-   ------------------------------------------------------------------ */
+
 if (typeof Splide !== "undefined") {
     class RoomImageUploader {
         constructor(wrapper) {
@@ -1739,3 +1642,161 @@ if (typeof Splide !== "undefined") {
 
     window.RoomImageUploader = RoomImageUploader;
 }
+
+const BOOKING_MONTHS = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember",
+];
+
+function initBookingDatePicker() {
+    const input = document.getElementById("multiDateInput");
+    const popover = document.getElementById("multiDateCalendar");
+    const summaryEl = document.getElementById("multiDateSummary");
+    const hiddenEl = document.getElementById("multiDateHidden");
+    if (!input || !popover || !summaryEl || !hiddenEl) {
+        return;
+    }
+
+    const initialDates = JSON.parse(input.dataset.initial || "[]");
+
+    const syncHidden = (dates) => {
+        hiddenEl.innerHTML = "";
+        (dates || []).slice().sort().forEach((d) => {
+            const el = document.createElement("input");
+            el.type = "hidden";
+            el.name = "dates[]";
+            el.value = d;
+            hiddenEl.appendChild(el);
+        });
+    };
+
+    const updateSummary = (dates) => {
+        const list = (dates || []).slice().sort();
+        if (list.length === 0) {
+            summaryEl.textContent = "Pilih Tanggal";
+            summaryEl.classList.remove("text-blue-600");
+            summaryEl.classList.add("text-slate-500");
+            return;
+        }
+        summaryEl.textContent =
+            list.length +
+            " hari: " +
+            list
+                .map((d) => {
+                    const parts = d.split("-");
+                    return parseInt(parts[2], 10) + " " + BOOKING_MONTHS[parseInt(parts[1], 10) - 1];
+                })
+                .join(", ");
+        summaryEl.classList.remove("text-slate-500");
+        summaryEl.classList.add("text-blue-600");
+    };
+
+    const syncState = (self) => {
+        syncHidden(self.context.selectedDates);
+        updateSummary(self.context.selectedDates);
+    };
+
+    let calendar = null;
+    const isOpen = () => popover.style.display !== "none";
+
+
+    const POPOVER_WIDTH = 320;
+    const GAP = 8;
+
+    const positionPopover = () => {
+        const rect = input.getBoundingClientRect();
+        const width = Math.min(POPOVER_WIDTH, window.innerWidth - GAP * 2);
+        popover.style.width = width + "px";
+        const height = popover.offsetHeight;
+
+        const left = Math.min(
+            Math.max(GAP, rect.left),
+            window.innerWidth - width - GAP
+        );
+
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const fitsBelow = spaceBelow >= height + GAP;
+        const fitsAbove = rect.top >= height + GAP;
+
+        const top = !fitsBelow && fitsAbove
+            ? rect.top - height - GAP
+            : rect.bottom + GAP;
+
+        popover.style.width = width + "px";
+        popover.style.left = left + "px";
+        popover.style.top = Math.max(GAP, top) + "px";
+    };
+
+    const open = () => {
+        // display:flex wajib — layout internal kalender memakai flex column.
+        popover.style.display = "flex";
+        input.classList.add("is-open");
+        // Angka tanggal terpilih — background biru (theme sistem dari kalender).
+        popover.style.setProperty("--vc-date-selected-bg", "#2563eb");
+        popover.style.setProperty("--vc-date-selected-color", "#ffffff");
+        if (!calendar) {
+            calendar = new Calendar(popover, {
+                type: "default",
+                selectionDatesMode: "multiple",
+                disableDatesPast: true,
+                locale: "id",
+                selectedDates: initialDates,
+                selectedTheme: "system",
+                onInit: syncState,
+                onUpdate: syncState,
+                onClickDate: syncState,
+            }).init();
+        }
+        syncState(calendar);
+        positionPopover();
+    };
+    const close = () => {
+        popover.style.display = "none";
+        input.classList.remove("is-open");
+    };
+
+    window.addEventListener("resize", () => {
+        if (isOpen()) {
+            positionPopover();
+        }
+    });
+
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (isOpen()) {
+                positionPopover();
+            }
+        },
+        true
+    );
+
+    input.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (isOpen()) {
+            close();
+        } else {
+            open();
+        }
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!isOpen()) {
+            return;
+        }
+        if (e.target !== input && !popover.contains(e.target)) {
+            close();
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && isOpen()) {
+            close();
+        }
+    });
+
+    syncHidden(initialDates);
+    updateSummary(initialDates);
+}
+
+initBookingDatePicker();

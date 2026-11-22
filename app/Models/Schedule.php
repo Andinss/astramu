@@ -21,12 +21,12 @@ class Schedule extends Model
      */
     public const DAY_INDEX = [
         'minggu' => 0,
-        'senin'  => 1,
+        'senin' => 1,
         'selasa' => 2,
-        'rabu'   => 3,
-        'kamis'  => 4,
-        'jumat'  => 5,
-        'sabtu'  => 6,
+        'rabu' => 3,
+        'kamis' => 4,
+        'jumat' => 5,
+        'sabtu' => 6,
     ];
 
     /**
@@ -34,12 +34,12 @@ class Schedule extends Model
      * 'bg' = latar lembut, 'fg' = teks, 'border' = warna aksen.
      */
     public const DAY_COLORS = [
-        'senin'  => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'senin' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
         'selasa' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
-        'rabu'   => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
-        'kamis'  => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
-        'jumat'  => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
-        'sabtu'  => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
+        'rabu' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'kamis' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
+        'jumat' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'sabtu' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
         'minggu' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
     ];
 
@@ -72,6 +72,7 @@ class Schedule extends Model
         'academic_period_id',
         'study_program_id',
         'room_id',
+        'code',
         'course',
         'lecturer',
         'day_of_week',
@@ -81,7 +82,7 @@ class Schedule extends Model
 
     protected $casts = [
         'start_time' => 'datetime:H:i',
-        'end_time'   => 'datetime:H:i',
+        'end_time' => 'datetime:H:i',
     ];
 
     /**
@@ -103,6 +104,46 @@ class Schedule extends Model
     public function academicPeriod(): BelongsTo
     {
         return $this->belongsTo(AcademicPeriod::class);
+    }
+
+    /**
+     * Generate kode baru — format `JDW-YYYYMMDD-0001`
+     * (mirror pola INV- / UNT- / BK- pada model lain).
+     */
+    public static function generateCode(): string
+    {
+        $date = date('Ymd');
+
+        $lastSchedule = self::query()
+            ->where('code', 'like', 'JDW-%')
+            ->orderBy('code', 'desc')
+            ->first();
+
+        if ($lastSchedule) {
+            $lastNumber = (int) substr($lastSchedule->code, -4);
+            $nextNumber = str_pad($lastNumber + 1, 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "JDW-{$date}-{$nextNumber}";
+    }
+
+    /**
+     * Jadwal yang bentrok (berdasarkan ruangan + hari + selang jam),
+     * kecuali jadwal yang sedang diubah (`$ignore`).
+     */
+    public static function hasRoomConflict(array $data, ?Schedule $ignore = null): ?Schedule
+    {
+        return self::query()
+            ->with('room')
+            ->where('academic_period_id', $data['academic_period_id'])
+            ->where('room_id', $data['room_id'])
+            ->where('day_of_week', $data['day_of_week'])
+            ->when($ignore, fn ($query) => $query->where('id', '!=', $ignore->id))
+            ->get()
+            ->first(fn (Schedule $schedule) => $schedule->start_time->format('H:i') < $data['end_time']
+                && $schedule->end_time->format('H:i') > $data['start_time']);
     }
 
     /**
@@ -166,12 +207,12 @@ class Schedule extends Model
 
         $roomCode = $this->room?->code ?? '-';
         $roomLabel = $this->room
-            ? trim(($this->room->name ?? '') . ' (Code: ' . $roomCode . ')')
+            ? trim(($this->room->name ?? '').' (Code: '.$roomCode.')')
             : '-';
 
         $startTime = $this->start_time->format('H:i:s');
         $endTime = $this->end_time->format('H:i:s');
-        $timeLabel = $this->start_time->format('H:i') . ' – ' . $this->end_time->format('H:i');
+        $timeLabel = $this->start_time->format('H:i').' – '.$this->end_time->format('H:i');
         $dayLabel = ucfirst($this->day_of_week);
         $lastDay = $until->copy()->startOfDay();
 
@@ -190,24 +231,24 @@ class Schedule extends Model
 
         for (; $cursor->lte($lastDay); $cursor->addDays(7)) {
             $events[] = [
-                'id'              => $this->id . '-' . $cursor->format('Ymd'),
-                'title'           => $this->course,
-                'start'           => $cursor->copy()->setTimeFromTimeString($startTime)->format('Y-m-d\TH:i:s'),
-                'end'             => $cursor->copy()->setTimeFromTimeString($endTime)->format('Y-m-d\TH:i:s'),
+                'id' => $this->id.'-'.$cursor->format('Ymd'),
+                'title' => $this->course,
+                'start' => $cursor->copy()->setTimeFromTimeString($startTime)->format('Y-m-d\TH:i:s'),
+                'end' => $cursor->copy()->setTimeFromTimeString($endTime)->format('Y-m-d\TH:i:s'),
                 'backgroundColor' => $color['bg'],
-                'textColor'       => $color['fg'],
-                'borderColor'     => $color['border'],
-                'extendedProps'   => [
+                'textColor' => $color['fg'],
+                'borderColor' => $color['border'],
+                'extendedProps' => [
                     'schedule_id' => $this->id,
-                    'course'      => $this->course,
-                    'prodi'       => $this->studyProgram?->name,
-                    'prodi_code'  => $this->studyProgram?->code,
+                    'course' => $this->course,
+                    'prodi' => $this->studyProgram?->name,
+                    'prodi_code' => $this->studyProgram?->code,
                     'prodi_semester' => $this->studyProgram?->semester,
-                    'lecturer'    => $this->lecturer,
-                    'room_code'   => $roomCode,
-                    'room'        => $roomLabel,
-                    'day'         => $dayLabel,
-                    'time'        => $timeLabel,
+                    'lecturer' => $this->lecturer,
+                    'room_code' => $roomCode,
+                    'room' => $roomLabel,
+                    'day' => $dayLabel,
+                    'time' => $timeLabel,
                 ],
             ];
         }

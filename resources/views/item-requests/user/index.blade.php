@@ -83,11 +83,7 @@
                    class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                    <th class="py-3.5 px-5">KODE</th>
                    <th class="py-3.5 px-5">UNIT / PEMOHON</th>
-                   <th class="py-3.5 px-5">SPESIFIKASI</th>
-                   <th class="py-3.5 px-5">ITEM</th>
                    <th class="py-3.5 px-5">TANGGAL</th>
-                   <th class="py-3.5 px-5">TOTAL HARGA</th>
-                   <th class="py-3.5 px-5 text-center">URGENSI</th>
                    <th class="py-3.5 px-5 text-center">STATUS</th>
                    <th class="py-3.5 px-5 text-right w-20">AKSI</th>
                </tr>
@@ -117,61 +113,15 @@
                            </div>
                        </td>
 
-                       <!-- Spesifikasi / Kategori -->
-                       <td class="py-3.5 px-5 whitespace-nowrap">
-                           <span
-                               class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
-                               {{ $itemRequest->spesification }}
-                           </span>
-                       </td>
+                 
 
-                       <!-- Item Detail: Jenis + Quantity + UOM -->
-                       <td class="py-3.5 px-5">
-                           <div class="flex flex-col">
-                               <span class="font-medium text-slate-800 leading-snug">
-                                   {{ ucfirst($itemRequest->item_type) }}
-                               </span>
-                               <span class="text-xs text-slate-500 font-normal">
-                                   {{ $itemRequest->quantity }} {{ $itemRequest->uom }}
-                               </span>
-                           </div>
-                       </td>
 
                        <!-- Tanggal Pengajuan -->
                        <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
                            {{ $itemRequest->date_request?->format('d M Y') ?? '-' }}
                        </td>
 
-                       <!-- Total Harga -->
-                       <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
-                           Rp {{ $itemRequest->total_price }}
-                       </td>
-
-                       <!-- Urgency Level -->
-                       <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                           @php
-                               $urgencyStyle = match ($itemRequest->urgency_level) {
-                                   'urgent_important' => 'bg-red-50 text-red-700 border-red-200',
-                                   'important' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                   'urgent' => 'bg-orange-50 text-orange-700 border-orange-200',
-                                   'neither_urgent_not_important' => 'bg-slate-100 text-slate-600 border-slate-200',
-                                   default => 'bg-slate-100 text-slate-600 border-slate-200',
-                               };
-
-                               $urgencyLabel = match ($itemRequest->urgency_level) {
-                                   'urgent_important' => 'Urgent & Penting',
-                                   'important' => 'Penting',
-                                   'urgent' => 'Urgent',
-                                   'neither_urgent_not_important' => 'Biasa',
-                                   default => '-',
-                               };
-                           @endphp
-                           <span
-                               class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $urgencyStyle }}">
-                               {{ $urgencyLabel }}
-                           </span>
-                       </td>
-
+                
                        <!-- Status -->
                        <td class="py-3.5 px-5 text-center whitespace-nowrap">
                            @php

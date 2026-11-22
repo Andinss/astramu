@@ -24,6 +24,7 @@
         "pusher-js": "^8.6.0",
         "remixicon": "^4.9.1",
         "slim-select": "^4.6.1",
-        "temporal-polyfill": "^1.0.5"
+        "temporal-polyfill": "^1.0.5",
+        "vanilla-calendar-pro": "^3.4.0"
     }
 }

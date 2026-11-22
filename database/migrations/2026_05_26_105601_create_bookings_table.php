@@ -16,7 +16,8 @@ return new class extends Migration
             $table->foreignUuid('user_id')->constrained('users')->onDelete('cascade');
             $table->foreignUuid('unit_id')->constrained('units')->onDelete('cascade');
             $table->string('booking_code')->unique();
-            $table->date('date');
+            $table->dateTime('date_time');
+            $table->json('dates')->nullable();
             $table->time('start_time');
             $table->time('end_time');
             $table->enum('status', ['pending', 'approved', 'rejected', 'cancelled', 'completed'])->default('pending');

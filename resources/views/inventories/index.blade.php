@@ -5,14 +5,21 @@
             ['label' => 'Beranda', 'url' => route('dashboard')],
             ['label' => 'Inventaris', 'url' => route('data-inventory')],
         ]">
-        <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
-            href="{{ route('inventory.create') }}">
-            <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
-                <i class="ri-add-line"></i>
-            </span>
+        <div class="flex items-center gap-2">
+            <button type="button" data-modal-open="modal-export-inventory"
+                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
+                <i class="ri-download-2-line text-[18px]"></i>
+                <span>Export</span>
+            </button>
+            <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
+                href="{{ route('inventory.create') }}">
+                <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
+                    <i class="ri-add-line"></i>
+                </span>
 
-            <span>Tambah Inventaris</span>
-        </a>
+                <span>Tambah Inventaris</span>
+            </a>
+        </div>
     </x-page-header>
 
     <!-- Stat Cards -->
@@ -178,4 +185,41 @@
             @endforelse
         </tbody>
     </table>
+
+    <x-export-modal id="modal-export-inventory" :uiOnly="true">
+        <x-slot:exportFilters>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Kategori</label>
+                <select name="kategori"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Kategori</option>
+                    <option value="elektronik">Peralatan Elektronik &amp; IT</option>
+                    <option value="furnitur">Furnitur &amp; Meubelair Kampus</option>
+                    <option value="laboratorium">Sarana Laboratorium &amp; Riset</option>
+                    <option value="kendaraan">Kendaraan Operasional Dinas</option>
+                    <option value="utilitas">Mesin, HVAC &amp; Utilitas Bangunan</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Lokasi</label>
+                <select name="lokasi"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Lokasi</option>
+                    @foreach (\App\Models\Room::orderBy('code')->get() as $roomOption)
+                        <option value="{{ $roomOption->code }}">{{ $roomOption->code }} — {{ $roomOption->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Kondisi</label>
+                <select name="kondisi"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Kondisi</option>
+                    <option value="baik">Baik</option>
+                    <option value="rusak_ringan">Rusak Ringan</option>
+                    <option value="rusak_berat">Rusak Berat</option>
+                </select>
+            </div>
+        </x-slot:exportFilters>
+    </x-export-modal>
 @endsection

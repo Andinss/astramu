@@ -2,7 +2,13 @@
 @section('content')
     <x-page-header title="Peminjaman"
         description="Kelola peminjaman ruangan, gedung, dan fasilitas sarana dan prasarana Ma’soem University."
-        :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Peminjaman', 'url']]" />
+        :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Peminjaman', 'url']]">
+        <button type="button" data-modal-open="modal-export-booking"
+            class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
+            <i class="ri-download-2-line text-[18px]"></i>
+            <span>Export</span>
+        </button>
+    </x-page-header>
 
     <!-- Table Card Container -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -96,7 +102,7 @@
                                 <option value="{{ $periodOption->id }}" data-label="{{ $periodOption->name }}"
                                     data-active="{{ $periodOption->is_active ? 1 : 0 }}"
                                     @selected($academicPeriod?->id === $periodOption->id)>
-                                    {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }}
+                                   {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }} | {{ $periodOption->semester_type === 'odd' ? 'Ganjil' : 'Genap' }}
                                 </option>
                             @empty
                                 <option value="" disabled selected>Belum ada tahun ajaran</option>
@@ -202,7 +208,7 @@
                         </div>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
-                        {{ $booking->date?->format('d M Y') ?? '-' }}
+                        {{ $booking->datesLabel() }}
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
                         {{ substr((string) $booking->start_time, 0, 5) }} - {{ substr((string) $booking->end_time, 0, 5) }}
@@ -246,4 +252,53 @@
             window.__SCHEDULES_INITIAL__ = @json($initialEvents);
         </script>
     @endpush
+
+    <x-export-modal id="modal-export-booking" exportAction="{{ route('booking.export') }}" printAction="{{ route('booking.print') }}">
+        <x-slot:exportFilters>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Status</label>
+                <select name="status"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Status</option>
+                    <option value="pending">Menunggu</option>
+                    <option value="approved">Disetujui</option>
+                    <option value="rejected">Ditolak</option>
+                    <option value="cancelled">Dibatalkan</option>
+                    <option value="completed">Selesai</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Unit</label>
+                <select name="unit"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Unit</option>
+                    @foreach (\App\Models\Unit::orderBy('name')->pluck('name') as $unitOption)
+                        <option value="{{ $unitOption }}">{{ $unitOption }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5">
+                <label class="text-xs font-semibold text-slate-600">Fasilitas</label>
+                <select name="fasilitas"
+                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                    <option value="">Semua Fasilitas</option>
+                    @foreach (\App\Models\Room::orderBy('code')->get() as $roomOption)
+                        <option value="{{ $roomOption->code }}">{{ $roomOption->code }} — {{ $roomOption->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div class="flex flex-col gap-1.5">
+                    <label for="export-tanggal-awal-booking" class="text-xs font-semibold text-slate-600">Tanggal Awal</label>
+                    <input id="export-tanggal-awal-booking" name="tanggal_awal" type="date"
+                        class="w-full h-10 rounded-xl px-3 text-[13px] bg-white">
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label for="export-tanggal-akhir-booking" class="text-xs font-semibold text-slate-600">Tanggal Akhir</label>
+                    <input id="export-tanggal-akhir-booking" name="tanggal_akhir" type="date"
+                        class="w-full h-10 rounded-xl px-3 text-[13px] bg-white">
+                </div>
+            </div>
+        </x-slot:exportFilters>
+    </x-export-modal>
 @endsection

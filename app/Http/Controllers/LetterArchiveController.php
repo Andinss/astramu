@@ -13,7 +13,13 @@ class LetterArchiveController extends Controller
 {
     public function index()
     {
-        $archives=LetterArchive::all();
+          $archives = LetterArchive::query()
+        // 1. Urutkan berdasarkan tipe surat (SK, Legalitas, PCM, dst)
+        ->orderBy('letter_type', 'asc') 
+        // 2. Urutkan berdasarkan tanggal arsip terbaru di dalam tiap kelompok
+        ->orderBy('date_archive', 'desc') 
+        ->get();
+    
         return view('archives.index',compact('archives'));
     }
 
@@ -37,6 +43,7 @@ class LetterArchiveController extends Controller
                 'letter_number' => 'required|string|max:255|unique:letter_archives',
                 'letter_title' => 'required|string|max:255',
                 'date_archive' => 'required|date',
+                'letter_type' => 'required|in:SK,Usulan,Pengadaan,PCM,Ujian/Skripsi,Legalitas',
                 'letter_file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
             ]);
             if ($request->hasFile('letter_file')) {
@@ -72,6 +79,7 @@ class LetterArchiveController extends Controller
                 'letter_number' => 'required|string|max:255',
                 'letter_title' => 'required|string|max:255',
                 'date_archive' => 'required|date',
+               'letter_type' => 'required|in:SK,Usulan,Pengadaan,PCM,Ujian/Skripsi,Legalitas',
                 'letter_file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
             ];
             $validatedData = $request->validate($rules);

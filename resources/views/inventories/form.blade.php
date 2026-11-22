@@ -243,14 +243,14 @@
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_ringan' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_ringan"
-                            @checked($conditionValue == 'rusak_ringan') />
-                        <span>Rusak Ringan</span>
+                            @checked($conditionValue == 'diperbaiki') />
+                        <span>Diperbaiki</span>
                     </label>
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_berat' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_berat"
-                            @checked($conditionValue == 'rusak_berat') />
-                        <span>Rusak Berat</span>
+                            @checked($conditionValue == 'rusak') />
+                        <span>Rusak</span>
                     </label>
                 </div>
                 @error('condition')

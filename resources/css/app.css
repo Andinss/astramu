@@ -136,12 +136,15 @@
     #app-backdrop {
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.3s ease-in-out;
+      visibility: hidden;
+      transition: opacity 0.3s ease-in-out, visibility 0s linear 0.3s;
     }
 
     .sidebar-open #app-backdrop {
       opacity: 1;
       pointer-events: auto;
+      visibility: visible;
+      transition: opacity 0.3s ease-in-out;
     }
 
     /* Only offset the page on desktop; on mobile the sidebar floats
@@ -160,6 +163,28 @@
       }
     }
   }
+
+/* ------------------------------------------------------------------
+   Z-index sidebar vs modal
+   ------------------------------------------------------------------
+   Default: sidebar & tombol toggle berada di bawah modal (z-50 / z-70),
+   jadi saat modal dibuka backdrop modal ikut meredupkan sidebar.
+   Di mobile, saat sidebar sedang terbuka, keduanya dinaikkan di atas
+   backdrop sidebar (z-10050) supaya sidebar tetap terlihat & tombolnya
+   tetap bisa diklik untuk menutup.
+
+   Diletakkan di luar @layer agar menang atas utility Tailwind
+   (z-[45] / z-[46]) yang berada di layer utilities.
+------------------------------------------------------------------ */
+@media (max-width: 1023px) {
+  .sidebar-open #app-sidebar {
+    z-index: 10100;
+  }
+
+  .sidebar-open #sidebar-toggle {
+    z-index: 10200;
+  }
+}
 
 /* ------------------------------------------------------------------
    Toast Magic — warna tipe info mengikuti biru primer AstraMU
@@ -191,9 +216,9 @@ html:root {
   --brand-blue: #2563eb;        /* biru logo — aksen/tombol */
 }
 
-/* Fokus emas untuk field isian teks: input teks, textarea, select.
-   Checkbox / radio / range / color / file / hidden dikecualikan supaya
-   tampilannya tidak rusak (mis. kotak centang custom). */
+/* Fokus kuning untuk field isian teks: border-inline di sisi kiri/kanan,
+   tanpa shadow. Checkbox / radio / range / color / file / hidden
+   dikecualikan supaya tampilannya tidak rusak (mis. kotak centang custom). */
 input:not(
     [type='checkbox'],
     [type='radio'],
@@ -206,15 +231,26 @@ input:not(
   ):focus,
 textarea:focus,
 select:focus {
-  border-color: var(--brand-gold);
-  box-shadow: 0 0 0 3px var(--brand-gold-ring);
+  outline: none;
+  border-inline: 2px solid #facc15;
+  box-shadow: none;
+}
+
+/* Pemicu date picker di form my-booking memakai <button>, jadi tidak ikut
+   selector input di atas. Samakan fokusnya dengan field isian lain
+   (border-inline kuning, tanpa shadow), termasuk saat kalender terbuka. */
+#multiDateInput:focus,
+#multiDateInput.is-open {
+  outline: none;
+  border-inline: 2px solid #facc15;
+  box-shadow: none;
 }
 
 /* ------------------------------------------------------------------
    SlimSelect — semua <select> di dalam <form> diganti dropdown
    SlimSelect (lihat resources/js/app.js). Bagian ini hanya menyetel
-   tema supaya tampilannya ikut desain AstraMU: emas logo, sudut
-   rounded-xl, huruf slate-900, dan fokus emas seperti field lain.
+   tema supaya tampilannya ikut desain AstraMU: kuning, sudut
+   rounded-xl, huruf slate-900, dan fokus kuning seperti field lain.
    Markup form tidak diubah — aturan di sini cukup menimpa thema
    bawaan SlimSelect.
 
@@ -225,8 +261,8 @@ select:focus {
    aturan `.ss-*` bawaannya dinaikkan spesifikasinya.
 ------------------------------------------------------------------ */
 html:root {
-  --ss-primary-color: #f8b008;     /* emas logo AstraMU — highlight opsi */
-  --ss-focus-color: var(--brand-gold); /* pengaman: glow fokus ikut emas, bukan biru */
+  --ss-primary-color: #facc15;     /* kuning AstraMU — highlight opsi */
+  --ss-focus-color: #facc15;       /* pengaman: fokus ikut kuning, bukan biru */
   --ss-font-color: #0f172a;        /* slate-900 — teks terpilih & opsi */
   --ss-placeholder-color: #94a3b8; /* slate-400 — placeholder */
   --ss-border-color: #e2e8f0;      /* slate-200 — border field & panel */
@@ -254,20 +290,22 @@ html .ss-main {
 
 /* ------------------------------------------------------------------
    Interaksi select — hover, diklik/fokus, ditekan (active), dan saat
-   dropdown terbuka semuanya memakai emas brand, persis seperti fokus   field isian teks (lihat aturan select:focus di atas).
+   dropdown terbuka memakai border-inline kuning tanpa shadow, persis
+   seperti fokus field isian teks (lihat aturan select:focus di atas).
 
    `:focus` saja tidak cukup: pada daftar panjang fokus langsung berpindah   ke kolom cari di dalam dropdown sehingga .ss-main kehilangan fokus,
    jadi state terbuka ikut ditangkap lewat aria-expanded.
 
-   Diletakkan SETELAH aturan error supaya emas menang saat disentuh
-   — sama seperti input, yang border merahnya tertimpa emas saat fokus.
+   Diletakkan SETELAH aturan error supaya kuning menang saat disentuh
+   — sama seperti input, yang border merahnya tertimpa kuning saat fokus.
 ------------------------------------------------------------------ */
 .ss-main:hover,
 .ss-main:focus,
 .ss-main:active,
 .ss-main[aria-expanded='true'] {
-  border-color: var(--brand-gold);
-  box-shadow: 0 0 0 3px var(--brand-gold-ring);
+  outline: none;
+  border-inline: 2px solid #facc15;
+  box-shadow: none;
 }
 
 /* Panah ikut menguning sebagai penanda hover/aktif. */
@@ -275,12 +313,20 @@ html .ss-main {
 .ss-main:focus .ss-arrow path,
 .ss-main:active .ss-arrow path,
 .ss-main[aria-expanded='true'] .ss-arrow path {
-  stroke: var(--brand-gold);
+  stroke: #facc15;
 }
 
-/* Kolom cari di dalam dropdown ikut pakai emas saat diketik. */
-.ss-content .ss-search:focus-within {
-  border-bottom-color: var(--brand-gold);
+/* Kolom cari di dalam dropdown TIDAK boleh ikut gaya field form global
+   (border/shadow). SlimSelect sudah menyiapkannya tanpa border, jadi
+   paksa semua border di sini hilang — termasuk saat sedang diketik. */
+.ss-content .ss-search,
+.ss-content .ss-search:focus-within,
+.ss-content .ss-search input,
+.ss-content .ss-search input:focus {
+  border: none !important;
+  border-inline: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 /* ------------------------------------------------------------------
@@ -372,4 +418,41 @@ body .toast-item.toast-info.confirm-toast-card .toast-custom-btn {
   body .toast-item.toast-info.confirm-toast-card .toast-body-description {
     white-space: normal;
   }
+}
+
+/* ------------------------------------------------------------------
+   Gaya input formulir global (AstraMU — kuning).
+   Default: border tipis biasa, tanpa shadow. Saat fokus/klik:
+   border tetap ada, hanya sisi kiri/kanan jadi kuning (efek border-inline).
+   Dipakai semua field isian teks, select, dan textarea. Diletakkan
+   di luar @layer supaya menang atas utility Tailwind (border, dsb).
+   Checkbox / radio / file / tombol sengaja dikecualikan.
+------------------------------------------------------------------ */
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='image']):not([type='reset']),
+select,
+textarea,
+.form .input {
+  border: 1px solid #e2e8f0;
+}
+
+input::placeholder,
+select::placeholder,
+textarea::placeholder,
+.form .input::placeholder {
+  color: rgb(170, 170, 170);
+}
+
+input::-moz-placeholder,
+select::-moz-placeholder,
+textarea::-moz-placeholder,
+.form .input::-moz-placeholder {
+  color: rgb(170, 170, 170);
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']):not([type='submit']):not([type='button']):not([type='image']):not([type='reset']):focus,
+select:focus,
+textarea:focus,
+.form .input:focus {
+  outline: none;
+  border-inline: 2px solid #facc15;
 }

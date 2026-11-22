@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignUuid('academic_period_id')->constrained('academic_periods')->cascadeOnDelete();
             $table->foreignUuid('study_program_id')->nullable()->constrained('study_programs')->nullOnDelete();
             $table->foreignUuid('room_id')->constrained('rooms')->cascadeOnDelete();
+            $table->string('code')->unique();
             $table->string('course');
             $table->string('lecturer')->nullable();
             $table->string('day_of_week');

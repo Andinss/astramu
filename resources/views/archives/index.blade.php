@@ -83,6 +83,7 @@
                 class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE</th>
                 <th class="py-3.5 px-5">NAMA SURAT</th>
+                <th class="py-3.5 px-5">JENIS SURAT</th>
           
                 <th class="py-3.5 px-5">TANGGAL</th>
               
@@ -104,8 +105,12 @@
                 
                     </div>
                 </td>
-          
                 <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
+                    <span class="bg-yellow-500 border-yellow-100/80 text-yellow-200 py-1 px-2 rounded-md text-xs font-medium">
+                        {{$archive->letter_type}}
+                    </span>
+                </td>
+                <td class=" py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
                     {{$archive->date_archive?->format('Y-m-d')}}
                 </td>
          

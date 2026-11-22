@@ -7,21 +7,21 @@
 
    
         <div class="flex flex-col items-center text-center mb-8">
-            <div class="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white mb-4">
+            <div class="w-12 h-12 rounded-xl bg-yellow-500 flex items-center justify-center text-white mb-4">
                 <i class="ri-lock-unlock-line text-[24px]"></i>
             </div>
             <h1 class="text-2xl font-bold text-slate-900 tracking-tight mb-1.5">Lupa Kata Sandi?</h1>
             <p class="text-[13px] text-slate-500 max-w-xs">
-                Masukkan email akun Anda. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi.
+                Masukkan email akun Anda. Sistem akan mengirimkan tautan untuk mengatur ulang kata sandi.
             </p>
         </div>
 
 
-        <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 flex items-start gap-3 mb-5">
-            <i class="ri-information-line text-blue-700 mt-0.5 text-[18px]"></i>
-            <div class="text-[12px] text-blue-900 leading-relaxed">
+        <div class="bg-yellow-500  rounded-xl p-3.5 flex items-start gap-3 mb-5">
+            <i class="ri-information-line text-white mt-0.5 text-[18px]"></i>
+            <div class="text-[12px] text-white leading-relaxed">
                 <strong class="font-semibold block mb-0.5">Periksa Email Anda</strong>
-                Tautan reset kata sandi berlaku selama <strong>60 menit</strong> sejak email dikirim.
+                Tautan reset kata sandi berlaku selama <strong>60 menit</strong>.
             </div>
         </div>
 

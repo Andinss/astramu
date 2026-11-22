@@ -17,6 +17,7 @@ class LetterArchive extends Model
     'user_id',
     'letter_number',
     'letter_title',
+    'letter_type',
     'date_archive',
     'letter_file',
 ];

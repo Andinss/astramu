@@ -55,7 +55,7 @@
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tanggal</dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->date?->format('d F Y') ?? '-' }}
+                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->datesLabel() }}
                             </dd>
                         </div>
 

@@ -8,7 +8,7 @@
             ['label' => 'Ubah Jadwal'],
         ]" />
 
-    @include('schedule.management.form', [
+    @include('schedule.form', [
         'action'   => route('schedule.update', $schedule),
         'method'   => 'PUT',
         'schedule' => $schedule,

@@ -60,7 +60,7 @@ class FacilityComplaintController extends Controller
 
             ToastMagic::success('Berhasil', 'Status pengaduan "' . $complaint->code . '" telah diperbarui.');
 
-            return redirect()->route('complaint.show', $complaint);
+            return redirect()->route('data-complaint', $complaint);
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
             ToastMagic::error('Validasi Gagal', $message);

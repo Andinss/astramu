@@ -3,6 +3,40 @@
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 const DEFAULT_VISIBLE_PAGES = 5;
 
+/* ------------------------------------------------------------------
+   Reusable by-text search helper — satu fungsi "Cari" yang dipakai
+   oleh semua tabel yang adornited oleh data-table.js (users,
+   schedule, ...). Fungsi ini membaca teks dari baris tabel
+   (textContent) lalu pencarian substring case-insensitive.
+
+   Dipasangkan sebagai window.TableTextSearch supaya tabel/script
+   lain juga bisa memakainya (matchesTextQuery, filterRowsByText,
+   normalizeQuery).
+------------------------------------------------------------------ */
+
+function normalizeQuery(value) {
+    return String(value == null ? '' : value).trim().toLowerCase();
+}
+
+function matchesTextQuery(row, query) {
+    if (!row) return false;
+    const q = normalizeQuery(query);
+    if (!q) return true;
+    return String(row.textContent || '').toLowerCase().includes(q);
+}
+
+function filterRowsByText(rows, query) {
+    const q = normalizeQuery(query);
+    if (!q) return rows.slice();
+    return rows.filter((row) => matchesTextQuery(row, q));
+}
+
+window.TableTextSearch = {
+    normalizeQuery,
+    matchesTextQuery,
+    filterRowsByText,
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('table[data-table]').forEach(enhanceTable);
 });
@@ -36,9 +70,6 @@ function enhanceTable(table) {
             : DEFAULT_PAGE_SIZES,
     };
 
-    // Filter halaman (opsional) — elemen [data-table-filters] di sekitar
-    // tabel dipindahkan ke baris yang sama dengan kolom pencarian supaya
-    // tidak tampil sebagai baris/card terpisah yang terlihat bertumpuk.
     const filters = table.parentNode
         ? table.parentNode.querySelector('[data-table-filters]')
         : null;
@@ -229,7 +260,7 @@ function createFooter(cfg, state, els) {
 
     const perPage = document.createElement('select');
     perPage.className =
-        'appearance-none h-8 pl-2 pr-6 bg-white text-slate-700 rounded-md border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
+        'appearance-none h-8  pl-2 pr-5 bg-white text-slate-700 rounded-md border border-slate-200 text-xs focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer';
 
     cfg.pageSizes.forEach((size) => {
         const opt = document.createElement('option');
@@ -287,16 +318,13 @@ function createFooter(cfg, state, els) {
 ------------------------------------------------------------------ */
 
 function draw(tbody, table, rows, cfg, state, els, render) {
-    const q = state.query.trim().toLowerCase();
+    const q = normalizeQuery(state.query);
     const hasActiveFilter = Object.values(state.filters).some(Boolean);
 
-    // Filter dengan membaca teks yang tampil di seluruh baris.
-    let filtered = rows;
-    if (q) {
-        filtered = rows.filter((tr) =>
-            tr.textContent.toLowerCase().includes(q)
-        );
-    }
+    // Filter dengan membaca teks yang tampil di seluruh baris —
+    // pakai fungsi pencarian by-text yang reusable (satu fungsi
+    // untuk semua tabel).
+    let filtered = filterRowsByText(rows, q);
 
     // Filter dropdown: cocokkan nilai dengan atribut data-filter-<key>
     // pada setiap baris (mis. data-filter-period / data-filter-unit).

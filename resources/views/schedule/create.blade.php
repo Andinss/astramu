@@ -8,9 +8,10 @@
             ['label' => 'Tambah Jadwal'],
         ]" />
 
-    @include('schedule.management.form', [
-        'action'   => route('schedule.store'),
-        'method'   => 'POST',
-        'schedule' => null,
+    @include('schedule.form', [
+        'action'        => route('schedule.store'),
+        'method'        => 'POST',
+        'schedule'      => null,
+        'generatedCode' => $generatedCode,
     ])
 @endsection
