@@ -44,14 +44,18 @@
     <!-- Tombol buka/tutup sidebar — di tengah tepi kanan sidebar -->
     <button type="button" id="sidebar-toggle" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="false"
         aria-label="Buka atau tutup menu navigasi"
-        class="fixed top-1/2 z-[60] flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-md hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
+        class="fixed top-1/2 z-[46] flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-md hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600">
         <span class="sidebar-toggle-icon flex items-center justify-center">
             <i class="ri-arrow-right-s-line text-[20px]"></i>
         </span>
     </button>
 
-    <!-- Overlay untuk menutup sidebar di layar kecil -->
-    <div id="app-backdrop" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"></div>
+    <!-- Overlay untuk menutup sidebar di layar kecil.
+         z-index sengaja di atas semua elemen konten (SlimSelect .ss-content
+         = 10000, tooltip kalender jadwal = 10000, modal = 70) tapi di bawah
+         sidebar (10100) dan tombol toggle (10200), supaya seluruh isi
+         halaman benar-benar ikut teredup. -->
+    <div id="app-backdrop" class="fixed inset-0 z-[10050] bg-slate-900/40 backdrop-blur-[1px] lg:hidden"></div>
 
     @include('components.topbar')
 

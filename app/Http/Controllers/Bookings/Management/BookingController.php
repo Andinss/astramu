@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bookings\Management;
 
+use App\Exports\BookingsExport;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
 use App\Models\Booking;
@@ -10,10 +11,13 @@ use App\Models\BookingRoom;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Facades\Excel;
 
 class BookingController extends Controller
 {
@@ -24,16 +28,12 @@ class BookingController extends Controller
             ->orderByDesc('start_date')
             ->get();
 
-        // Tahun ajaran yang dipilih (dropdown di atas kalender),
-        // default ke tahun ajaran aktif.
         $activePeriod = $academicPeriods->firstWhere('is_active', true);
 
         $academicPeriod = $academicPeriods->firstWhere('id', $request->query('period'))
             ?? $activePeriod
             ?? $academicPeriods->first();
 
-        // Filter program studi (dropdown di atas kalender) — hanya prodi aktif,
-        // dipilih lewat kode prodi (`code`) supaya tidak bocor uuid di URL.
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
         $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
 
@@ -47,9 +47,6 @@ class BookingController extends Controller
 
         $schedules = $schedulesQuery ? $schedulesQuery->get() : collect();
 
-        // Event minggu berjalan disuntik langsung ke halaman supaya
-        // jadwal tampil seketika saat halaman dibuka (tanpa menunggu
-        // satu round-trip axios); selebihnya diambil per rentang tampil.
         $now = now();
         $initialEvents = $schedules
             ->flatMap(fn (Schedule $schedule) => $schedule->calendarEvents(
@@ -59,35 +56,32 @@ class BookingController extends Controller
             ->values()
             ->all();
 
-        // Rentang jam kalender mengikuti jadwal paling awal / paling akhir
-        // supaya jadwal pagi buta atau malam hari tetap terlihat.
         $earliestHour = $schedules->min(fn (Schedule $schedule) => (int) $schedule->start_time->format('G'));
         $latestHour = $schedules->max(fn (Schedule $schedule) => (int) $schedule->end_time->format('G'));
 
-        // Daftar pengajuan peminjaman (tabel di bawah kalender).
         $bookings = Booking::with(['unit', 'user', 'rooms.room', 'items.inventory'])
             ->latest()
             ->get();
 
         $stats = [
-            'total'     => $bookings->count(),
-            'pending'   => $bookings->where('status', 'pending')->count(),
-            'approved'  => $bookings->where('status', 'approved')->count(),
+            'total' => $bookings->count(),
+            'pending' => $bookings->where('status', 'pending')->count(),
+            'approved' => $bookings->where('status', 'approved')->count(),
             'completed' => $bookings->where('status', 'completed')->count(),
         ];
 
         return view('bookings.management.index', [
             'academicPeriods' => $academicPeriods,
-            'academicPeriod'  => $academicPeriod,
-            'activePeriod'    => $activePeriod,
-            'studyPrograms'   => $studyPrograms,
-            'prodiFilter'     => $prodiFilter,
-            'schedules'       => $schedules,
-            'initialEvents'   => $initialEvents,
-            'slotMinTime'     => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
-            'slotMaxTime'     => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
-            'bookings'        => $bookings,
-            'stats'           => $stats,
+            'academicPeriod' => $academicPeriod,
+            'activePeriod' => $activePeriod,
+            'studyPrograms' => $studyPrograms,
+            'prodiFilter' => $prodiFilter,
+            'schedules' => $schedules,
+            'initialEvents' => $initialEvents,
+            'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
+            'slotMaxTime' => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
+            'bookings' => $bookings,
+            'stats' => $stats,
         ]);
     }
 
@@ -103,8 +97,8 @@ class BookingController extends Controller
 
         if (! is_string($periodId) || ! Str::isUuid($periodId)) {
             return response()->json([
-                'events'      => [],
-                'count'       => 0,
+                'events' => [],
+                'count' => 0,
                 'slotMinTime' => '07:00:00',
                 'slotMaxTime' => '21:00:00',
             ]);
@@ -139,8 +133,8 @@ class BookingController extends Controller
         $latestHour = $schedules->max(fn (Schedule $schedule) => (int) $schedule->end_time->format('G'));
 
         return response()->json([
-            'events'      => $events,
-            'count'       => $schedules->count(),
+            'events' => $events,
+            'count' => $schedules->count(),
             'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
             'slotMaxTime' => sprintf('%02d:00:00', min(24, ($latestHour ?? 21) + 2)),
         ]);
@@ -169,20 +163,20 @@ class BookingController extends Controller
             }
 
             $validated = $request->validate([
-                'status'        => 'required|in:approved,rejected',
+                'status' => 'required|in:approved,rejected',
                 'reject_reason' => 'required_if:status,rejected|nullable|string|max:500',
             ]);
 
             $booking->update([
-                'status'        => $validated['status'],
+                'status' => $validated['status'],
                 'reject_reason' => $validated['reject_reason'] ?? null,
             ]);
 
             ToastMagic::success(
                 'Berhasil',
                 $validated['status'] === 'approved'
-                    ? 'Pengajuan "' . $booking->booking_code . '" disetujui.'
-                    : 'Pengajuan "' . $booking->booking_code . '" ditolak.'
+                    ? 'Pengajuan "'.$booking->booking_code.'" disetujui.'
+                    : 'Pengajuan "'.$booking->booking_code.'" ditolak.'
             );
 
             return redirect()->route('booking.show', $booking);
@@ -192,7 +186,7 @@ class BookingController extends Controller
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui status! ' . $e->getMessage());
+            ToastMagic::error('Error', 'Gagal memperbarui status! '.$e->getMessage());
 
             return back();
         }
@@ -207,7 +201,7 @@ class BookingController extends Controller
             $request,
             $bookingRoom,
             route('booking.show', $bookingRoom->booking),
-            'Ruangan "' . $bookingRoom->room?->name . '" diserahkan.'
+            'Ruangan "'.$bookingRoom->room?->name.'" diserahkan.'
         );
     }
 
@@ -220,7 +214,7 @@ class BookingController extends Controller
             $request,
             $bookingItem,
             route('booking.show', $bookingItem->booking),
-            'Barang "' . $bookingItem->inventory?->name . '" diserahkan.'
+            'Barang "'.$bookingItem->inventory?->name.'" diserahkan.'
         );
     }
 
@@ -246,16 +240,16 @@ class BookingController extends Controller
                 'handover_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
             ], [
                 'handover_image.required' => 'Foto bukti serah terima wajib diunggah.',
-                'handover_image.image'    => 'File yang diunggah harus berupa gambar.',
-                'handover_image.mimes'    => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
-                'handover_image.max'      => 'Ukuran gambar maksimal 5 MB.',
+                'handover_image.image' => 'File yang diunggah harus berupa gambar.',
+                'handover_image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
+                'handover_image.max' => 'Ukuran gambar maksimal 5 MB.',
             ]);
 
             $validatedData['handover_image'] = $request->file('handover_image')->store('booking-img');
 
             $detail->update([
-                'handed_by'      => $request->user()?->name,
-                'handed_at'      => now(),
+                'handed_by' => $request->user()?->name,
+                'handed_at' => now(),
                 'handover_image' => $validatedData['handover_image'],
             ]);
 
@@ -268,9 +262,85 @@ class BookingController extends Controller
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyimpan data serah terima! ' . $e->getMessage());
+            ToastMagic::error('Error', 'Gagal menyimpan data serah terima! '.$e->getMessage());
 
             return back();
         }
+    }
+
+    /**
+     * Export data peminjaman — Excel (Unduh) atau halaman cetak/PDF.
+     * Filter status, unit, fasilitas & rentang tanggal dari form modal.
+     */
+    public function export(Request $request)
+    {
+        $request->validate(['export_format' => ['nullable', 'in:pdf,excel']]);
+
+        $bookings = $this->baseBookingQuery($request)->get()->sortByDesc('date_time')->values();
+
+        if (($request->export_format ?? 'pdf') === 'pdf') {
+            return response()->view('bookings.management.print', $this->printContext($request, $bookings));
+        }
+
+        return Excel::download(new BookingsExport($bookings), 'peminjaman-'.date('Ymd-His').'.xlsx');
+    }
+
+    /**
+     * Halaman cetak peminjaman (dipakai Export PDF).
+     */
+    public function print(Request $request)
+    {
+        $bookings = $this->baseBookingQuery($request)->get()->sortByDesc('date_time')->values();
+
+        return response()->view('bookings.management.print', $this->printContext($request, $bookings));
+    }
+
+    /**
+     * Query dasar peminjaman yang dipakai export & print.
+     */
+    private function baseBookingQuery(Request $request): Builder
+    {
+        $status = $request->query('status');
+        $unit = $request->query('unit');
+        $fasilitas = $request->query('fasilitas');
+        $from = $request->query('tanggal_awal');
+        $to = $request->query('tanggal_akhir');
+
+        return Booking::query()
+            ->with(['user', 'unit', 'rooms.room', 'items.inventory'])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($unit, fn ($query) => $query->whereHas('user', fn ($q) => $q
+                ->whereHas('unit', fn ($q2) => $q2->where('name', $unit))))
+            ->when($fasilitas, fn ($query) => $query->whereHas('rooms', fn ($q) => $q
+                ->whereHas('room', fn ($q2) => $q2->where('code', $fasilitas))))
+            ->when($from, fn ($query) => $query->whereDate('date_time', '>=', $from))
+            ->when($to, fn ($query) => $query->whereDate('date_time', '<=', $to));
+    }
+
+    /**
+     * Data view halaman cetak peminjaman.
+     */
+    private function printContext(Request $request, Collection $bookings): array
+    {
+        $status = $request->query('status');
+        $statusLabel = match ($status) {
+            'pending' => 'Menunggu',
+            'approved' => 'Disetujui',
+            'rejected' => 'Ditolak',
+            'cancelled' => 'Dibatalkan',
+            'completed' => 'Selesai',
+            default => null,
+        };
+
+        $from = $request->query('tanggal_awal');
+        $to = $request->query('tanggal_akhir');
+
+        return [
+            'bookings' => $bookings,
+            'statusLabel' => $statusLabel,
+            'unitFilter' => $request->query('unit'),
+            'fasilitasFilter' => $request->query('fasilitas'),
+            'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
+        ];
     }
 }

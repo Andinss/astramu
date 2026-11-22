@@ -1,17 +1,15 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AcademicPeriodController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Bookings\Management\BookingController;
 use App\Http\Controllers\Bookings\User\BookingController as UserBookingController;
-use App\Http\Controllers\ComplaintController;
+use App\Http\Controllers\Complaints\Management\FacilityComplaintController as ManagementComplaintController;
+use App\Http\Controllers\Complaints\User\FacilityComplaintController as UserComplaintController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ItemRequests\Management\ItemRequestController as ManagementItemRequestController;
 use App\Http\Controllers\ItemRequests\User\ItemRequestController as UserItemRequestController;
-use App\Http\Controllers\Complaints\Management\FacilityComplaintController as ManagementComplaintController;
-use App\Http\Controllers\Complaints\User\FacilityComplaintController as UserComplaintController;
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LetterArchiveController;
 use App\Http\Controllers\LogAuditController;
@@ -19,12 +17,13 @@ use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ResetController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoomController;
-use App\Http\Controllers\Schedule\Management\ScheduleController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
 use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
-use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
 
 // Route::redirect('/', '/login');
 Route::get('/', [LandingController::class, 'index'])->name('welcome');
@@ -62,7 +61,7 @@ Route::prefix('dashboard')
     ->middleware(['auth'])
     ->group(function () {
 
-      Route::get('/notification', function () {
+        Route::get('/notification', function () {
             return view('notifications.index');
         })->name('data-notification');
         // Users
@@ -117,7 +116,15 @@ Route::prefix('dashboard')
         Route::get('/bookings/events', [BookingController::class, 'events'])
             ->middleware('permission:bookings.view')
             ->name('schedule.list');
-      
+
+        // Bookings (Export dari modal) — daftarkan sebelum /bookings/{booking}.
+        Route::post('/bookings/export', [BookingController::class, 'export'])
+            ->middleware('permission:bookings.view')
+            ->name('booking.export');
+        Route::get('/bookings/print', [BookingController::class, 'print'])
+            ->middleware('permission:bookings.view')
+            ->name('booking.print');
+
         // Bookings (Management) — detail, approve & serah terima
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')
@@ -186,6 +193,20 @@ Route::prefix('dashboard')
             ->middleware('permission:schedule.delete')
             ->name('schedule.destroy');
 
+        // Schedule (Export/Import dari modal)
+        Route::post('/schedules/export', [ScheduleController::class, 'export'])
+            ->middleware('permission:schedule.view')
+            ->name('schedule.export');
+        Route::get('/schedules/template', [ScheduleController::class, 'template'])
+            ->middleware('permission:schedule.view')
+            ->name('schedule.template');
+        Route::post('/schedules/import', [ScheduleController::class, 'import'])
+            ->middleware('permission:schedule.create')
+            ->name('schedule.import');
+        Route::get('/schedules/print', [ScheduleController::class, 'print'])
+            ->middleware('permission:schedule.view')
+            ->name('schedule.print');
+
         // Inventory
         Route::get('/inventories', [InventoryController::class, 'index'])
             ->middleware('permission:inventories.view')
@@ -227,6 +248,21 @@ Route::prefix('dashboard')
         Route::post('/supplies', [ManagementSupplyController::class, 'store'])
             ->middleware('permission:supplies.create')
             ->name('supplie.store');
+
+        // Supply & Supply Request (Export dari modal) — sebelum route show.
+        Route::post('/supplies/export', [ManagementSupplyController::class, 'exportSupplies'])
+            ->middleware('permission:supplies.view')
+            ->name('supplie.export');
+        Route::get('/supplies/print', [ManagementSupplyController::class, 'printSupplies'])
+            ->middleware('permission:supplies.view')
+            ->name('supplie.print');
+        Route::post('/supply-requests/export', [ManagementSupplyController::class, 'exportRequests'])
+            ->middleware('permission:supplies.view')
+            ->name('supply-request.export');
+        Route::get('/supply-requests/print', [ManagementSupplyController::class, 'printRequests'])
+            ->middleware('permission:supplies.view')
+            ->name('supply-request.print');
+
         Route::get('/supplies/{supply}', [ManagementSupplyController::class, 'show'])
             ->middleware('permission:supplies.view')
             ->name('supplie.show');
@@ -305,6 +341,21 @@ Route::prefix('dashboard')
         Route::post('/rooms', [RoomController::class, 'store'])
             ->middleware('permission:rooms.create')
             ->name('rooms.store');
+
+        // Room (Export/Import dari modal) — daftarkan sebelum /rooms/{room}.
+        Route::post('/rooms/export', [RoomController::class, 'export'])
+            ->middleware('permission:rooms.view')
+            ->name('room.export');
+        Route::get('/rooms/template', [RoomController::class, 'template'])
+            ->middleware('permission:rooms.view')
+            ->name('room.template');
+        Route::post('/rooms/import', [RoomController::class, 'import'])
+            ->middleware('permission:rooms.create')
+            ->name('room.import');
+        Route::get('/rooms/print', [RoomController::class, 'print'])
+            ->middleware('permission:rooms.view')
+            ->name('room.print');
+
         // Harus didaftarkan sebelum /rooms/{room} agar tidak ditangkap route show.
         Route::get('/rooms/preview-code', [RoomController::class, 'previewCode'])
             ->middleware('permission:rooms.view,rooms.create,rooms.edit')

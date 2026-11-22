@@ -1,5 +1,5 @@
 <aside id="app-sidebar"
-    class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-50 flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
+    class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-[45] flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-h-0 flex-1">
       
         <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">

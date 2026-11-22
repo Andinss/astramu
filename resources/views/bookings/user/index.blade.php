@@ -4,7 +4,7 @@
         description="Ajukan dan pantau peminjaman ruangan, gedung, serta barang untuk kegiatan Anda."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Peminjaman Saya']]">
         <a href="{{ route('my-booking.create') }}"
-            class="px-4 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
+            class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]">
             <i class="ri-add-line text-[18px]"></i>
             <span>Tambah Peminjaman</span>
         </a>
@@ -119,7 +119,7 @@
                             @foreach ($studyPrograms as $prodiOption)
                                 <option value="{{ $prodiOption->code }}" data-label="{{ $prodiOption->name }}"
                                     @selected($prodiFilter?->code === $prodiOption->code)>
-                                    {{ $prodiOption->name }}
+                                    {{ $prodiOption->name }} | {{$prodiOption->semester}}
                                 </option>
                             @endforeach
                         </select>
@@ -128,28 +128,7 @@
                     </div>
                 </div>
 
-                <!-- Legend warna: jadwal (per program studi, pastel) + status booking (solid) -->
-                <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600">
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-blue-100 border border-blue-500"></span>Jadwal Kuliah
-                        <span class="text-slate-400 font-normal">(per program studi)</span>
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-amber-600"></span>Pending
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Disetujui
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-emerald-600"></span>Selesai
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-red-600"></span>Ditolak
-                    </span>
-                    <span class="flex items-center gap-1.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-slate-500"></span>Dibatalkan
-                    </span>
-                </div>
+              
             </div>
         </div>
 
@@ -167,14 +146,6 @@
                 </span>
             </div>
 
-            {{-- Tanpa data-labels: jadwal memakai label bawaan (Mata Kuliah/
-                 Program Studi/…); event booking membawa labelnya sendiri lewat
-                 extendedProps.labels dari server.
-
-                 data-period: uuid tahun ajaran terpilih, atau sentinel
-                 "all" (Semua Tahun Ajaran) — server hanya memfilter bila
-                 nilainya uuid valid. data-prodi: kode program studi
-                 terpilih (kosong = semua). --}}
             <div id="booking-calendar" data-url="{{ route('my-booking.events') }}"
                 data-period="{{ $periodFilter?->id ?? 'all' }}" data-prodi="{{ $prodiFilter?->code }}"
                 data-slot-min="{{ $slotMinTime }}" data-slot-max="{{ $slotMaxTime }}"></div>
@@ -248,7 +219,7 @@
 
                     <!-- Tanggal -->
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
-                        {{ $booking->date?->format('d M Y') ?? '-' }}
+                        {{ $booking->datesLabel() }}
                     </td>
 
                     <!-- Waktu -->

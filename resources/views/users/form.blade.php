@@ -2,7 +2,6 @@
 @php
     $formUser = $user ?? null;
     $isEdit = (bool) $user;
-
     $statusValue = old('is_active', $user?->is_active ? 'true' : 'false');
 @endphp
 
@@ -74,10 +73,10 @@
                     <div class="relative">
                         <input
                             class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('username') border-red-400 @enderror"
-                            id="username" name="username" type="text" required
+                            id="username" name="username" type="text" required readonly
                             placeholder="Contoh: ahmad.fauzi"
                             value="{{ old('username', $formUser?->username) }}">
-                        <i class="ri-at-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <i class="ri-id-card-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                     </div>
                     @error('username')
                         <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -228,3 +227,25 @@
             </div>
         </div>
     </form>
+
+    @push('scripts')
+        <script>
+            // Username otomatis ikut sama dengan Kode User — tidak bisa di
+            // ketik. Saat Kode User berubah, Username ikut sama.
+            (() => {
+                const kodeUserInput = document.getElementById('kodeUser');
+                const usernameInput = document.getElementById('username');
+
+                if (! kodeUserInput || ! usernameInput) return;
+
+                const syncUsername = () => {
+                    usernameInput.value = kodeUserInput.value.trim();
+                };
+
+                kodeUserInput.addEventListener('input', syncUsername);
+
+                // Sinkron awal supaya username ikut isi kode_user.
+                syncUsername();
+            })();
+        </script>
+    @endpush

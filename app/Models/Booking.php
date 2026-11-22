@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 
 class Booking extends Model
@@ -23,6 +24,7 @@ class Booking extends Model
 
     protected $casts = [
         'date'       => 'date',
+        'dates'      => 'array',
         'start_time' => 'string',
         'end_time'   => 'string',
     ];
@@ -78,11 +80,11 @@ class Booking extends Model
     public function statusLabel(): string
     {
         return match ($this->status) {
-            'pending'   => 'Pending',
-            'approved'  => 'Approved',
-            'rejected'  => 'Rejected',
-            'cancelled' => 'Cancelled',
-            'completed' => 'Completed',
+            'pending'   => 'Menunggu',
+            'approved'  => 'Disetujui',
+            'rejected'  => 'Ditolak',
+            'cancelled' => 'Dibatalkan',
+            'completed' => 'Selesai',
             default     => ucfirst((string) $this->status),
         };
     }
@@ -100,5 +102,68 @@ class Booking extends Model
             'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
             default     => 'bg-slate-100 text-slate-600 border-slate-200',
         };
+    }
+
+    /**
+     * Tanggal-tanggal yang dipilih untuk peminjaman (urut ascending).
+     */
+    public function selectedDates(): array
+    {
+        $raw = array_filter((array) ($this->dates ?? []), fn ($d) => $d !== null && $d !== '');
+        $dates = array_map(fn ($d) => Carbon::parse($d)->startOfDay(), $raw);
+        $dates = array_values($dates);
+
+        if ($dates === [] && $this->date) {
+            $dates = [$this->date->copy()->startOfDay()];
+        }
+
+        usort($dates, fn ($a, $b) => $a->getTimestamp() <=> $b->getTimestamp());
+
+        return $dates;
+    }
+
+    /**
+     * Apakah ada salah satu tanggal yang dipilih dalam rentang?
+     */
+    public function hasSelectedDateInRange(Carbon $from, Carbon $to): bool
+    {
+        foreach ($this->selectedDates() as $date) {
+            if ($date->between($from, $to, true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Label tanggal untuk tampilan, mis. "23 – 25 Oktober 2026 (3 hari)".
+     */
+    public function datesLabel(): string
+    {
+        $dates = $this->selectedDates();
+
+        if ($dates === []) {
+            return $this->date?->format('d F Y') ?? '-';
+        }
+
+        if (count($dates) === 1) {
+            return $dates[0]->format('d F Y');
+        }
+
+        $count = count($dates);
+        $first = $dates[0];
+        $last = $dates[$count - 1];
+        $isContiguous = (int) $first->diffInDays($last) === $count - 1;
+
+        if (! $isContiguous) {
+            return implode(', ', array_map(fn ($d) => $d->format('d F'), $dates)) . ' (' . $count . ' hari)';
+        }
+
+        if ($first->format('Ym') === $last->format('Ym')) {
+            return $first->format('d') . ' – ' . $last->format('d F Y') . ' (' . $count . ' hari)';
+        }
+
+        return $first->format('d F Y') . ' – ' . $last->format('d F Y') . ' (' . $count . ' hari)';
     }
 }

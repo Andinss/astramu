@@ -40,11 +40,7 @@ class InventoryController extends Controller
         return view('inventories.show', compact('inventory'));
     }
 
-    /**
-     * Generate gambar QR (SVG) untuk inventaris.
-     * File dibuat sekali saja — endpoint ini hanya mengembalikan
-     * file yang sudah tersimpan pada panggilan berikutnya.
-     */
+    
     public function generateQr(Inventory $inventory)
     {
         $inventory->generateQrFile();
@@ -55,11 +51,7 @@ class InventoryController extends Controller
         ]);
     }
 
-    /**
-     * Halaman cetak QR — dibuka lewat tombol "Cetak QR" (onclick _blank).
-     * PDF dibuat lewat dialog cetak browser (Ctrl+P / Save as PDF),
-     * tanpa library PDF terpisah.
-     */
+
     public function printQr(Inventory $inventory)
     {
         $inventory->ensureQrToken();
@@ -68,13 +60,6 @@ class InventoryController extends Controller
         return view('inventories.qr-print', compact('inventory'));
     }
 
-    /**
-     * Tujuan saat token QR dipindai.
-     *
-     * TODO: ganti redirect di bawah ini dengan halaman tujuan final
-     * saat QR di-scan. Untuk sekarang redirect sementara ke detail
-     * inventaris supaya alurnya bisa diuji end-to-end.
-     */
     public function scanQr(string $token)
     {
         $inventory = Inventory::where('qr_token', $token)->firstOrFail();

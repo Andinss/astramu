@@ -74,9 +74,7 @@ class BookingController extends Controller
             ->all();
 
         $initialBookingEvents = $bookings
-            ->filter(fn (Booking $booking) => $booking->date
-                && $booking->date->gte($weekStart)
-                && $booking->date->lte($weekEnd)
+            ->filter(fn (Booking $booking) => $booking->hasSelectedDateInRange($weekStart, $weekEnd)
                 && in_array($booking->status, ['pending', 'approved', 'completed'], true))
             ->map(fn (Booking $booking) => $this->toCalendarEvent($booking))
             ->values()
@@ -158,8 +156,8 @@ class BookingController extends Controller
         $bookings = Booking::with(['unit', 'rooms.room', 'items.inventory'])
             ->where('user_id', Auth::id())
             ->whereNotIn('status', ['rejected', 'cancelled'])
-            ->whereBetween('date', [$from->toDateString(), $until->toDateString()])
-            ->get();
+            ->get()
+            ->filter(fn (Booking $booking) => $booking->hasSelectedDateInRange($from, $until));
 
         $bookingEvents = $bookings
             ->map(fn (Booking $booking) => $this->toCalendarEvent($booking))
@@ -207,11 +205,14 @@ class BookingController extends Controller
             $validated = $request->validate($this->rules());
 
             DB::transaction(function () use ($request, $validated) {
+                $dates = $this->normalizeDates($validated['dates']);
+
                 $booking = Booking::create([
                     'user_id'       => $request->user()->id,
                     'unit_id'       => $validated['unit_id'],
                     'activity_name' => $validated['activity_name'],
-                    'date'          => $validated['date'],
+                    'date'          => $dates->first(),
+                    'dates'         => $dates->toArray(),
                     'participants'  => $validated['participants'],
                     'start_time'    => $validated['start_time'],
                     'end_time'      => $validated['end_time'],
@@ -263,10 +264,13 @@ class BookingController extends Controller
             $validated = $request->validate($this->rules());
 
             DB::transaction(function () use ($booking, $validated) {
+                $dates = $this->normalizeDates($validated['dates']);
+
                 $booking->update([
                     'unit_id'       => $validated['unit_id'],
                     'activity_name' => $validated['activity_name'],
-                    'date'          => $validated['date'],
+                    'date'          => $dates->first(),
+                    'dates'         => $dates->toArray(),
                     'participants'  => $validated['participants'],
                     'start_time'    => $validated['start_time'],
                     'end_time'      => $validated['end_time'],
@@ -344,7 +348,11 @@ class BookingController extends Controller
      */
     private function toCalendarEvent(Booking $booking): array
     {
-        $date = $booking->date->format('Y-m-d');
+        $dates = $booking->selectedDates();
+        $startDate = $dates[0] ?? $booking->date;
+        $endDate = $dates[count($dates) - 1] ?? $startDate;
+
+        $date = $startDate->format('Y-m-d');
         $start = substr((string) $booking->start_time, 0, 5);
         $end = substr((string) $booking->end_time, 0, 5);
 
@@ -374,7 +382,7 @@ class BookingController extends Controller
             'id'              => $booking->id,
             'title'           => $booking->activity_name,
             'start'           => $date . 'T' . $start . ':00',
-            'end'             => $date . 'T' . $end . ':00',
+            'end'             => $endDate->format('Y-m-d') . 'T' . $end . ':00',
             'backgroundColor' => $colors['bg'],
             'textColor'       => $colors['fg'],
             'borderColor'     => $colors['border'],
@@ -383,8 +391,9 @@ class BookingController extends Controller
                 'unit'         => $booking->unit?->name,
                 'room'         => $summary !== '' ? $summary : '-',
                 'extra'        => $booking->statusLabel(),
-                'day'          => $booking->date->translatedFormat('l'),
+                'day'          => $startDate->translatedFormat('l'),
                 'time'         => $start . ' – ' . $end,
+                'days'         => count($dates),
                 // Label baris khusus booking — menimpa label halaman
                 // supaya kalender yang mencampur jadwal kuliah + booking
                 // tetap menampilkan label yang benar per jenis event.
@@ -407,7 +416,8 @@ class BookingController extends Controller
         return [
             'unit_id'                => 'required|exists:units,id',
             'activity_name'          => 'required|string|max:255',
-            'date'                   => 'required|date|after_or_equal:today',
+            'dates'                  => 'required|array|min:1',
+            'dates.*'                => 'required|date|after_or_equal:today',
             'participants'           => 'required|integer|min:1',
             'start_time'             => 'required|date_format:H:i',
             'end_time'               => 'required|date_format:H:i|after:start_time',
@@ -458,32 +468,50 @@ class BookingController extends Controller
         $booking->rooms()->delete();
         $booking->items()->delete();
 
-        $date = $validated['date'];
+        $dates = $this->normalizeDates($validated['dates']);
         $start = $validated['start_time'];
         $end = $validated['end_time'];
 
+        // Satu baris booking_rooms / booking_item per (ruangan/barang × tanggal),
+        // sehingga Serah Terima & Pengembalian per hari berjalan independen.
         if (in_array($validated['booking_mode'], ['room', 'both'], true)) {
-            $booking->rooms()->create([
-                'room_id'    => $validated['room_id'],
-                'date'       => $date,
-                'time_start' => $start,
-                'time_end'   => $end,
-            ]);
+            foreach ($dates as $date) {
+                $booking->rooms()->create([
+                    'room_id'    => $validated['room_id'],
+                    'date'       => $date,
+                    'time_start' => $start,
+                    'time_end'   => $end,
+                ]);
+            }
         }
 
         if (in_array($validated['booking_mode'], ['item', 'both'], true)) {
             $quantities = $validated['inventory_quantities'] ?? [];
 
             foreach ($validated['inventory_ids'] ?? [] as $inventoryId) {
-                $booking->items()->create([
-                    'inventory_id' => $inventoryId,
-                    'quantity'     => (int) ($quantities[$inventoryId] ?? 1),
-                    'date'         => $date,
-                    'time_start'   => $start,
-                    'time_end'     => $end,
-                ]);
+                foreach ($dates as $date) {
+                    $booking->items()->create([
+                        'inventory_id' => $inventoryId,
+                        'quantity'     => (int) ($quantities[$inventoryId] ?? 1),
+                        'date'         => $date,
+                        'time_start'   => $start,
+                        'time_end'     => $end,
+                    ]);
+                }
             }
         }
+    }
+
+    /**
+     * Normalisasi daftar tanggal: parse, dedupe, urut naik (ascending).
+     */
+    private function normalizeDates(array $dates): \Illuminate\Support\Collection
+    {
+        return collect($dates)
+            ->map(fn ($d) => Carbon::parse($d)->toDateString())
+            ->unique()
+            ->sort()
+            ->values();
     }
 
     /**

@@ -1,6 +1,16 @@
 @php
     $formArchive = $archive ?? null;
     $isEdit = (bool) $formArchive;
+
+    // Opsi Tipe Surat
+    $typeOptions = [
+        'SK' => 'Surat Keputusan (SK)',
+        'Usulan' => 'Usulan',
+        'Pengadaan' => 'Pengadaan',
+        'PCM' => 'PCM',
+        'Ujian/Skripsi' => 'Ujian / Skripsi',
+        'Legalitas' => 'Legalitas & Perijinan',
+    ];
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -58,6 +68,31 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Tanggal surat diarsipkan.</span>
+                @enderror
+            </div>
+
+            <!-- Tipe Surat (Full Width) -->
+            <div class="md:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="letterType">
+                    Tipe Surat <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('letter_type') border-red-400 @enderror"
+                        id="letterType" name="letter_type" required>
+                        <option value="" disabled @selected(!old('letter_type', $formArchive?->letter_type))>-- Pilih Tipe Surat --</option>
+                        @foreach ($typeOptions as $value => $label)
+                            <option value="{{ $value }}" @selected(old('letter_type', $formArchive?->letter_type) === $value)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                   
+                </div>
+                @error('letter_type')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @else
+                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih kategori tipe surat.</span>
                 @enderror
             </div>
 

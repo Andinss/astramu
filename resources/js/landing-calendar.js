@@ -13,54 +13,23 @@ import 'fullcalendar/themes/breezy/palettes/indigo.css';
 import '../css/schedule-calendar.css';
 
 // Konten event & tooltip dipakai bersama dengan kalender dashboard,
-// supaya tampilan landing benar-benar sama (bukan tiruan).
+// supaya tampilan landing benar-benar sama (bukan tiruan), tanpa ikut
+// memuat/menjalankan inisialisasi kalender dashboard.
 import {
     renderEventContent,
     attachEventTooltip,
     detachEventTooltip,
-} from './schedule-calendar';
+} from './calendar-event-ui';
 
-/* ------------------------------------------------------------------
-   Kalender landing — tampil-saja, memakai FullCalendar v7 + theme
-   "breezy" yang sama dengan dashboard.
 
-   Kontrak markup:
-     <div id="landing-calendar" data-url="route landing.schedule"></div>
-     <span id="landing-cal-count">   → "Tahun Ajaran · N jadwal"
-     <div id="landing-cal-legend">   → legenda warna per program studi
-     <select id="landing-cal-prodi"> → filter program studi; opsi sudah
-          dirender server (nama + semester, nilai = kode prodi), penyaringan
-          di klien
-
-   Jadwal diambil dari endpoint PUBLIK `landing.schedule` (bukan endpoint
-   dashboard yang butuh login) per rentang tampil, lalu di-cache di memori
-   supaya pindah minggu/bulan tidak request ulang. Data yang datang sudah
-   event bertanggal konkret dari Schedule::calendarEvents().
-   Endpoint hanya mengembalikan jadwal periode akademik yang sedang aktif.
------------------------------------------------------------------- */
 
 const MAX_LEGEND_ITEMS = 6;
-
-/** Cache event per rentang tampil. */
 const eventCache = new Map();
-
-/** Kalender-nya dibuat di initLandingCalendar(); dipakai untuk setOption slot. */
 let calendar = null;
-
-/** Rentang jam sudah disetel dari data server? (cukup sekali). */
 let slotRangeApplied = false;
-
-/**
- * Filter program studi — murni di sisi klien: event yang tidak cocok hanya
- * disembunyikan (`display: 'none'`), jadi tidak ada reload halaman dan tidak
- * ada request ulang saat pilihan diganti.
- */
 let prodiFilter = '';
-
-/** Dropdown filter prodi — instance SlimSelect, dibuat di initProdiFilter(). */
 let prodiSlim = null;
 
-/** Apakah satu event lolos filter prodi aktif? (dicocokkan lewat kode prodi) */
 function matchesProdi(event) {
     if (! prodiFilter) {
         return true;
@@ -69,16 +38,11 @@ function matchesProdi(event) {
     return (event.extendedProps?.prodi_code || '') === prodiFilter;
 }
 
-/**
- * Event landing selalu ditampilkan versi kompak (tanpa label baris) karena
- * ruangnya lebih sempit daripada kalender dashboard, plus `display` sesuai
- * filter prodi aktif.
- */
+
 function prepare(event) {
     return {
         ...event,
         display: matchesProdi(event) ? 'auto' : 'none',
-        extendedProps: { ...(event.extendedProps || {}), compact: true },
     };
 }
 
@@ -86,10 +50,7 @@ function prodiSelect() {
     return document.getElementById('landing-cal-prodi');
 }
 
-/**
- * Opsi prodi sudah dirender server (nama + semester prodi), jadi tidak perlu
- * dibangun ulang dari event. Filter tetap murni di sisi klien.
- */
+
 function setProdiOptionsState() {
     if (! prodiSlim) return;
 
@@ -100,7 +61,7 @@ function setProdiOptionsState() {
     }
 }
 
-/** Sembunyikan/tampilkan event yang sudah ada di kalender tanpa fetch ulang. */
+
 function applyProdiFilter(value) {
     prodiFilter = value || '';
 
@@ -134,7 +95,7 @@ function initProdiFilter() {
     setProdiOptionsState();
 }
 
-/** Judul kecil di atas kalender: periode aktif + jumlah jadwal. */
+
 function renderSummary(payload) {
     const countEl = document.getElementById('landing-cal-count');
 
@@ -149,11 +110,6 @@ function renderSummary(payload) {
         : 'Belum ada periode aktif';
 }
 
-/**
- * Legenda warna program studi, diambil dari event yang sedang tampil
- * (warnanya dikirim server per event, jadi tidak perlu palet kedua di sisi
- * klien). Dibatasi MAX_LEGEND_ITEMS agar kartu tidak memanjang ke bawah.
- */
 function renderLegend(events) {
     const holder = document.getElementById('landing-cal-legend');
 
@@ -169,7 +125,7 @@ function renderLegend(events) {
             return;
         }
 
-        // Kunci per kode prodi: dua prodi boleh bernama sama (beda semester).
+   
         const key = props.prodi_code || name;
 
         if (seen.has(key)) {
@@ -186,7 +142,6 @@ function renderLegend(events) {
 
     const entries = [...seen.values()];
 
-    // Nama prodi yang muncul lebih dari sekali dibedakan dengan semester.
     const nameCounts = new Map();
 
     entries.forEach(({ name }) => nameCounts.set(name, (nameCounts.get(name) || 0) + 1));
@@ -223,7 +178,6 @@ function renderLegend(events) {
     holder.classList.toggle('hidden', chips.length === 0);
 }
 
-/** Lebar kolom jam mengikuti jadwal paling pagi / paling malam. */
 function applySlotRange(payload) {
     if (slotRangeApplied || ! calendar || ! payload.slotMinTime || ! payload.slotMaxTime) {
         return;
@@ -300,9 +254,6 @@ function initLandingCalendar() {
             listPlugin,
             breezyThemePlugin,
         ],
-        // Selalu tampilan minggu, termasuk di layar kecil: kolom hari
-        // dilebarkan lalu kartunya di-scroll horizontal (lihat
-        // .landing-cal-holder di public/asset/css/landing.css).
         initialView: 'timeGridWeek',
         headerToolbar: {
             left: 'prev,next today',
