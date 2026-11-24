@@ -193,6 +193,64 @@ class BookingController extends Controller
     }
 
     /**
+     * Tandai peminjaman selesai — admin memeriksa dulu bukti pengembalian.
+     */
+    public function complete(Request $request, Booking $booking)
+    {
+        try {
+            if ($booking->status !== 'approved') {
+                ToastMagic::error('Gagal', 'Hanya pengajuan berstatus Disetujui yang dapat ditandai selesai.');
+
+                return redirect()->route('booking.show', $booking);
+            }
+
+            $request->validate([
+                'verified' => 'required|accepted',
+            ], [
+                'verified.required' => 'Centang dulu pernyataan pemeriksaan bukti pengembalian.',
+                'verified.accepted' => 'Centang dulu pernyataan pemeriksaan bukti pengembalian.',
+            ]);
+
+            $total = $booking->rooms()->count() + $booking->items()->count();
+
+            $verified = $booking->rooms()
+                    ->whereNotNull('returned_at')
+                    ->whereNotNull('return_image')
+                    ->count()
+                + $booking->items()
+                    ->whereNotNull('returned_at')
+                    ->whereNotNull('return_image')
+                    ->count();
+
+            if ($total === 0 || $verified !== $total) {
+                $missing = max(0, $total - $verified);
+
+                ToastMagic::error(
+                    'Belum Bisa Selesai',
+                    'Masih ada '.$missing.' baris yang belum memiliki bukti pengembalian. Periksa dulu buktinya.'
+                );
+
+                return redirect()->route('booking.show', $booking);
+            }
+
+            $booking->update(['status' => 'completed']);
+
+            ToastMagic::success('Berhasil', 'Peminjaman "'.$booking->booking_code.'" ditandai selesai.');
+
+            return redirect()->route('booking.show', $booking);
+        } catch (ValidationException $e) {
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', $message);
+
+            return back()->withErrors($e->validator)->withInput();
+        } catch (\Exception $e) {
+            ToastMagic::error('Error', 'Gagal menandai selesai! '.$e->getMessage());
+
+            return back();
+        }
+    }
+
+    /**
      * Serah terima ruangan — unggah foto bukti serah terima.
      */
     public function handoverRoom(Request $request, BookingRoom $bookingRoom)
@@ -223,17 +281,21 @@ class BookingController extends Controller
      */
     private function processHandover(Request $request, BookingRoom|BookingInventory $detail, string $redirect, string $successMessage)
     {
+        $json = fn (string $message, int $status = 422) => response()->json(['ok' => false, 'message' => $message], $status);
+
         try {
             if ($detail->booking->status !== 'approved') {
-                ToastMagic::error('Gagal', 'Serah terima hanya dapat dilakukan pada pengajuan yang sudah disetujui.');
+                $message = 'Serah terima hanya dapat dilakukan pada pengajuan yang sudah disetujui.';
+                ToastMagic::error('Gagal', $message);
 
-                return redirect()->to($redirect);
+                return $request->expectsJson() ? $json($message) : redirect()->to($redirect);
             }
 
             if ($detail->isHandedOver()) {
-                ToastMagic::error('Gagal', 'Baris ini sudah pernah diserahkan.');
+                $message = 'Baris ini sudah pernah diserahkan.';
+                ToastMagic::error('Gagal', $message);
 
-                return redirect()->to($redirect);
+                return $request->expectsJson() ? $json($message) : redirect()->to($redirect);
             }
 
             $validatedData = $request->validate([
@@ -255,14 +317,49 @@ class BookingController extends Controller
 
             ToastMagic::success('Berhasil', $successMessage);
 
+            if ($request->expectsJson()) {
+                $detail->refresh();
+                $isRoom = $detail instanceof BookingRoom;
+                $detail->load($isRoom ? 'room' : 'inventory');
+
+                $label = $isRoom ? ($detail->room?->name ?? 'Ruangan') : ($detail->inventory?->name ?? 'Barang');
+                $sub = $isRoom
+                    ? ($detail->room?->code ?? '-')
+                    : (($detail->inventory?->code ?? '-').' • Qty: '.$detail->quantity);
+
+                return response()->json([
+                    'ok'      => true,
+                    'message' => $successMessage,
+                    'html'    => view('bookings.management.partials.handover-detail', [
+                        'row'    => $detail,
+                        'isRoom' => $isRoom,
+                        'label'  => $label,
+                        'sub'    => $sub,
+                    ])->render(),
+                ]);
+            }
+
             return redirect()->to($redirect);
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
             ToastMagic::error('Validasi Gagal', $message);
 
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok'      => false,
+                    'message' => $message,
+                    'errors'  => $e->validator->errors(),
+                ], 422);
+            }
+
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyimpan data serah terima! '.$e->getMessage());
+            $message = 'Gagal menyimpan data serah terima! '.$e->getMessage();
+            ToastMagic::error('Error', $message);
+
+            if ($request->expectsJson()) {
+                return $json($message, 500);
+            }
 
             return back();
         }

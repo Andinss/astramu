@@ -20,6 +20,7 @@ import {
 } from './calendar-event-ui';
 
 let calendar = null;
+let calendarMode = 'jadwal';
 
 const eventCache = new Map();
 
@@ -60,43 +61,41 @@ function renderSummary(payload) {
 
     if (!summary) return;
 
+    const setText = (name, text) => {
+        const el = summary.querySelector(`[data-summary="${name}"]`);
+        if (el) el.textContent = text;
+    };
+    const setHidden = (name, hidden) => {
+        const el = summary.querySelector(`[data-summary="${name}"]`);
+        if (el) el.hidden = hidden;
+    };
+
+    const isPeminjaman = calendarMode === 'peminjaman';
+
     const periodOption = filterOption('period');
-    const periodEl = summary.querySelector('[data-summary="period"]');
-
-    if (periodEl && periodOption) {
-        periodEl.textContent = optionLabel(periodOption);
-    }
-
-    const activeEl = summary.querySelector('[data-summary="active"]');
-
-    if (activeEl && periodOption) {
-        activeEl.hidden = periodOption.dataset.active !== '1';
-    }
-
-    const periodLine = summary.querySelector('[data-summary="period-line"]');
-
-    if (periodLine) {
-        periodLine.hidden = !periodOption || !periodOption.value || periodOption.value === 'all';
-    }
-
     const prodiOption = filterOption('prodi');
-    const prodiLabel = prodiOption && prodiOption.value ? optionLabel(prodiOption) : '';
-    const prodiEl = summary.querySelector('[data-summary="prodi"]');
+    const unitOption = filterOption('unit');
 
-    if (prodiEl) {
-        prodiEl.textContent = prodiLabel;
+    setText('mode-text', isPeminjaman ? 'Seluruh peminjaman (semua unit)' : 'Jadwal mata kuliah');
+
+    if (!isPeminjaman) {
+        if (periodOption) setText('period', optionLabel(periodOption));
+        if (prodiOption) setText('prodi', prodiOption.value ? optionLabel(prodiOption) : '');
+    } else {
+        setText('unit', unitOption && unitOption.value ? optionLabel(unitOption) : 'Semua Unit');
     }
 
-    const prodiLine = summary.querySelector('[data-summary="prodi-line"]');
-
-    if (prodiLine) {
-        prodiLine.hidden = prodiLabel === '';
-    }
+    setHidden(
+        'period-line',
+        isPeminjaman || !periodOption || !periodOption.value || periodOption.value === 'all'
+    );
+    setHidden('prodi-line', isPeminjaman || !prodiOption || !prodiOption.value);
+    setHidden('unit-line', !isPeminjaman);
 
     const countEl = summary.querySelector('[data-summary="count"]');
 
     if (countEl && payload.count !== undefined) {
-        countEl.textContent = `· ${payload.count} jadwal`;
+        countEl.textContent = `· ${payload.count} ${isPeminjaman ? 'peminjaman' : 'jadwal'}`;
     }
 }
 
@@ -129,16 +128,71 @@ function initCalendarFilters() {
     });
 }
 
+/** Ganti mode Jadwal / Peminjaman tanpa reload halaman. */
+function applyCalendarModeUi() {
+    document.querySelectorAll('[data-calendar-mode]').forEach((button) => {
+        const active = button.dataset.calendarMode === calendarMode;
+
+        button.classList.toggle('text-blue-700', active);
+        button.classList.toggle('bg-white', active);
+        button.classList.toggle('shadow-sm', active);
+        button.classList.toggle('font-semibold', active);
+        button.classList.toggle('text-slate-500', !active);
+        button.classList.toggle('font-medium', !active);
+        button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+
+    document.querySelectorAll('[data-filter-mode]').forEach((block) => {
+        block.hidden = block.dataset.filterMode !== calendarMode;
+    });
+
+    renderSummary({});
+}
+
+function initCalendarModeSwitch() {
+    const switcher = document.querySelector('[data-calendar-mode-switch]');
+    if (!switcher) {
+        return;
+    }
+
+    switcher.querySelectorAll('[data-calendar-mode]').forEach((button) => {
+        button.addEventListener('click', () => {
+            const next = button.dataset.calendarMode;
+            if (!next || next === calendarMode) {
+                return;
+            }
+
+            calendarMode = next;
+
+            const calendarEl = document.getElementById('booking-calendar');
+            if (calendarEl) {
+                calendarEl.dataset.mode = calendarMode;
+            }
+
+            applyCalendarModeUi();
+            eventCache.clear();
+
+            if (calendar) {
+                calendar.refetchEvents();
+            }
+        });
+    });
+
+    applyCalendarModeUi();
+}
+
 function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodiFallback) {
     const periodId = filterValue('period', periodFallback);
     const prodiCode = filterValue('prodi', prodiFallback);
+    const unitId = calendarMode === 'peminjaman' ? filterValue('unit', '') : '';
+    const mode = calendarMode;
 
-    if (!listUrl || !periodId) {
+    if (!listUrl || (mode === 'jadwal' && !periodId)) {
         success([]);
         return;
     }
 
-    const cacheKey = `${periodId}|${prodiCode}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
+    const cacheKey = `${mode}|${unitId}|${periodId}|${prodiCode}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
 
     if (eventCache.has(cacheKey)) {
         const cached = eventCache.get(cacheKey);
@@ -151,7 +205,8 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodi
     }
 
    
-    if (pendingInitialEvents) {
+    // Data render awal (dari server) hanya untuk mode Jadwal.
+    if (pendingInitialEvents && mode === 'jadwal') {
         const initial = pendingInitialEvents;
 
         pendingInitialEvents = null;
@@ -170,6 +225,8 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodi
             params: {
                 start: fetchInfo.startStr,
                 end: fetchInfo.endStr,
+                mode,
+                unit: unitId,
                 period: periodId,
                 prodi: prodiCode,
             },
@@ -197,6 +254,9 @@ function initScheduleCalendar() {
     const listUrl = calendarEl.getAttribute('data-url');
     const periodFallback = calendarEl.getAttribute('data-period') || '';
     const prodiFallback = calendarEl.getAttribute('data-prodi') || '';
+
+    calendarMode = calendarEl.getAttribute('data-mode') === 'peminjaman' ? 'peminjaman' : 'jadwal';
+    initCalendarModeSwitch();
 
     slotRange = {
         min: calendarEl.getAttribute('data-slot-min') || '07:00:00',
