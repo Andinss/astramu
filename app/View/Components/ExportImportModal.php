@@ -17,6 +17,8 @@ class ExportImportModal extends Component
         public string $id = 'modal-export-import',
         public ?string $printAction = null,
         public bool $uiOnly = false,
+        public bool $canExport = true,
+        public bool $canImport = true,
     ) {}
 
     /**

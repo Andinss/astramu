@@ -137,6 +137,12 @@ class Permission extends Model
         'edit' => 'Ubah',
         'delete' => 'Hapus',
         'approve' => 'Approve',
+        'update' => 'Tindak Lanjut',
+        'approve-step-1' => 'ACC Tahap 1',
+        'approve-step-2' => 'ACC Tahap 2',
+        'retrieve' => 'Verifikasi Pengambilan',
+        'export' => 'Export',
+        'import' => 'Import',
     ];
 
     public function roles()
@@ -152,7 +158,7 @@ class Permission extends Model
         return self::MODULE_META[$module] ?? [
             'label' => ucfirst(str_replace(['-', '_'], ' ', $module)),
             'icon' => 'ri-apps-2-line',
-            'description' => 'Modul ' . $module,
+            'description' => 'Modul '.$module,
         ];
     }
 
@@ -179,6 +185,15 @@ class Permission extends Model
 
         $order = array_flip(array_keys(self::ACTION_LABELS));
 
+        // Nama permission berformat "{module}.{action}", sedangkan kolom
+        // `action` berformat "{action}_{module}". Untuk label & urutan kita
+        // butuh aksi pendeknya saja (mis. "export", "view").
+        $actionKey = static function (Permission $permission): string {
+            $parts = explode('.', $permission->name, 2);
+
+            return $parts[1] ?? $permission->action;
+        };
+
         $grouped = [];
 
         foreach (array_keys(self::MODULE_META) as $module) {
@@ -201,11 +216,11 @@ class Permission extends Model
             }
 
             $actions = collect($rows)
-                ->sortBy(fn ($p) => $order[$p->action] ?? 999)
+                ->sortBy(fn ($p) => $order[$actionKey($p)] ?? 999)
                 ->map(fn ($p) => [
                     'name' => $p->name,
-                    'action' => $p->action,
-                    'label' => self::actionLabel($p->action),
+                    'action' => $actionKey($p),
+                    'label' => self::actionLabel($actionKey($p)),
                 ])
                 ->values()
                 ->all();

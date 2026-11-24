@@ -129,6 +129,9 @@
                 </div>
                 <div class="flex flex-col text-left hidden sm:flex">
                     <span class="text-sm font-semibold text-slate-800 leading-tight"> {{ auth()->user()->name }}</span>
+                    <span class="text-xs font-semibold text-slate-500 leading-tight">
+                        {{ auth()->user()->username }}
+                    </span>
                 </div>
                 <i class="ri-arrow-down-s-line text-slate-400 text-[18px]"></i>
             </button>

@@ -21,22 +21,22 @@ class PermissionSeeder extends Seeder
 
         $modules = [
             'dashboard' => ['label' => 'Dashboard', 'actions' => ['view']],
-            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'approve']],
+            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'approve', 'export', 'import']],
             'my-bookings' => ['label' => 'Peminjaman Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'schedule' => ['label' => 'Jadwal', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'schedule' => ['label' => 'Jadwal', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
+            'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
+            'supplies' => ['label' => 'Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
             'my-supplies' => ['label' => 'Persediaan Saya', 'actions' => ['view']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
             'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update']],
+            'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update', 'export', 'import']],
             'my-complaints' => ['label' => 'Pengaduan Saya', 'actions' => ['view', 'create', 'delete']],
-            'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete']],
+            'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
             'roles' => ['label' => 'Peran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'permissions' => ['label' => 'Izin', 'actions' => ['view', 'create', 'edit', 'delete']],
             'archives' => ['label' => 'Arsip Surat', 'actions' => ['view', 'create', 'edit', 'delete']],
-            'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'approve-step-1', 'approve-step-2', 'retrieve']],
+            'item-requests' => ['label' => 'Permintaan Barang', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'approve-step-1', 'approve-step-2', 'retrieve', 'export', 'import']],
             'my-item-requests' => ['label' => 'Pengajuan Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'academic-periods' => ['label' => 'Tahun Ajaran', 'actions' => ['view', 'create', 'edit', 'delete']],
             'study-programs' => ['label' => 'Program Studi', 'actions' => ['view', 'create', 'edit', 'delete']],
@@ -53,6 +53,8 @@ class PermissionSeeder extends Seeder
             'approve-step-1' => 'ACC Tahap 1',
             'approve-step-2' => 'ACC Tahap 2',
             'retrieve' => 'Verifikasi Pengambilan',
+            'export' => 'Export',
+            'import' => 'Import',
         ];
 
         $permissions = [];
@@ -61,10 +63,10 @@ class PermissionSeeder extends Seeder
             foreach ($config['actions'] as $action) {
                 $permissions[] = [
                     'id' => (string) Str::uuid(),
-                    'name' => $module . '.' . $action,
+                    'name' => $module.'.'.$action,
                     'module' => $module,
-                    'display_name' => $actionLabels[$action] . ' ' . $config['label'],
-                    'action' => $action . '_' . str_replace('-', '_', $module),
+                    'display_name' => $actionLabels[$action].' '.$config['label'],
+                    'action' => $action.'_'.str_replace('-', '_', $module),
                     'created_at' => $now,
                     'updated_at' => $now,
                 ];
@@ -81,7 +83,7 @@ class PermissionSeeder extends Seeder
         }
         $orphanBookingIds = DB::table('permissions')
             ->where('module', 'bookings')
-            ->whereNotIn('action', ['view_bookings', 'approve_bookings'])
+            ->whereNotIn('action', ['view_bookings', 'approve_bookings', 'export_bookings', 'import_bookings'])
             ->pluck('id');
 
         if ($orphanBookingIds->isNotEmpty()) {

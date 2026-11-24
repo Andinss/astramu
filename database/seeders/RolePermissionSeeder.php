@@ -59,6 +59,14 @@ class RolePermissionSeeder extends Seeder
                 $permissions = $permissionQuery->whereIn('module', $modules)->get();
             }
 
+            // Export/Import bersifat opt-in: jangan diberikan otomatis ke role.
+            // Admin mencentangnya manual di halaman Role sesuai kebutuhan.
+            $permissions = $permissions->reject(function ($permission) {
+                $action = Str::before($permission->action, '_');
+
+                return in_array($action, ['export', 'import'], true);
+            });
+
             // Terapkan pembatasan aksi per modul bila ada.
             $allowedActions = $moduleActionLimits[$roleName] ?? [];
 
@@ -73,7 +81,7 @@ class RolePermissionSeeder extends Seeder
                     // Permission DB memakai format aksi "view_item-requests"-style:
                     // {action}_{module_dengan_underscore}.
                     $allowedActionNames = array_map(
-                        fn ($action) => $action . '_' . str_replace('-', '_', $permission->module),
+                        fn ($action) => $action.'_'.str_replace('-', '_', $permission->module),
                         $limit,
                     );
 

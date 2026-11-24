@@ -119,10 +119,10 @@ Route::prefix('dashboard')
 
         // Bookings (Export dari modal) — daftarkan sebelum /bookings/{booking}.
         Route::post('/bookings/export', [BookingController::class, 'export'])
-            ->middleware('permission:bookings.view')
+            ->middleware('permission:bookings.export')
             ->name('booking.export');
         Route::get('/bookings/print', [BookingController::class, 'print'])
-            ->middleware('permission:bookings.view')
+            ->middleware('permission:bookings.export')
             ->name('booking.print');
 
         // Bookings (Management) — detail, approve & serah terima
@@ -132,6 +132,9 @@ Route::prefix('dashboard')
         Route::put('/bookings/{booking}/approve', [BookingController::class, 'approve'])
             ->middleware('permission:bookings.approve')
             ->name('booking.approve');
+        Route::put('/bookings/{booking}/complete', [BookingController::class, 'complete'])
+            ->middleware('permission:bookings.approve')
+            ->name('booking.complete');
         Route::put('/booking-rooms/{bookingRoom}/handover', [BookingController::class, 'handoverRoom'])
             ->middleware('permission:bookings.approve')
             ->name('booking-room.handover');
@@ -195,16 +198,16 @@ Route::prefix('dashboard')
 
         // Schedule (Export/Import dari modal)
         Route::post('/schedules/export', [ScheduleController::class, 'export'])
-            ->middleware('permission:schedule.view')
+            ->middleware('permission:schedule.export')
             ->name('schedule.export');
         Route::get('/schedules/template', [ScheduleController::class, 'template'])
-            ->middleware('permission:schedule.view')
+            ->middleware('permission:schedule.import')
             ->name('schedule.template');
         Route::post('/schedules/import', [ScheduleController::class, 'import'])
-            ->middleware('permission:schedule.create')
+            ->middleware('permission:schedule.import')
             ->name('schedule.import');
         Route::get('/schedules/print', [ScheduleController::class, 'print'])
-            ->middleware('permission:schedule.view')
+            ->middleware('permission:schedule.export')
             ->name('schedule.print');
 
         // Inventory
@@ -251,16 +254,16 @@ Route::prefix('dashboard')
 
         // Supply & Supply Request (Export dari modal) — sebelum route show.
         Route::post('/supplies/export', [ManagementSupplyController::class, 'exportSupplies'])
-            ->middleware('permission:supplies.view')
+            ->middleware('permission:supplies.export')
             ->name('supplie.export');
         Route::get('/supplies/print', [ManagementSupplyController::class, 'printSupplies'])
-            ->middleware('permission:supplies.view')
+            ->middleware('permission:supplies.export')
             ->name('supplie.print');
         Route::post('/supply-requests/export', [ManagementSupplyController::class, 'exportRequests'])
-            ->middleware('permission:supplies.view')
+            ->middleware('permission:supplies.export')
             ->name('supply-request.export');
         Route::get('/supply-requests/print', [ManagementSupplyController::class, 'printRequests'])
-            ->middleware('permission:supplies.view')
+            ->middleware('permission:supplies.export')
             ->name('supply-request.print');
 
         Route::get('/supplies/{supply}', [ManagementSupplyController::class, 'show'])
@@ -344,16 +347,16 @@ Route::prefix('dashboard')
 
         // Room (Export/Import dari modal) — daftarkan sebelum /rooms/{room}.
         Route::post('/rooms/export', [RoomController::class, 'export'])
-            ->middleware('permission:rooms.view')
+            ->middleware('permission:rooms.export')
             ->name('room.export');
         Route::get('/rooms/template', [RoomController::class, 'template'])
-            ->middleware('permission:rooms.view')
+            ->middleware('permission:rooms.import')
             ->name('room.template');
         Route::post('/rooms/import', [RoomController::class, 'import'])
-            ->middleware('permission:rooms.create')
+            ->middleware('permission:rooms.import')
             ->name('room.import');
         Route::get('/rooms/print', [RoomController::class, 'print'])
-            ->middleware('permission:rooms.view')
+            ->middleware('permission:rooms.export')
             ->name('room.print');
 
         // Harus didaftarkan sebelum /rooms/{room} agar tidak ditangkap route show.

@@ -10,10 +10,10 @@
                 <h2 class="reveal text-3xl md:text-4xl font-bold mb-4 text-white">
                        Jadwal kuliah dan ruangan dalam satu kalender akademik.
                 </h2>
-              
+
             </div>
 
-          
+
             <div class="reveal landing-cal-card bg-white text-slate-800 rounded-2xl shadow-xl overflow-hidden">
 
                 <div class="flex flex-col items-center gap-3 px-5 py-4 text-center border-b border-slate-100 md:flex-row md:items-center md:justify-between md:text-left">
@@ -25,11 +25,11 @@
                         </span>
                     </div>
 
-                 
+
                     <div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
-                         
+
                             <select id="landing-cal-prodi"
                                 class="h-9 w-full max-w-[260px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600">
                                 <option value="">Semua Program Studi</option>
@@ -41,9 +41,6 @@
                                 @endforeach
                             </select>
                         </div>
-
-                        <!-- Legend warna per program studi — diisi landing-calendar.js
-                             dari event yang sedang tampil. -->
                         <div id="landing-cal-legend"
                             class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600"></div>
                     </div>
