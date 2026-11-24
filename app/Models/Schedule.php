@@ -235,6 +235,8 @@ class Schedule extends Model
                 'title' => $this->course,
                 'start' => $cursor->copy()->setTimeFromTimeString($startTime)->format('Y-m-d\TH:i:s'),
                 'end' => $cursor->copy()->setTimeFromTimeString($endTime)->format('Y-m-d\TH:i:s'),
+                // Dipakai CSS month-view untuk memperkuat background event.
+                'classNames' => ['prodi-event'],
                 'backgroundColor' => $color['bg'],
                 'textColor' => $color['fg'],
                 'borderColor' => $color['border'],

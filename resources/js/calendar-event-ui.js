@@ -196,6 +196,12 @@ export function attachEventTooltip(arg) {
     const el = arg.el;
     const event = arg.event;
 
+    // Warna aksen prodi dipakai CSS mode Bulan untuk memperkuat background
+    // event (lihat .fc-daygrid-event.prodi-event di schedule-calendar.css).
+    if (event?.borderColor) {
+        el.style.setProperty('--event-accent', event.borderColor);
+    }
+
     const onEnter = (mouseEvent) => showEventTooltip(event, mouseEvent);
     const onMove = (mouseEvent) => positionEventTooltip(mouseEvent);
     const onLeave = () => hideEventTooltip();

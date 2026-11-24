@@ -72,17 +72,31 @@
     <!-- Kalender Peminjaman Saya -->
     <div class="bg-white rounded-xl border border-slate-100 shadow-sm mb-6">
         <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
-            <div class="flex flex-col">
-                <span class="text-sm font-semibold text-slate-900">Kalender Peminjaman Saya</span>
+            <div class="flex flex-col gap-2">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="text-sm font-semibold text-slate-900">Kalender Peminjaman Saya</span>
+
+                    <!-- Dua mode kalender yang terpisah -->
+                    <div data-calendar-mode-switch
+                        class="inline-flex rounded-xl border border-slate-200 bg-slate-50 p-0.5">
+                        <button type="button" data-calendar-mode="jadwal"
+                            class="h-8 px-3 rounded-lg text-[12px] font-semibold bg-white text-blue-700 shadow-sm transition-colors">Jadwal</button>
+                        <button type="button" data-calendar-mode="peminjaman"
+                            class="h-8 px-3 rounded-lg text-[12px] font-medium text-slate-500 hover:text-slate-700 transition-colors">Peminjaman</button>
+                    </div>
+                </div>
+
                 <span class="text-xs text-slate-500" id="calendar-summary">
-                    Jadwal mata kuliah &amp; peminjaman Anda
+                    <span data-summary="mode-text">Jadwal mata kuliah</span>
                     <span data-summary="period-line" @if (!$periodFilter) hidden @endif>&middot;
                         <span data-summary="period">{{ $periodFilter?->name }}</span></span>
                     <span data-summary="prodi-line" @if (!$prodiFilter) hidden @endif>&middot; Program Studi
                         <span data-summary="prodi">{{ $prodiFilter?->name }}</span></span>
+                    <span data-summary="unit-line" hidden>&middot; Unit
+                        <span data-summary="unit">Semua Unit</span></span>
                     <span data-summary="count">&middot; {{ $schedules->count() }} jadwal</span>
-                    &middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
-                    &middot; {{ $stats['completed'] }} selesai
+                    <span data-summary="stats">&middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
+                        &middot; {{ $stats['completed'] }} selesai</span>
                 </span>
             </div>
 
@@ -90,7 +104,7 @@
                  schedule-calendar.js (kalender di-refetch via axios)
                  + legend warna -->
             <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:ml-auto">
-                <div class="flex items-center gap-2">
+                <div data-filter-mode="jadwal" class="flex items-center gap-2">
                     <label for="period" class="text-xs font-medium text-slate-500 shrink-0">Tahun Ajaran</label>
                     <div class="relative">
                         <select id="period" name="period" data-slim data-calendar-filter="period"
@@ -110,7 +124,7 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-2">
+                <div data-filter-mode="jadwal" class="flex items-center gap-2">
                     <label for="prodi" class="text-xs font-medium text-slate-500 shrink-0">Program Studi</label>
                     <div class="relative">
                         <select id="prodi" name="prodi" data-slim data-calendar-filter="prodi"
@@ -128,11 +142,29 @@
                     </div>
                 </div>
 
-              
+                <!-- Filter khusus mode Peminjaman -->
+                <div data-filter-mode="peminjaman" hidden class="flex items-center gap-2">
+                    <label for="unit" class="text-xs font-medium text-slate-500 shrink-0">Unit</label>
+                    <div class="relative w-[220px] sm:w-[260px]">
+                        <select id="unit" name="unit" data-slim data-calendar-filter="unit"
+                            class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
+                            <option value="" data-label="Semua Unit">Semua Unit</option>
+                            @foreach ($units as $unitOption)
+                                <option value="{{ $unitOption->id }}" data-label="{{ $unitOption->name }}">
+                                    {{ $unitOption->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <i
+                            class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+                    </div>
+                </div>
+
+               
             </div>
         </div>
 
-        <div class="p-4 relative">
+        <div class="p-4 relative calendar-scroll-x">
             <div id="calendar-loading" class="hidden absolute inset-x-0 top-6 z-20 flex justify-center pointer-events-none">
                 <span
                     class="inline-flex items-center gap-2 rounded-full bg-white border border-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-sm">
@@ -146,7 +178,7 @@
                 </span>
             </div>
 
-            <div id="booking-calendar" data-url="{{ route('my-booking.events') }}"
+            <div id="booking-calendar" data-mode="jadwal" data-url="{{ route('my-booking.events') }}"
                 data-period="{{ $periodFilter?->id ?? 'all' }}" data-prodi="{{ $prodiFilter?->code }}"
                 data-slot-min="{{ $slotMinTime }}" data-slot-max="{{ $slotMaxTime }}"></div>
         </div>

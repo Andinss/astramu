@@ -14,6 +14,16 @@
   overflow: hidden;
 }
 
+/* Mode Bulan: event cuma setinggi ~20px jadi palet lembut (#eff6ff)
+   nyaris tak terlihat. Pakai warna aksen prodi sebagai background solid
+   supaya biru (atau warna prodi lain) langsung jelas. event booking tidak
+   punya class .prodi-event, jadi warna statusnya tetap tidak berubah. */
+.fc .fc-daygrid-event.prodi-event {
+  background-color: var(--event-accent, #2563eb) !important;
+  color: #ffffff !important;
+  border-left-color: rgb(255 255 255 / 0.6) !important;
+}
+
 /* — Sel "Hari Ini" di tampilan bulan: aksen kuning lembut — */
 .fc .fc-daygrid-day.fc-day-today {
   background-color: #fffbeb;
@@ -195,4 +205,35 @@
 .fc-event-tooltip__value {
   color: #f1f5f9;
   overflow-wrap: anywhere;
+}
+
+/* ------------------------------------------------------------------
+   Mobile: kalender minggu tetap dipertahankan lebarnya supaya tiap hari
+   mudah dibaca, lalu digeser horizontal di dalam kartunya sendiri.
+   Dipakai di halaman "Peminjaman Saya" dan "Peminjaman" (wrapper
+   .calendar-scroll-x). Tanpa ini, 7 kolom timeGrid terkompres di layar
+   kecil sehingga event jadwal/peminjaman jadi tidak terbaca.
+------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .calendar-scroll-x {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-color: #cbd5e1 transparent;
+    scrollbar-width: thin;
+  }
+
+  .calendar-scroll-x #booking-calendar,
+  .calendar-scroll-x .fc {
+    min-width: 720px;
+  }
+
+  .calendar-scroll-x::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  .calendar-scroll-x::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+  }
 }

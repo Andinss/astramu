@@ -4,19 +4,28 @@
     <x-page-header title="Jadwal"
         description="Kelola jadwal kuliah per tahun ajaran: program studi, mata kuliah, dosen, kelas, hari, dan jam pelaksanaan."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Jadwal', 'url']]">
-        @if (auth()->user()?->hasPermission('schedule.create'))
+        @php
+            $canExportSchedule = auth()->user()?->hasPermission('schedule.export');
+            $canImportSchedule = auth()->user()?->hasPermission('schedule.import');
+            $canCreateSchedule = auth()->user()?->hasPermission('schedule.create');
+        @endphp
+        @if ($canExportSchedule || $canImportSchedule || $canCreateSchedule)
 
             <div class="flex-item-center gap-2">
-            <button type="button" data-modal-open="modal-schedule"
-                class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
-                <i class="ri-upload-cloud-2-line text-[18px]"></i>
-                <span>Export / Import</span>
-            </button>
-                <a href="{{ route('schedule.create', array_filter(['period' => $academicPeriod?->id, 'prodi' => $prodiFilter?->code])) }}"
-                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]">
-                    <i class="ri-add-line text-[18px] text-[#facc15]"></i>
-                    <span>Tambah Jadwal</span>
-                </a>
+                @if ($canExportSchedule || $canImportSchedule)
+                    <button type="button" data-modal-open="modal-schedule"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
+                        <i class="ri-upload-cloud-2-line text-[18px]"></i>
+                        <span>Export / Import</span>
+                    </button>
+                @endif
+                @if ($canCreateSchedule)
+                    <a href="{{ route('schedule.create', array_filter(['period' => $academicPeriod?->id, 'prodi' => $prodiFilter?->code])) }}"
+                        class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]">
+                        <i class="ri-add-line text-[18px] text-[#facc15]"></i>
+                        <span>Tambah Jadwal</span>
+                    </a>
+                @endif
             </div>
         @endif
     </x-page-header>
@@ -223,7 +232,8 @@
         </tbody>
     </table>
 
-      <x-export-import-modal id="modal-schedule" exportAction="{{ route('schedule.export') }}" importAction="{{ route('schedule.import') }}" printAction="{{ route('schedule.print') }}">
+      @if ($canExportSchedule || $canImportSchedule)
+      <x-export-import-modal id="modal-schedule" exportAction="{{ route('schedule.export') }}" importAction="{{ route('schedule.import') }}" printAction="{{ route('schedule.print') }}" :canExport="$canExportSchedule" :canImport="$canImportSchedule">
         <x-slot:exportFilters>
             <div class="flex flex-col gap-1.5 mb-4">
                 <label class="text-xs font-semibold text-slate-600">Tahun Ajaran</label>
@@ -266,4 +276,5 @@
             </div>
         </x-slot:importFilters>
     </x-export-import-modal>
+      @endif
 @endsection

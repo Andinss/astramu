@@ -2,12 +2,14 @@
    @section('content')
        <x-page-header title="Pengajuan Pengadaan"
            description="Kelola pengajuan kebutuhan barang hingga proses persetujuan pengadaan." :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Pengajuan Pengadaan']]">
-           <button type="button" data-modal-open="modal-export-item-request"
-               class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
-               <i class="ri-download-2-line text-[18px]"></i>
-               <span>Export</span>
-           </button>
-       </x-page-header>
+            @if (auth()->user()?->hasPermission('item-requests.export'))
+                <button type="button" data-modal-open="modal-export-item-request"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">
+                    <i class="ri-download-2-line text-[18px]"></i>
+                    <span>Export</span>
+                </button>
+            @endif
+        </x-page-header>
 
     <!-- Stat Cards -->
     @php
@@ -169,29 +171,31 @@
         </tbody>
     </table>
 
+    @if (auth()->user()?->hasPermission('item-requests.export'))
     <x-export-modal id="modal-export-item-request" :uiOnly="true">
-        <x-slot:exportFilters>
-            <div class="flex flex-col gap-1.5">
-                <label class="text-xs font-semibold text-slate-600">Status</label>
-                <select name="status"
-                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                    <option value="">Semua Status</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Rejected">Rejected</option>
-                    <option value="Completed">Completed</option>
-                </select>
-            </div>
-            <div class="flex flex-col gap-1.5">
-                <label class="text-xs font-semibold text-slate-600">Unit</label>
-                <select name="unit"
-                    class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                    <option value="">Semua Unit</option>
-                    @foreach (\App\Models\Unit::orderBy('name')->pluck('name') as $unitOption)
-                        <option value="{{ $unitOption }}">{{ $unitOption }}</option>
-                    @endforeach
-                </select>
-            </div>
-        </x-slot:exportFilters>
-    </x-export-modal>
+            <x-slot:exportFilters>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-semibold text-slate-600">Status</label>
+                    <select name="status"
+                        class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                        <option value="">Semua Status</option>
+                        <option value="Pending">Pending</option>
+                        <option value="Approved">Approved</option>
+                        <option value="Rejected">Rejected</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                </div>
+                <div class="flex flex-col gap-1.5">
+                    <label class="text-xs font-semibold text-slate-600">Unit</label>
+                    <select name="unit"
+                        class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
+                        <option value="">Semua Unit</option>
+                        @foreach (\App\Models\Unit::orderBy('name')->pluck('name') as $unitOption)
+                            <option value="{{ $unitOption }}">{{ $unitOption }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </x-slot:exportFilters>
+        </x-export-modal>
+    @endif
    @endsection

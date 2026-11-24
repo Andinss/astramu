@@ -23,7 +23,8 @@ class Booking extends Model
     }
 
     protected $casts = [
-        'date'       => 'date',
+        // Waktu pengajuan dibuat (bukan tanggal peminjaman; tanggal ada di `dates`).
+        'date_time'  => 'datetime',
         'dates'      => 'array',
         'start_time' => 'string',
         'end_time'   => 'string',
@@ -113,10 +114,6 @@ class Booking extends Model
         $dates = array_map(fn ($d) => Carbon::parse($d)->startOfDay(), $raw);
         $dates = array_values($dates);
 
-        if ($dates === [] && $this->date) {
-            $dates = [$this->date->copy()->startOfDay()];
-        }
-
         usort($dates, fn ($a, $b) => $a->getTimestamp() <=> $b->getTimestamp());
 
         return $dates;
@@ -144,7 +141,7 @@ class Booking extends Model
         $dates = $this->selectedDates();
 
         if ($dates === []) {
-            return $this->date?->format('d F Y') ?? '-';
+            return '-';
         }
 
         if (count($dates) === 1) {

@@ -36,7 +36,7 @@
         </div>
 
         <div class="pt-8 border-t border-slate-100 flex flex-col items-center justify-center gap-4 text-xs text-slate-400 text-center">
-            <p>&copy; {{ date('Y') }} Astra Ma'soem University. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} Astra Ma'soem University. Version 1 All rights reserved.</p>
             <div class="flex gap-6">
                 <a href="" class="hover:text-brand-600 transition">Developer</a>
             </div>

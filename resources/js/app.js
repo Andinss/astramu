@@ -2,6 +2,7 @@ import "./bootstrap";
 import "./data-table";
 import "./modal";
 import "./schedule-calendar";
+import "./booking-evidence";
 import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
