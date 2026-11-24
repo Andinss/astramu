@@ -26,7 +26,7 @@
         </div>
     </x-page-header>
     
-    @include('components.user.card-summry')
+    @include('components.user.card-summary')
     @include('components.user.table')
 
     @if (auth()->user()?->hasPermission('users.export') || auth()->user()?->hasPermission('users.import'))
