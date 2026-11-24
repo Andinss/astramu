@@ -7,7 +7,7 @@
         </a>
 
         <div class="hidden md:flex items-center gap-1.5 text-sm text-slate-600 font-medium">
-            <a href="#home"
+            <a href="#hero"
                 class="px-3.5 py-2 rounded-full transition hover:text-brand-700 hover:bg-brand-50">Beranda</a>
             <a href="#about"
                 class="px-3.5 py-2 rounded-full transition hover:text-brand-700 hover:bg-brand-50">Tentang</a>
@@ -35,7 +35,7 @@
     <div id="mobileMenu"
         class="md:hidden hidden absolute top-full left-3 right-3 mt-2 bg-white/95 backdrop-blur border border-slate-100 rounded-2xl shadow-lg overflow-hidden">
         <div class="px-6 py-4 flex flex-col gap-2 text-sm font-medium">
-            <a href="#home"
+            <a href="#hero"
                 class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Beranda</a>
             <a href="#about"
                 class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Tentang</a>

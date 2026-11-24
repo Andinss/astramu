@@ -26,7 +26,7 @@
                     </div>
 
 
-                    <div class="flex flex-wrap items-center justify-center gap-3 md:justify-start">
+                    <div class="flex items-center justify-center md:justify-end">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
 
@@ -41,8 +41,6 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div id="landing-cal-legend"
-                            class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600"></div>
                     </div>
                 </div>
 

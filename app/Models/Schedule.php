@@ -45,18 +45,42 @@ class Schedule extends Model
 
     /**
      * Palet warna event kalender — satu pasangan warna PER PROGRAM STUDI
-     * (bukan per hari), gaya aksen: background lembut + strip warna di tepi
-     * kiri (bukan blok warna penuh, supaya tampilan bulan/agenda tidak ramai).
+     * (bukan per hari). `border` dipakai sebagai warna solid event (dan dot
+     * legend), `fg`/`bg` disimpan sebagai cadangan untuk tampilan lembut.
      * Dipilih deterministik dari id prodi lewat `prodiColor()` — satu program
      * studi selalu mendapat warna yang sama tanpa perlu tabel mapping.
      */
     public const PRODI_COLORS = [
-        ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'], // biru
-        ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'], // kuning
-        ['bg' => '#f0fdf4', 'fg' => '#166534', 'border' => '#22c55e'], // hijau
-        ['bg' => '#f5f3ff', 'fg' => '#5b21b6', 'border' => '#8b5cf6'], // ungu
-        ['bg' => '#fff1f2', 'fg' => '#9f1239', 'border' => '#f43f5e'], // mawar
-        ['bg' => '#ecfeff', 'fg' => '#155e75', 'border' => '#06b6d4'], // sian
+        ['bg' => '#e3f0fd', 'fg' => '#194776', 'border' => '#1d73c9'], // 1
+        ['bg' => '#fdf4e3', 'fg' => '#765719', 'border' => '#c98f1d'], // 2
+        ['bg' => '#e3fdee', 'fg' => '#197640', 'border' => '#1dc964'], // 3
+        ['bg' => '#eee3fd', 'fg' => '#401976', 'border' => '#641dc9'], // 4
+        ['bg' => '#fde3eb', 'fg' => '#761938', 'border' => '#c91d56'], // 5
+        ['bg' => '#e3fbfd', 'fg' => '#196e76', 'border' => '#1dbac9'], // 6
+        ['bg' => '#fdebe3', 'fg' => '#763819', 'border' => '#c9561d'], // 7
+        ['bg' => '#eefde3', 'fg' => '#407619', 'border' => '#64c91d'], // 8
+        ['bg' => '#e3e7fd', 'fg' => '#192876', 'border' => '#1d39c9'], // 9
+        ['bg' => '#fde3f4', 'fg' => '#761957', 'border' => '#c91d8f'], // 10
+        ['bg' => '#e3fdf6', 'fg' => '#19765f', 'border' => '#1dc99e'], // 11
+        ['bg' => '#f4e3fd', 'fg' => '#571976', 'border' => '#8f1dc9'], // 12
+        ['bg' => '#fde3e3', 'fg' => '#761919', 'border' => '#c91d1d'], // 13
+        ['bg' => '#fdfde3', 'fg' => '#767619', 'border' => '#c9c91d'], // 14
+        ['bg' => '#e3fde3', 'fg' => '#197619', 'border' => '#1dc91d'], // 15
+        ['bg' => '#e3f4fd', 'fg' => '#195776', 'border' => '#1d8fc9'], // 16
+        ['bg' => '#e7e3fd', 'fg' => '#281976', 'border' => '#391dc9'], // 17
+        ['bg' => '#fde3fd', 'fg' => '#761976', 'border' => '#c91dc9'], // 18
+        ['bg' => '#fde3e7', 'fg' => '#761928', 'border' => '#c91d39'], // 19
+        ['bg' => '#f4fde3', 'fg' => '#577619', 'border' => '#8fc91d'], // 20
+        ['bg' => '#ebfde3', 'fg' => '#387619', 'border' => '#56c91d'], // 21
+        ['bg' => '#e3fdeb', 'fg' => '#197638', 'border' => '#1dc956'], // 22
+        ['bg' => '#e3fdfd', 'fg' => '#197676', 'border' => '#1dc9c9'], // 23
+        ['bg' => '#e3ebfd', 'fg' => '#193876', 'border' => '#1d56c9'], // 24
+        ['bg' => '#e3e3fd', 'fg' => '#191976', 'border' => '#1d1dc9'], // 25
+        ['bg' => '#ebe3fd', 'fg' => '#381976', 'border' => '#561dc9'], // 26
+        ['bg' => '#f8e3fd', 'fg' => '#661976', 'border' => '#ac1dc9'], // 27
+        ['bg' => '#fde3f8', 'fg' => '#761966', 'border' => '#c91dac'], // 28
+        ['bg' => '#fde3f0', 'fg' => '#761947', 'border' => '#c91d73'], // 29
+        ['bg' => '#fde7e3', 'fg' => '#762819', 'border' => '#c9391d'], // 30
     ];
 
     /**
@@ -86,8 +110,10 @@ class Schedule extends Model
     ];
 
     /**
-     * Warna program studi untuk satu jadwal — deterministik: id prodi yang
-     * sama selalu mendapat pasangan warna yang sama dari palet PRODI_COLORS.
+     * Warna program studi untuk satu jadwal — deterministik dan dibagikan
+     * berurutan sesuai urutan prodi dibuat, supaya prodi yang berbeda
+     * benar-benar mendapat warna/hue yang berbeda (bukan kebetulan hash
+     * yang berdekatan).
      */
     public static function prodiColor(?string $studyProgramId): array
     {
@@ -95,7 +121,22 @@ class Schedule extends Model
             return self::NO_PRODI_COLOR;
         }
 
-        return self::PRODI_COLORS[crc32($studyProgramId) % count(self::PRODI_COLORS)];
+        static $colorMap = null;
+
+        if ($colorMap === null) {
+            $paletteCount = count(self::PRODI_COLORS);
+
+            $colorMap = StudyProgram::query()
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->pluck('id')
+                ->values()
+                ->mapWithKeys(fn ($id, $index) => [$id => self::PRODI_COLORS[$index % $paletteCount]])
+                ->all();
+        }
+
+        return $colorMap[$studyProgramId]
+            ?? self::PRODI_COLORS[crc32($studyProgramId) % count(self::PRODI_COLORS)];
     }
 
     /**
@@ -237,8 +278,10 @@ class Schedule extends Model
                 'end' => $cursor->copy()->setTimeFromTimeString($endTime)->format('Y-m-d\TH:i:s'),
                 // Dipakai CSS month-view untuk memperkuat background event.
                 'classNames' => ['prodi-event'],
-                'backgroundColor' => $color['bg'],
-                'textColor' => $color['fg'],
+                // Warna event disamakan dengan warna legend (aksen solid),
+                // dipakai di mode Minggu maupun Bulan.
+                'backgroundColor' => $color['border'],
+                'textColor' => '#ffffff',
                 'borderColor' => $color['border'],
                 'extendedProps' => [
                     'schedule_id' => $this->id,

@@ -192,9 +192,49 @@ function hideEventTooltip() {
 }
 
 
+/**
+ * Mode Bulan punya bar event yang pendek; background prodi yang lembut
+ * nyaris tidak terlihat. Terapkan warna aksen langsung sebagai inline
+ * style (important) supaya pasti menang atas style bawaan FullCalendar,
+ * dan tetap hanya untuk event jadwal (class `prodi-event`).
+ */
+function applyMonthEventStyle(el, event, view) {
+    if (view?.type !== 'dayGridMonth') {
+        return;
+    }
+
+    const isProdiEvent = (event?.classNames || []).includes('prodi-event')
+        || Boolean(event?.extendedProps?.prodi);
+    if (!isProdiEvent) {
+        return;
+    }
+
+    const background = event.backgroundColor || '#eff6ff';
+    const foreground = event.textColor || '#1e40af';
+    const accent = event.borderColor || '#2563eb';
+
+    el.style.setProperty('--event-bg', background);
+    el.style.setProperty('--event-fg', foreground);
+    el.style.setProperty('--event-accent', accent);
+
+    el.style.setProperty('background-color', background, 'important');
+    el.style.setProperty('color', foreground, 'important');
+    el.style.setProperty('border-left-color', accent, 'important');
+
+    // Beberapa theme memberi background sendiri di elemen dalam event —
+    // buat transparan supaya warna sama persis dengan mode Minggu.
+    el.querySelectorAll('.fc-event-main, .fc-event-main-frame, .fc-event-title, .fc-event-time').forEach((child) => {
+        child.style.setProperty('background-color', 'transparent', 'important');
+        child.style.setProperty('color', foreground, 'important');
+    });
+}
+
+
 export function attachEventTooltip(arg) {
     const el = arg.el;
     const event = arg.event;
+
+    applyMonthEventStyle(el, event, arg.view);
 
     // Warna aksen prodi dipakai CSS mode Bulan untuk memperkuat background
     // event (lihat .fc-daygrid-event.prodi-event di schedule-calendar.css).
