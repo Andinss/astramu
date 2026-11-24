@@ -139,6 +139,14 @@
         @include('components.landing.calendar')
         @include('components.landing.steps')
     </main>
+
+    <!-- Float button: kembali ke hero section (muncul saat hero sudah kita lewati) -->
+    <button type="button" id="floatToHeroBtn"
+        class="fixed right-4 bottom-6 z-40 h-10 w-10 rounded-full bg-white/90 border border-slate-200 shadow-lg text-brand-700 flex items-center justify-center transition-opacity hover:bg-brand-50 active:scale-[0.97]"
+        aria-label="Kembali ke Hero" title="Kembali ke Hero">
+        <i class="ri-arrow-up-line text-[20px]"></i>
+    </button>
+
     @include('components.footer-landing')
 
 

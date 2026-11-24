@@ -23,7 +23,6 @@ import {
 
 
 
-const MAX_LEGEND_ITEMS = 6;
 const eventCache = new Map();
 let calendar = null;
 let slotRangeApplied = false;
@@ -110,74 +109,6 @@ function renderSummary(payload) {
         : 'Belum ada periode aktif';
 }
 
-function renderLegend(events) {
-    const holder = document.getElementById('landing-cal-legend');
-
-    if (! holder) return;
-
-    const seen = new Map();
-
-    events.forEach((event) => {
-        const props = event.extendedProps || {};
-        const name = props.prodi;
-
-        if (! name) {
-            return;
-        }
-
-   
-        const key = props.prodi_code || name;
-
-        if (seen.has(key)) {
-            return;
-        }
-
-        seen.set(key, {
-            name,
-            semester: props.prodi_semester,
-            bg: event.backgroundColor || '#eff6ff',
-            border: event.borderColor || '#2563eb',
-        });
-    });
-
-    const entries = [...seen.values()];
-
-    const nameCounts = new Map();
-
-    entries.forEach(({ name }) => nameCounts.set(name, (nameCounts.get(name) || 0) + 1));
-
-    const chips = entries.slice(0, MAX_LEGEND_ITEMS).map(({ name, semester, bg, border }) => {
-        const item = document.createElement('span');
-        item.className = 'flex items-center gap-1.5';
-
-        const dot = document.createElement('span');
-        dot.className = 'w-2.5 h-2.5 rounded-sm';
-        dot.style.backgroundColor = bg;
-        dot.style.borderColor = border;
-        dot.style.borderStyle = 'solid';
-        dot.style.borderWidth = '1px';
-
-        const label = document.createTextNode(
-            (nameCounts.get(name) || 0) > 1 && semester ? `${name} · Smt ${semester}` : name,
-        );
-
-        item.append(dot, label);
-
-        return item;
-    });
-
-    if (entries.length > MAX_LEGEND_ITEMS) {
-        const more = document.createElement('span');
-        more.className = 'text-slate-400 font-normal';
-        more.textContent = `+${entries.length - MAX_LEGEND_ITEMS} lagi`;
-        chips.push(more);
-    }
-
-    holder.replaceChildren(...chips);
-
-    holder.classList.toggle('hidden', chips.length === 0);
-}
-
 function applySlotRange(payload) {
     if (slotRangeApplied || ! calendar || ! payload.slotMinTime || ! payload.slotMaxTime) {
         return;
@@ -203,7 +134,6 @@ function fetchEvents(fetchInfo, success, failure, listUrl) {
         const cached = eventCache.get(cacheKey);
 
         renderSummary(cached.summary);
-        renderLegend(cached.events);
         success(cached.events.map(prepare));
 
         return;
@@ -224,7 +154,6 @@ function fetchEvents(fetchInfo, success, failure, listUrl) {
 
             applySlotRange(payload);
             renderSummary(payload);
-            renderLegend(events);
             success(events.map(prepare));
         })
         .catch((error) => {

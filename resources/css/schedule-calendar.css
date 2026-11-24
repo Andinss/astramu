@@ -14,15 +14,10 @@
   overflow: hidden;
 }
 
-/* Mode Bulan: event cuma setinggi ~20px jadi palet lembut (#eff6ff)
-   nyaris tak terlihat. Pakai warna aksen prodi sebagai background solid
-   supaya biru (atau warna prodi lain) langsung jelas. event booking tidak
-   punya class .prodi-event, jadi warna statusnya tetap tidak berubah. */
-.fc .fc-daygrid-event.prodi-event {
-  background-color: var(--event-accent, #2563eb) !important;
-  color: #ffffff !important;
-  border-left-color: rgb(255 255 255 / 0.6) !important;
-}
+/* Warna background event mode Bulan diatur langsung oleh
+   calendar-event-ui.js (inline style dari event.backgroundColor), sehingga
+   tidak ada aturan CSS background di sini yang bisa menimpa/menyamakan
+   semua event menjadi biru. */
 
 /* — Sel "Hari Ini" di tampilan bulan: aksen kuning lembut — */
 .fc .fc-daygrid-day.fc-day-today {

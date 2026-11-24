@@ -1,0 +1,94 @@
+ <table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
+        data-label="data ruangan" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
+        class="w-full text-left border-collapse">
+        <thead>
+            <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <th class="py-3.5 px-5">CODE</th>
+                <th class="py-3.5 px-5">NAMA RUANGAN</th>
+                <th class="py-3.5 px-5">UNIT PENGELOLA</th>
+                <th class="py-3.5 px-5">INVENTARIS</th>
+                <th class="py-3.5 px-5">KURSI</th>
+                <th class="py-3.5 px-5">UKURAN</th>
+                <th class="py-3.5 px-5 text-center">STATUS</th>
+                <th class="py-3.5 px-5 text-right w-20">AKSI</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+            @forelse ($rooms as $room)
+                <tr class="hover:bg-slate-50/60 transition-colors">
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $room->code }}</span>
+                    </td>
+                    <td class="py-3.5 px-5">
+                        <div class="flex flex-col">
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->name }}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                            {{ $room->user?->unit?->name ?? '-' }}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-800">
+                            {{ $room->inventories_count }} Item
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
+                        {{ $room->chair_total }}
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
+                        @if($room->length && $room->width && $room->height)
+                            {{ $room->length }} × {{ $room->width }} × {{ $room->height }} M
+                        @else
+                            -
+                        @endif
+                    </td>
+                    <td class="py-3.5 px-5 text-center whitespace-nowrap">
+                        @if ($room->is_active)
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                Aktif
+                            </span>
+                        @else
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                Nonaktif
+                            </span>
+                        @endif
+                    </td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1 justify-end">
+                            <a class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors inline-flex"
+                                title="Lihat Detail" href="{{ route('room.show', $room) }}">
+                                <i class="ri-eye-line text-[18px]"></i>
+                            </a>
+                            <a class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors inline-flex"
+                                title="Ubah Ruangan" href="{{ route('room.edit', $room) }}">
+                                <i class="ri-edit-line text-[18px]"></i>
+                            </a>
+                            <button
+                                class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Hapus" type="button"
+                                data-url="{{ route('room.destroy', $room) }}"
+                                data-confirm-message="Hapus ruang ini beserta seluruh fasilitas nya?">
+                                <i class="ri-delete-bin-line text-[18px]"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="8" class="py-16 px-5">
+                        <div class="flex flex-col items-center justify-center text-center gap-3">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                                <i class="ri-door-open-line text-[32px] text-slate-400"></i>
+                            </div>
+                            <div class="flex flex-col">
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada data ruangan</span>
+                                <span class="text-[12px] text-slate-500">Data ruangan akan muncul di sini setelah ditambahkan.</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </table>

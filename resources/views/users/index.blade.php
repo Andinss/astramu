@@ -25,7 +25,7 @@
             </a>
         </div>
     </x-page-header>
-    
+
     @include('components.user.card-summary')
     @include('components.user.table')
 

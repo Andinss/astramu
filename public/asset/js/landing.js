@@ -27,6 +27,55 @@ if (!reduceMotion && finePointer && typeof Lenis !== 'undefined') {
     gsap.ticker.lagSmoothing(0);
 }
 
+// ===== Float button: kembali ke hero =====
+const floatToHeroBtn = document.getElementById('floatToHeroBtn');
+if (floatToHeroBtn) {
+    floatToHeroBtn.addEventListener('click', () => {
+        if (lenis) {
+            lenis.scrollTo(0);
+        } else {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    });
+}
+
+// ===== Anchor navbar: scroll dua arah (atas <-> bawah) =====
+// Posisi dihitung dari layout (offsetTop), bukan getBoundingClientRect,
+// karena section memakai position: sticky — kalau pakai rect, Lenis bisa
+// berhenti di tengah dan butuh klik berkali-kali.
+const absoluteTop = (element) => {
+    let top = 0;
+    let node = element;
+
+    while (node) {
+        top += node.offsetTop || 0;
+        node = node.offsetParent;
+    }
+
+    return top;
+};
+
+document.querySelectorAll('#navbar a[href^="#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+        const href = link.getAttribute('href');
+        const target = href && href !== '#' ? document.querySelector(href) : null;
+
+        if (!target) {
+            return;
+        }
+
+        event.preventDefault();
+
+        const y = Math.max(0, absoluteTop(target));
+
+        if (lenis) {
+            lenis.scrollTo(y);
+        } else {
+            window.scrollTo({ top: y, behavior: 'smooth' });
+        }
+    });
+});
+
 // ===== Navbar scroll effect: dock di atas → pill saat scroll =====
 const nav = document.getElementById('navbar');
 const togglePill = (y) => {
