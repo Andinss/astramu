@@ -24,7 +24,7 @@
         </div>
     </x-page-header>
     
-    @include('components.user.card-summry')
+    @include('components.user.card-summary')
     @include('components.user.table')
 
     <x-export-import-modal id="modal-user" exportAction="" importAction="">
