@@ -2,21 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\InventoriesExport;
 use App\Models\Inventory;
 use App\Models\Room;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
-use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Maatwebsite\Excel\Facades\Excel;
 
 class InventoryController extends Controller
 {
     public function index()
     {
         $inventories = Inventory::with('room')->get();
+
         return view('inventories.index', compact('inventories'));
     }
 
@@ -37,10 +41,10 @@ class InventoryController extends Controller
     {
         $inventory->load('room', 'user');
         $inventory->ensureQrToken();
+
         return view('inventories.show', compact('inventory'));
     }
 
-    
     public function generateQr(Inventory $inventory)
     {
         $inventory->generateQrFile();
@@ -50,7 +54,6 @@ class InventoryController extends Controller
             'Cache-Control' => 'public, max-age=31536000, immutable',
         ]);
     }
-
 
     public function printQr(Inventory $inventory)
     {
@@ -103,7 +106,7 @@ class InventoryController extends Controller
             return redirect()->route('data-inventory');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Error', 'Gagal Membuat Data Inventaris ! ' . $message);
+            ToastMagic::error('Error', 'Gagal Membuat Data Inventaris ! '.$message);
 
             return back()->withInput();
         }
@@ -173,8 +176,73 @@ class InventoryController extends Controller
 
         $inventory->delete();
 
-        ToastMagic::success('Berhasil', 'Inventaris "' . $name . '" Berhasil Dihapus.');
+        ToastMagic::success('Berhasil', 'Inventaris "'.$name.'" Berhasil Dihapus.');
 
         return redirect()->route('data-inventory');
+    }
+
+    /**
+     * Export inventaris — Excel (Unduh) atau halaman cetak/PDF.
+     * Filter kategori, lokasi & kondisi dari form modal export.
+     */
+    public function export(Request $request)
+    {
+        $request->validate(['export_format' => ['nullable', 'in:pdf,excel']]);
+
+        $inventories = $this->baseInventoryQuery($request)->get()->sortBy('code')->values();
+
+        if (($request->input('export_format') ?? 'pdf') === 'pdf') {
+            return response()->view('inventories.print', $this->printContext($request, $inventories));
+        }
+
+        return Excel::download(new InventoriesExport($inventories), 'inventaris-'.date('Ymd-His').'.xlsx');
+    }
+
+    /**
+     * Halaman cetak inventaris (dipakai Export PDF).
+     */
+    public function print(Request $request)
+    {
+        $inventories = $this->baseInventoryQuery($request)->get()->sortBy('code')->values();
+
+        return response()->view('inventories.print', $this->printContext($request, $inventories));
+    }
+
+    /**
+     * Query dasar inventaris yang dipakai export & print.
+     */
+    private function baseInventoryQuery(Request $request): Builder
+    {
+        $kategori = $request->input('kategori');
+        $lokasi = $request->input('lokasi');
+        $kondisi = $request->input('kondisi');
+
+        return Inventory::query()
+            ->with('room')
+            ->when($kategori, fn ($query) => $query->where('category', $kategori))
+            ->when($lokasi, fn ($query) => $query->whereHas('room', fn ($q) => $q->where('code', $lokasi)))
+            ->when($kondisi, fn ($query) => $query->where('condition', $kondisi));
+    }
+
+    /**
+     * Data view halaman cetak inventaris.
+     */
+    private function printContext(Request $request, Collection $inventories): array
+    {
+        $conditionLabels = [
+            'baik' => 'Baik',
+            'rusak_ringan' => 'Rusak Ringan',
+            'rusak_berat' => 'Rusak Berat',
+        ];
+        $kondisi = $request->input('kondisi');
+
+        return [
+            'inventories' => $inventories,
+            'kategoriFilter' => $request->input('kategori'),
+            'lokasiFilter' => $request->input('lokasi'),
+            'kondisiLabel' => is_string($kondisi) && isset($conditionLabels[$kondisi])
+                ? $conditionLabels[$kondisi]
+                : $kondisi,
+        ];
     }
 }

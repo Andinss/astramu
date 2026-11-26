@@ -71,7 +71,7 @@
                     <select
                         class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester_type') border-red-400 @enderror"
                         id="semesterType" name="semester_type" required>
-                        <option value="" disabled @selected(!old('semester_type', $formAcademicPeriod?->semester_type))>-- Pilih Semester --</option>
+                        <option value="" disabled @selected(!old('semester_type', $formAcademicPeriod?->semester_type))>Pilih Semester</option>
                         <option value="odd" @selected(old('semester_type', $formAcademicPeriod?->semester_type) === 'odd')>Ganjil (Odd)</option>
                         <option value="even" @selected(old('semester_type', $formAcademicPeriod?->semester_type) === 'even')>Genap (Even)</option>
                     </select>
@@ -93,7 +93,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_date') border-red-400 @enderror"
-                        id="startDate" name="start_date" type="date" required
+                        id="startDate" name="start_date" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('start_date', $formAcademicPeriod?->start_date?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -112,7 +112,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_date') border-red-400 @enderror"
-                        id="endDate" name="end_date" type="date" required
+                        id="endDate" name="end_date" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('end_date', $formAcademicPeriod?->end_date?->format('Y-m-d')) }}">
                     <i class="ri-calendar-check-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>

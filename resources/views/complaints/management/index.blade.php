@@ -83,7 +83,7 @@
     </table>
 
     @if (auth()->user()?->hasPermission('complaints.export'))
-    <x-export-modal id="modal-export-complaint" :uiOnly="true">
+    <x-export-modal id="modal-export-complaint" exportAction="{{ route('complaint.export') }}" printAction="{{ route('complaint.print') }}">
             <x-slot:exportFilters>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-xs font-semibold text-slate-600">Status</label>

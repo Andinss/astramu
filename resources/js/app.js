@@ -7,6 +7,7 @@ import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
 import SlimSelect from "slim-select";
+import { TimepickerUI } from "timepicker-ui";
 import { Calendar } from "vanilla-calendar-pro";
 import "vanilla-calendar-pro/styles/core.css";
 
@@ -1801,3 +1802,293 @@ function initBookingDatePicker() {
 }
 
 initBookingDatePicker();
+
+/* ------------------------------------------------------------------
+   Input date/time native: klik di mana saja dalam field langsung
+   membuka picker. Secara default browser hanya membuka picker kalau
+   indikator (kalender/jam) bawaan yang diklik, bukan area teksnya.
+   Atribut data-picker-skip disediakan untuk input yang perlu dikecualikan.
+   Pemilih tanggal di halaman peminjaman ruangan memakai tombol + popover
+   sendiri (bukan input date), jadi tidak terkena handler ini. */
+const NATIVE_PICKER_SELECTOR =
+    'input[type="date"]:not([data-picker-skip]), input[type="time"]:not([data-picker-skip])';
+
+document.addEventListener("click", (event) => {
+    let input = event.target.closest?.(NATIVE_PICKER_SELECTOR);
+
+    // Ikon dekoratif di kiri bukan bagian dari <input>, jadi kalau yang
+    // diklik ikonnya, ambil input date/time tunggal di wrapper terdekat.
+    if (!input) {
+        const wrapper = event.target.closest?.(".relative");
+        const candidates = wrapper?.querySelectorAll(NATIVE_PICKER_SELECTOR);
+        if (candidates?.length === 1) {
+            input = candidates[0];
+        }
+    }
+
+    if (!input || input.disabled || input.readOnly) {
+        return;
+    }
+    if (typeof input.showPicker !== "function") {
+        return; // browser lama → perilaku native tetap berlaku
+    }
+
+    try {
+        input.showPicker(); // no-op bila picker sudah terbuka
+    } catch (_) {
+        // Bisa gagal tanpa user gesture / pada browser tertentu: abaikan.
+    }
+}, true);
+
+/* ------------------------------------------------------------------
+   Semua input jam memakai timepicker-ui. Picker native diganti supaya
+   tampilannya bisa mengikuti tema AstraMU (kuning, rounded-xl) dan jam
+   langsung muncul saat field diklik. Nilai yang ditulis tetap "HH:MM"
+   sehingga validasi backend `date_format:H:i` tidak berubah.
+------------------------------------------------------------------ */
+const timePickerInstances = new WeakMap();
+const TIME_24_FORMAT = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+const initTimePickers = (root = document) => {
+    if (!root || !root.querySelectorAll) {
+        return 0;
+    }
+
+    const inputs = Array.from(
+        root.querySelectorAll("input[data-timepicker]"),
+    ).filter((el) => !timePickerInstances.has(el));
+
+    inputs.forEach((input) => {
+        const picker = new TimepickerUI(input, {
+            clock: { type: "24h" },
+            ui: {
+                theme: "basic",
+                cssClass: "tp-astramu",
+                mode: "clock",
+                animation: true,
+                backdrop: true,
+            },
+            labels: {
+                invalidTimeFormat: "Gunakan format jam 24 jam (HH:MM)",
+                ok: "Simpan",
+                cancel: "Batal",
+                clear: "Hapus",
+                clockTitle: "Pilih Jam",
+                keyboardTitle: "Masukkan Jam",
+                hour: "Jam",
+                minute: "Menit",
+                second: "Detik",
+                valueText: "{value} dari {count}",
+            },
+            behavior: { returnFocus: true },
+        });
+
+        // Terima hanya jam 24 jam (00:00–23:59). Tolak format range
+        // ("02:00 – 04:00") maupun 12 jam ("02:00 PM").
+        const applyValidity = () => {
+            const value = input.value.trim();
+            if (value && !TIME_24_FORMAT.test(value)) {
+                input.setCustomValidity(
+                    "Jam harus format 24 jam (HH:MM), misalnya 14:30",
+                );
+                return;
+            }
+            input.setCustomValidity("");
+            // Bersihkan pesan error bawaan library bila nilai sudah valid.
+            input.classList.remove("tp-ui-invalid-format");
+            input.parentElement
+                ?.querySelector(".tp-ui-invalid-text")
+                ?.remove();
+        };
+        input.addEventListener("input", applyValidity);
+
+        picker.create();
+        timePickerInstances.set(input, picker);
+
+        // Library menulis nilai ke input tanpa event input/change, jadi
+        // validitas ikut disinkronkan setiap kali jam dipilih.
+        picker.on("confirm", applyValidity);
+
+        // Nilai old()/database sudah terisi → sinkron ke jam & jarum.
+        const initialValue = input.value.trim();
+        if (/^\d{1,2}:\d{2}$/.test(initialValue)) {
+            picker.setValue(initialValue);
+        }
+        applyValidity();
+    });
+
+    return inputs.length;
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => initTimePickers());
+} else {
+    initTimePickers();
+}
+
+window.TimePickerField = { init: initTimePickers };
+
+/* ------------------------------------------------------------------
+   Date picker satu tanggal untuk <input data-datepicker> di form.
+   Memakai Vanilla Calendar Pro yang sama dengan halaman booking, tapi
+   selectionDatesMode: "single" dan popover-nya dibuat otomatis supaya
+   Blade cukup mengganti type="date" menjadi type="text".
+   Calendar multi-tanggal booking (initBookingDatePicker) tidak diubah.
+------------------------------------------------------------------ */
+const singleDatePickers = new WeakMap();
+const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
+
+const initSingleDatePickers = (root = document) => {
+    if (!root || !root.querySelectorAll) {
+        return 0;
+    }
+
+    const inputs = Array.from(
+        root.querySelectorAll("input[data-datepicker]"),
+    ).filter((el) => !singleDatePickers.has(el));
+
+    inputs.forEach((input) => {
+        const popover = document.createElement("div");
+        popover.style.display = "none";
+        popover.style.position = "fixed";
+        popover.style.zIndex = "10300";
+        popover.style.width = "320px";
+        popover.style.background = "#ffffff";
+        popover.style.border = "1px solid #e2e8f0";
+        popover.style.borderRadius = "0.75rem";
+        popover.style.boxShadow = "0 20px 25px -5px rgb(15 23 42 / 0.2)";
+        // Tema AstraMU — variabel CSS Vanilla Calendar Pro.
+        popover.style.setProperty("--vc-date-selected-bg", "#f59e0b");
+        popover.style.setProperty("--vc-date-selected-color", "#0f172a");
+        popover.style.setProperty("--vc-date-weekend-selected-bg", "#f59e0b");
+        popover.style.setProperty("--vc-date-weekend-selected-color", "#0f172a");
+        popover.style.setProperty("--vc-date-today-bg", "#fef3c7");
+        popover.style.setProperty("--vc-date-today-color", "#92400e");
+        popover.style.setProperty("--vc-date-hover-bg", "#fde68a");
+        popover.style.setProperty("--vc-focus-outline-color", "#f59e0b");
+        document.body.appendChild(popover);
+
+        let calendar = null;
+        const isOpen = () => popover.style.display !== "none";
+
+        const applyValue = (self) => {
+            const dates = self?.context?.selectedDates || [];
+            input.value = dates[0] || "";
+        };
+
+        const positionPopover = () => {
+            const rect = input.getBoundingClientRect();
+            const gap = 8;
+            const width = Math.min(320, window.innerWidth - gap * 2);
+            popover.style.width = width + "px";
+            const height = popover.offsetHeight;
+
+            const left = Math.min(
+                Math.max(gap, rect.left),
+                window.innerWidth - width - gap,
+            );
+            const spaceBelow = window.innerHeight - rect.bottom;
+            const fitsBelow = spaceBelow >= height + gap;
+            const fitsAbove = rect.top >= height + gap;
+            const top = !fitsBelow && fitsAbove
+                ? rect.top - height - gap
+                : rect.bottom + gap;
+
+            popover.style.left = left + "px";
+            popover.style.top = Math.max(gap, top) + "px";
+        };
+
+        const close = () => {
+            popover.style.display = "none";
+            input.classList.remove("is-open");
+        };
+
+        const open = () => {
+            // display:flex wajib — layout internal kalender memakai flex column.
+            popover.style.display = "flex";
+            input.classList.add("is-open");
+            const initial = DATE_FORMAT.test(input.value.trim())
+                ? [input.value.trim()]
+                : [];
+
+            if (!calendar) {
+                calendar = new Calendar(popover, {
+                    type: "default",
+                    selectionDatesMode: "single",
+                    locale: "id",
+                    selectedTheme: "system",
+                    selectedDates: initial,
+                    onUpdate: applyValue,
+                    onClickDate: (self) => {
+                        applyValue(self);
+                        close();
+                    },
+                }).init();
+            } else {
+                calendar.set(
+                    { selectedDates: initial },
+                    { dates: true },
+                );
+            }
+            positionPopover();
+        };
+
+        // Klik ikon kalender ikut membuka picker (ikon bukan bagian input).
+        const trigger = input.closest(".relative") || input;
+        trigger.addEventListener("click", (event) => {
+            if (popover.contains(event.target)) {
+                return;
+            }
+            event.stopPropagation();
+            if (isOpen()) {
+                close();
+            } else {
+                open();
+            }
+        });
+
+        document.addEventListener("click", (event) => {
+            if (!isOpen()) {
+                return;
+            }
+            if (trigger.contains(event.target) || popover.contains(event.target)) {
+                return;
+            }
+            close();
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && isOpen()) {
+                close();
+            }
+        });
+
+        window.addEventListener("resize", () => {
+            if (isOpen()) {
+                positionPopover();
+            }
+        });
+
+        window.addEventListener(
+            "scroll",
+            () => {
+                if (isOpen()) {
+                    positionPopover();
+                }
+            },
+            true,
+        );
+
+        singleDatePickers.set(input, { popover });
+    });
+
+    return inputs.length;
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => initSingleDatePickers());
+} else {
+    initSingleDatePickers();
+}
+
+window.SingleDatePickerField = { init: initSingleDatePickers };

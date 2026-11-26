@@ -74,7 +74,7 @@
         <div class="flex flex-col gap-3 px-5 py-4 border-b border-slate-100 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex flex-col gap-2">
                 <div class="flex flex-wrap items-center gap-3">
-                    <span class="text-sm font-semibold text-slate-900">Kalender Peminjaman Saya</span>
+                    <span class="text-sm font-semibold text-slate-900">Kalender Peminjaman</span>
 
                     <!-- Dua mode kalender yang terpisah -->
                     <div data-calendar-mode-switch
@@ -92,7 +92,7 @@
                         <span data-summary="period">{{ $periodFilter?->name }}</span></span>
                     <span data-summary="prodi-line" @if (!$prodiFilter) hidden @endif>&middot; Program Studi
                         <span data-summary="prodi">{{ $prodiFilter?->name }}</span></span>
-                    <span data-summary="unit-line" hidden>&middot; Unit
+                    <span data-summary="unit-line" hidden>&middot;
                         <span data-summary="unit">Semua Unit</span></span>
                     <span data-summary="count">&middot; {{ $schedules->count() }} jadwal</span>
                     <span data-summary="stats">&middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
@@ -100,9 +100,6 @@
                 </span>
             </div>
 
-            <!-- Filter kalender: tanpa reload, dibaca langsung oleh
-                 schedule-calendar.js (kalender di-refetch via axios)
-                 + legend warna -->
             <div class="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 sm:ml-auto">
                 <div data-filter-mode="jadwal" class="flex items-center gap-2">
                     <label for="period" class="text-xs font-medium text-slate-500 shrink-0">Tahun Ajaran</label>
@@ -160,7 +157,7 @@
                     </div>
                 </div>
 
-               
+
             </div>
         </div>
 

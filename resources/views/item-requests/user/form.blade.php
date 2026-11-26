@@ -155,15 +155,16 @@
                     Spesifikasi / Kategori Barang <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('spesification') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('spesification') border-red-400 @enderror"
                         id="spesification" name="spesification" required>
-                        <option value="" disabled @selected(!old('spesification', $formRequest?->spesification))>-- Pilih Spesifikasi --</option>
+                        <option value="" disabled @selected(!old('spesification', $formRequest?->spesification))>Pilih Spesifikasi</option>
                         @foreach ($spesificationOptions as $key => $label)
                             <option value="{{ $key }}" @selected(old('spesification', $formRequest?->spesification) == $key)>
                                 {{ $label }}
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-list-check-2 text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('spesification')
@@ -179,14 +180,16 @@
                     Jenis Pengajuan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('item_type') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('item_type') border-red-400 @enderror"
                         id="itemType" name="item_type" required>
+                        <option value="" disabled @selected(!old('item_type', $formRequest?->item_type))>Pilih Jenis Pengajuan</option>
                         @foreach ($itemTypeOptions as $key => $label)
                             <option value="{{ $key }}" @selected(old('item_type', $formRequest?->item_type) == $key)>
                                 {{ $label }}
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-exchange-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('item_type')
@@ -282,15 +285,16 @@
             Satuan (UOM) <span class="text-red-600">*</span>
         </label>
         <div class="relative">
-            <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') border-red-400 @enderror"
+            <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') border-red-400 @enderror"
                 id="uom" name="uom" required>
-                <option value="" disabled @selected(!old('uom', $formRequest?->uom))>-- Pilih Satuan --</option>
+                <option value="" disabled @selected(!old('uom', $formRequest?->uom))>Pilih Satuan</option>
                 @foreach ($uomOptions as $key => $label)
                     <option value="{{ $key }}" @selected(old('uom', $formRequest?->uom) == $key)>
                         {{ $label }}
                     </option>
                 @endforeach
             </select>
+            <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
             <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
         </div>
         @error('uom')
@@ -320,7 +324,7 @@
                 </label>
                 <div class="relative">
                     <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_request') border-red-400 @enderror"
-                        id="dateRequest" name="date_request" type="date" required
+                        id="dateRequest" name="date_request" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('date_request', $formRequest?->date_request?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -335,15 +339,16 @@
                     Tingkat Urgensi <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('urgency_level') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('urgency_level') border-red-400 @enderror"
                         id="urgencyLevel" name="urgency_level" required>
-                        <option value="" disabled @selected(!old('urgency_level', $formRequest?->urgency_level))>-- Pilih Tingkat Urgensi --</option>
+                        <option value="" disabled @selected(!old('urgency_level', $formRequest?->urgency_level))>Pilih Tingkat Urgensi</option>
                         @foreach ($urgencyOptions as $key => $label)
                             <option value="{{ $key }}" @selected(old('urgency_level', $formRequest?->urgency_level) == $key)>
                                 {{ $label }}
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-alarm-warning-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('urgency_level')

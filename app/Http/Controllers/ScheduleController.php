@@ -329,8 +329,8 @@ class ScheduleController extends Controller
     {
         return Schedule::query()
             ->with(['academicPeriod', 'studyProgram', 'room'])
-            ->when($request->query('period_id'), fn ($query, $v) => $query->where('academic_period_id', $v))
-            ->when($request->query('prodi'), fn ($query, $v) => $query->whereHas('studyProgram', fn ($q) => $q->where('code', $v)));
+            ->when($request->input('period_id'), fn ($query, $v) => $query->where('academic_period_id', $v))
+            ->when($request->input('prodi'), fn ($query, $v) => $query->whereHas('studyProgram', fn ($q) => $q->where('code', $v)));
     }
 
     /**
@@ -338,8 +338,8 @@ class ScheduleController extends Controller
      */
     private function printContext(Request $request, Collection $schedules): array
     {
-        $periodId = $request->query('period_id');
-        $prodiCode = $request->query('prodi');
+        $periodId = $request->input('period_id');
+        $prodiCode = $request->input('prodi');
 
         return [
             'schedules' => $schedules,

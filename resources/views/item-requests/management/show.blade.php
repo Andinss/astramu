@@ -336,7 +336,7 @@
                             </label>
                             <input
                                 class="w-full h-10 px-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
-                                id="dateRetrieved" name="date_retrieved" type="date" value="{{ now()->toDateString() }}">
+                                id="dateRetrieved" name="date_retrieved" type="text" data-datepicker autocomplete="off" placeholder="YYYY-MM-DD" value="{{ now()->toDateString() }}">
                         </div>
 
                         <button type="submit"

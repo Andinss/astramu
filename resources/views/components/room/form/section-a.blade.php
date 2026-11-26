@@ -44,8 +44,8 @@
                             </option>
                         @endforeach
                     </select>
-
-
+                    <i
+                        class="ri-building-4-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
                 @error('building')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -71,8 +71,8 @@
                             </option>
                         @endforeach
                     </select>
-
-
+                    <i
+                        class="ri-layout-grid-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
                 @error('type_code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>

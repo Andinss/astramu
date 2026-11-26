@@ -172,7 +172,7 @@
     </table>
 
     @if (auth()->user()?->hasPermission('item-requests.export'))
-    <x-export-modal id="modal-export-item-request" :uiOnly="true">
+    <x-export-modal id="modal-export-item-request" exportAction="{{ route('item-request.export') }}" printAction="{{ route('item-request.print') }}">
             <x-slot:exportFilters>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-xs font-semibold text-slate-600">Status</label>

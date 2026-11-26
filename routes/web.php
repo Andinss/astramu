@@ -74,6 +74,21 @@ Route::prefix('dashboard')
         Route::post('/users', [UserController::class, 'store'])
             ->middleware('permission:users.create')
             ->name('user.store');
+
+        // Users (Export/Import dari modal) — sebelum /users/{user}.
+        Route::post('/users/export', [UserController::class, 'export'])
+            ->middleware('permission:users.export')
+            ->name('user.export');
+        Route::get('/users/print', [UserController::class, 'print'])
+            ->middleware('permission:users.export')
+            ->name('user.print');
+        Route::get('/users/template', [UserController::class, 'template'])
+            ->middleware('permission:users.import')
+            ->name('user.template');
+        Route::post('/users/import', [UserController::class, 'import'])
+            ->middleware('permission:users.import')
+            ->name('user.import');
+
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])
             ->middleware('permission:users.edit')
             ->name('user.edit');
@@ -214,6 +229,15 @@ Route::prefix('dashboard')
         Route::get('/inventories', [InventoryController::class, 'index'])
             ->middleware('permission:inventories.view')
             ->name('data-inventory');
+
+        // Inventaris (Export dari modal) — daftarkan sebelum /inventories/{inventory}.
+        Route::post('/inventories/export', [InventoryController::class, 'export'])
+            ->middleware('permission:inventories.export')
+            ->name('inventory.export');
+        Route::get('/inventories/print', [InventoryController::class, 'print'])
+            ->middleware('permission:inventories.export')
+            ->name('inventory.print');
+
         Route::get('/inventories/create', [InventoryController::class, 'create'])
             ->middleware('permission:inventories.create')
             ->name('inventory.create');
@@ -388,6 +412,15 @@ Route::prefix('dashboard')
         Route::get('/complaints', [ManagementComplaintController::class, 'index'])
             ->middleware('permission:complaints.view')
             ->name('data-complaint');
+
+        // Complaint (Export dari modal) — daftarkan sebelum /complaints/{complaint}.
+        Route::post('/complaints/export', [ManagementComplaintController::class, 'export'])
+            ->middleware('permission:complaints.export')
+            ->name('complaint.export');
+        Route::get('/complaints/print', [ManagementComplaintController::class, 'print'])
+            ->middleware('permission:complaints.export')
+            ->name('complaint.print');
+
         Route::get('/complaints/{complaint}', [ManagementComplaintController::class, 'show'])
             ->middleware('permission:complaints.view')
             ->name('complaint.show');
@@ -451,6 +484,15 @@ Route::prefix('dashboard')
         Route::get('/item-requests', [ManagementItemRequestController::class, 'index'])
             ->middleware('permission:item-requests.view')
             ->name('data-item-request');
+
+        // Item Requests (Export dari modal) — daftarkan sebelum /item-requests/{itemRequest}.
+        Route::post('/item-requests/export', [ManagementItemRequestController::class, 'export'])
+            ->middleware('permission:item-requests.export')
+            ->name('item-request.export');
+        Route::get('/item-requests/print', [ManagementItemRequestController::class, 'print'])
+            ->middleware('permission:item-requests.export')
+            ->name('item-request.print');
+
         Route::put('/item-requests/{itemRequest}/approve', [ManagementItemRequestController::class, 'approve'])
             ->where('itemRequest', '.*')
             ->middleware('permission:item-requests.approve-step-1,item-requests.approve-step-2')

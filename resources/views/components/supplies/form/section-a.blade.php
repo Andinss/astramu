@@ -121,9 +121,9 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') border-red-400 @enderror"
                         id="unit" name="unit" required>
-                        <option value="" disabled @selected(!old('unit', $formSupply?->unit))>-- Pilih Satuan --</option>
+                        <option value="" disabled @selected(!old('unit', $formSupply?->unit))>Pilih Satuan</option>
                         @php
                             $unitOptions = [
                                 'Unit'    => 'Unit – barang utuh (laptop, AC)',
@@ -158,6 +158,7 @@
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('unit')
@@ -201,7 +202,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
-                        id="acquired_at" name="acquired_at" type="date"
+                        id="acquired_at" name="acquired_at" type="text" data-datepicker autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('acquired_at', $formSupply?->acquired_at?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>

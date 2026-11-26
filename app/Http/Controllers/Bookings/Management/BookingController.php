@@ -214,9 +214,9 @@ class BookingController extends Controller
             $total = $booking->rooms()->count() + $booking->items()->count();
 
             $verified = $booking->rooms()
-                    ->whereNotNull('returned_at')
-                    ->whereNotNull('return_image')
-                    ->count()
+                ->whereNotNull('returned_at')
+                ->whereNotNull('return_image')
+                ->count()
                 + $booking->items()
                     ->whereNotNull('returned_at')
                     ->whereNotNull('return_image')
@@ -328,13 +328,13 @@ class BookingController extends Controller
                     : (($detail->inventory?->code ?? '-').' • Qty: '.$detail->quantity);
 
                 return response()->json([
-                    'ok'      => true,
+                    'ok' => true,
                     'message' => $successMessage,
-                    'html'    => view('bookings.management.partials.handover-detail', [
-                        'row'    => $detail,
+                    'html' => view('bookings.management.partials.handover-detail', [
+                        'row' => $detail,
                         'isRoom' => $isRoom,
-                        'label'  => $label,
-                        'sub'    => $sub,
+                        'label' => $label,
+                        'sub' => $sub,
                     ])->render(),
                 ]);
             }
@@ -346,9 +346,9 @@ class BookingController extends Controller
 
             if ($request->expectsJson()) {
                 return response()->json([
-                    'ok'      => false,
+                    'ok' => false,
                     'message' => $message,
-                    'errors'  => $e->validator->errors(),
+                    'errors' => $e->validator->errors(),
                 ], 422);
             }
 
@@ -397,11 +397,11 @@ class BookingController extends Controller
      */
     private function baseBookingQuery(Request $request): Builder
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
-        $fasilitas = $request->query('fasilitas');
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
+        $fasilitas = $request->input('fasilitas');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return Booking::query()
             ->with(['user', 'unit', 'rooms.room', 'items.inventory'])
@@ -419,7 +419,7 @@ class BookingController extends Controller
      */
     private function printContext(Request $request, Collection $bookings): array
     {
-        $status = $request->query('status');
+        $status = $request->input('status');
         $statusLabel = match ($status) {
             'pending' => 'Menunggu',
             'approved' => 'Disetujui',
@@ -429,14 +429,14 @@ class BookingController extends Controller
             default => null,
         };
 
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return [
             'bookings' => $bookings,
             'statusLabel' => $statusLabel,
-            'unitFilter' => $request->query('unit'),
-            'fasilitasFilter' => $request->query('fasilitas'),
+            'unitFilter' => $request->input('unit'),
+            'fasilitasFilter' => $request->input('fasilitas'),
             'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
         ];
     }

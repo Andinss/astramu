@@ -25,6 +25,7 @@
         "remixicon": "^4.9.1",
         "slim-select": "^4.6.1",
         "temporal-polyfill": "^1.0.5",
+        "timepicker-ui": "^4.7.0",
         "vanilla-calendar-pro": "^3.4.0"
     }
 }
