@@ -39,6 +39,39 @@ class Role extends Model
         'is_active' => true,
     ];
 
+    protected static function booted(): void
+    {
+        static::creating(function (Role $role) {
+            // Slug auto kalau kosong (kode peran tidak dipakai lagi — cukup slug).
+            if (blank($role->slug)) {
+                $role->slug = static::generateSlug();
+            }
+        });
+    }
+
+    /**
+     * Generate slug peran dengan konsep yang sama seperti kode unit:
+     * RL-YYYYMMDD-NNNN (contoh: RL-20261126-0001).
+     */
+    public static function generateSlug(): string
+    {
+        $date = date('Ymd');
+
+        $lastRole = static::query()
+            ->where('slug', 'like', 'RL-%')
+            ->orderBy('slug', 'desc')
+            ->first();
+
+        if ($lastRole) {
+            $lastNumber = (int) substr($lastRole->slug, -4);
+            $nextNumber = str_pad((string) ($lastNumber + 1), 4, '0', STR_PAD_LEFT);
+        } else {
+            $nextNumber = '0001';
+        }
+
+        return "RL-{$date}-{$nextNumber}";
+    }
+
     /**
      * Pengguna yang menggunakan peran ini.
      */
@@ -58,6 +91,14 @@ class Role extends Model
     public function permissions()
     {
         return $this->belongsToMany(Permission::class, 'role_permissions', 'role_id', 'permission_id');
+    }
+
+    /**
+     * Apakah peran ini adalah SuperAdmin (selalu mendapatkan semua izin).
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->name === 'SuperAdmin';
     }
 
     /**
@@ -105,7 +146,6 @@ class Role extends Model
 
         $this->unsetRelation('permissions');
     }
-
 
     public function dropPermissions(): void
     {

@@ -6,6 +6,10 @@
    dan aturan bawaan `.ss-main:focus{box-shadow:0 0 5px ...}` akan
    menimpa fokus emas kita. */
 @import 'slim-select/styles';
+/* Sama seperti slim-select: CSS timepicker-ui diimpor di sini supaya
+   aturan tema AstraMU di bawah menang lewat urutan, bukan tertimpa
+   chunk CSS dari app.js. */
+@import 'timepicker-ui/main.css';
 
 @theme {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -281,6 +285,23 @@ html .ss-main {
     box-shadow 0.15s ease;
 }
 
+/* Select di dalam form yang punya ikon kiri memakai pl-* lebih besar.
+   Utility Tailwind ikut tersalin ke .ss-main tapi kalah oleh aturan
+   `html .ss-main` di atas, jadi padding-nya ditegaskan ulang di sini.
+   Scoped ke `form` supaya filter tabel & modal export/import aman. */
+form .ss-main.pl-9 {
+  padding-left: 2.25rem;
+}
+form .ss-main.pl-10 {
+  padding-left: 2.5rem;
+}
+form .ss-main.pl-11 {
+  padding-left: 2.75rem;
+}
+form .ss-main.pl-12 {
+  padding-left: 3rem;
+}
+
 /* State gagal validasi: class `border-red-400` dari @error ikut
    disalin SlimSelect ke .ss-main, tapi utility Tailwind kalah
    prioritas terhadap aturan tanpa layer — jadi ditegaskan ulang. */
@@ -362,6 +383,39 @@ html .ss-main {
 }
 .ss-content.border-red-400 {
   border-color: var(--ss-border-color);
+}
+
+/* ------------------------------------------------------------------
+   timepicker-ui — tema AstraMU. Class `tp-astramu` dipasang lewat
+   option `ui.cssClass` saat instance dibuat (lihat app.js). Token
+   ditetapkan di wrapper supaya menimpa nilai bawaan theme `basic`.
+------------------------------------------------------------------ */
+.tp-ui-wrapper.tp-astramu {
+  --tp-primary: #f59e0b;
+  --tp-on-primary: #0f172a;
+  --tp-primary-container: #fef3c7;
+  --tp-on-primary-container: #78350f;
+  --tp-bg: #ffffff;
+  --tp-surface: #fffbeb;
+  --tp-surface-hover: #fde68a;
+  --tp-input-bg: #fef3c7;
+  --tp-text: #0f172a;
+  --tp-text-secondary: #475569;
+  --tp-outline: #f59e0b;
+  --tp-btn-text: #b45309;
+  --tp-border-radius: 0.75rem; /* rounded-xl */
+  --tp-radius-md: 0.75rem;
+  --tp-radius-lg: 0.5rem;
+  --tp-shadow: 0 10px 30px rgb(15 23 42 / 0.15);
+  font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Modal picker wajib di atas sidebar (z-index 10100). */
+.tp-ui-modal {
+  z-index: 10300;
+}
+.tp-ui-wrapper {
+  z-index: 10301;
 }
 
 /* ------------------------------------------------------------------

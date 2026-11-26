@@ -86,14 +86,16 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') border-red-400 @enderror"
                         id="category" name="category" required>
+                        <option value="" disabled @selected(!old('category', $formInventory?->category))>Pilih Kategori</option>
                         <option value="elektronik" @selected(old('category', $formInventory?->category) == 'elektronik')>Peralatan Elektronik & IT</option>
                         <option value="furnitur" @selected(old('category', $formInventory?->category) == 'furnitur')>Furnitur & Meubelair Kampus</option>
                         <option value="laboratorium" @selected(old('category', $formInventory?->category) == 'laboratorium')>Sarana Laboratorium & Riset</option>
                         <option value="kendaraan" @selected(old('category', $formInventory?->category) == 'kendaraan')>Kendaraan Operasional Dinas</option>
                         <option value="utilitas" @selected(old('category', $formInventory?->category) == 'utilitas')>Mesin, HVAC & Utilitas Bangunan</option>
                     </select>
+                    <i class="ri-price-tag-3-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('category')
@@ -147,7 +149,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
-                        id="acquired_at" name="acquired_at" type="date" required
+                        id="acquired_at" name="acquired_at" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('acquired_at', $formInventory?->acquired_at?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -194,15 +196,16 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
                         id="room_id" name="room_id">
-                        <option value="">— Pilih Ruangan —</option>
+                        <option value="">Tanpa Ruangan</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected(old('room_id', $formInventory?->room_id) == $room->id)>
                                 {{ $room->name }} — {{ $room->code }}
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-map-pin-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('room_id')

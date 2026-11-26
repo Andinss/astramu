@@ -29,7 +29,6 @@ class PermissionSeeder extends Seeder
             'my-supplies' => ['label' => 'Persediaan Saya', 'actions' => ['view']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
             'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
-            'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
             'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update', 'export', 'import']],
             'my-complaints' => ['label' => 'Pengaduan Saya', 'actions' => ['view', 'create', 'delete']],
             'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
@@ -90,6 +89,17 @@ class PermissionSeeder extends Seeder
             DB::table('role_permissions')->whereIn('permission_id', $orphanBookingIds)->delete();
             DB::table('permissions')->whereIn('id', $orphanBookingIds)->delete();
         }
+
+        // Modul Kategori tidak punya halaman aktif → hapus izin lama & relasinya.
+        $categoryIds = DB::table('permissions')
+            ->where('module', 'categories')
+            ->pluck('id');
+
+        if ($categoryIds->isNotEmpty()) {
+            DB::table('role_permissions')->whereIn('permission_id', $categoryIds)->delete();
+            DB::table('permissions')->whereIn('id', $categoryIds)->delete();
+        }
+
         DB::table('permissions')->upsert(
             $permissions,
             ['action'],

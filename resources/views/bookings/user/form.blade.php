@@ -74,7 +74,7 @@
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="multiDateInput">
                     Tanggal <span class="text-red-600">*</span>
                 </label>
-           
+
                 <div class="relative">
                     <button type="button" id="multiDateInput"
                         data-initial='{{ json_encode(old('dates', $formBooking?->dates ?? [])) }}'
@@ -84,7 +84,7 @@
                             class="truncate flex-1 text-left text-[13px] text-slate-500">Pilih Tanggal</span>
                         <i class="ri-chevron-down-line text-[18px] text-slate-500"></i>
                     </button>
-            
+
                     <div id="multiDateCalendar"
                         style="display: none; position: fixed; z-index: 999;"
                         class="bg-white border border-slate-200 rounded-xl shadow-2xl"></div>
@@ -127,9 +127,9 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') border-red-400 @enderror"
-                        id="startTime" name="start_time" type="time" required
+                        id="startTime" name="start_time" type="text" data-timepicker required autocomplete="off" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30"
                         value="{{ substr((string) old('start_time', $formBooking?->start_time), 0, 5) }}">
-                    <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
                 @error('start_time')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -144,9 +144,9 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') border-red-400 @enderror"
-                        id="endTime" name="end_time" type="time" required
+                        id="endTime" name="end_time" type="text" data-timepicker required autocomplete="off" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30"
                         value="{{ substr((string) old('end_time', $formBooking?->end_time), 0, 5) }}">
-                    <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
                 @error('end_time')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -226,17 +226,20 @@
             <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="roomId">
                 Ruangan <span class="text-red-600">*</span>
             </label>
-            <select id="roomId" name="room_id" data-slim-search
-                class="w-full h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('room_id') border-red-400 @enderror">
-                <option value="" disabled @selected(!$selectedRoomId)>-- Pilih Ruangan --</option>
-                @forelse ($rooms as $room)
-                    <option value="{{ $room->id }}" @selected($selectedRoomId == $room->id)>
-                        {{ $room->code }} — {{ $room->name }} ({{ $room->chair_total }} kursi)
-                    </option>
-                @empty
-                    <option value="" disabled>Belum ada data ruangan</option>
-                @endforelse
-            </select>
+            <div class="relative">
+                <select id="roomId" name="room_id" data-slim-search
+                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('room_id') border-red-400 @enderror">
+                    <option value="" disabled @selected(!$selectedRoomId)>Pilih Ruangan</option>
+                    @forelse ($rooms as $room)
+                        <option value="{{ $room->id }}" @selected($selectedRoomId == $room->id)>
+                            {{ $room->code }} — {{ $room->name }} ({{ $room->chair_total }} kursi)
+                        </option>
+                    @empty
+                        <option value="" disabled>Belum ada data ruangan</option>
+                    @endforelse
+                </select>
+                <i class="ri-door-open-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            </div>
             @error('room_id')
                 <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
             @enderror
@@ -273,7 +276,7 @@
                         <div class="flex flex-col min-w-0">
                             <span
                                 class="text-[12px] font-semibold text-slate-900 truncate">{{ $inventory->name }}</span>
-                            <span class="text-[10px] text-slate-500 truncate">{{ $inventory->code }} •
+                            <span class="text-[10px] capitalize text-slate-500 truncate">{{ $inventory->code }} •
                                 {{ $inventory->category }}</span>
                         </div>
                     </label>

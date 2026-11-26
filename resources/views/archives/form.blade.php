@@ -60,7 +60,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_archive') border-red-400 @enderror"
-                        id="dateArchive" name="date_archive" type="date" required
+                        id="dateArchive" name="date_archive" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('date_archive', $formArchive?->date_archive?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -80,14 +80,14 @@
                     <select
                         class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('letter_type') border-red-400 @enderror"
                         id="letterType" name="letter_type" required>
-                        <option value="" disabled @selected(!old('letter_type', $formArchive?->letter_type))>-- Pilih Tipe Surat --</option>
+                        <option value="" disabled @selected(!old('letter_type', $formArchive?->letter_type))>Pilih Tipe Surat</option>
                         @foreach ($typeOptions as $value => $label)
                             <option value="{{ $value }}" @selected(old('letter_type', $formArchive?->letter_type) === $value)>
                                 {{ $label }}
                             </option>
                         @endforeach
                     </select>
-                   
+                    <i class="ri-mail-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
                 @error('letter_type')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>

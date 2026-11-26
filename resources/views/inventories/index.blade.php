@@ -124,7 +124,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                            class="px-2.5 capitalize py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
                             {{ $inventory->category }}</span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
@@ -189,7 +189,7 @@
     </table>
 
     @if (auth()->user()?->hasPermission('inventories.export'))
-    <x-export-modal id="modal-export-inventory" :uiOnly="true">
+    <x-export-modal id="modal-export-inventory" exportAction="{{ route('inventory.export') }}" printAction="{{ route('inventory.print') }}">
             <x-slot:exportFilters>
                 <div class="flex flex-col gap-1.5">
                     <label class="text-xs font-semibold text-slate-600">Kategori</label>

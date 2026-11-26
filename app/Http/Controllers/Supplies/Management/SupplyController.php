@@ -352,9 +352,9 @@ class SupplyController extends Controller
 
     private function baseSupplyQuery(Request $request): Builder
     {
-        $kategori = $request->query('kategori');
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $kategori = $request->input('kategori');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return Supplie::query()
             ->with('user')
@@ -365,10 +365,10 @@ class SupplyController extends Controller
 
     private function baseRequestQuery(Request $request): Builder
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return SupplyRequest::query()
             ->with(['user', 'supply'])
@@ -381,25 +381,25 @@ class SupplyController extends Controller
 
     private function supplyPrintContext(Request $request, Collection $supplies): array
     {
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return [
             'supplies' => $supplies,
-            'kategoriFilter' => $request->query('kategori'),
+            'kategoriFilter' => $request->input('kategori'),
             'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
         ];
     }
 
     private function requestPrintContext(Request $request, Collection $requests): array
     {
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return [
             'requests' => $requests,
-            'statusLabel' => $request->query('status'),
-            'unitFilter' => $request->query('unit'),
+            'statusLabel' => $request->input('status'),
+            'unitFilter' => $request->input('unit'),
             'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
         ];
     }

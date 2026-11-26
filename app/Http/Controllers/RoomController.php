@@ -398,8 +398,8 @@ class RoomController extends Controller
      */
     private function baseRoomQuery(Request $request): Builder
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
 
         return Room::query()
             ->with(['user.unit'])
@@ -414,8 +414,8 @@ class RoomController extends Controller
      */
     private function printContext(Request $request, Collection $rooms): array
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
 
         return [
             'rooms' => $rooms,

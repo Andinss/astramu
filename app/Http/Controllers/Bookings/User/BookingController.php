@@ -49,15 +49,6 @@ class BookingController extends Controller
 
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
         $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
-
-        // Kalender mencampur DUA jenis event:
-        // 1. Jadwal mata kuliah (warna per program studi, sama dengan
-        //    halaman Peminjaman management) — disuntik untuk minggu
-        //    berjalan, mengikuti filter tahun ajaran / program studi di
-        //    atas kalender.
-        // 2. Booking milik user (warna per status) — disuntik juga,
-        //    ditampilkan DI ATAS jadwal (urutan akhir array) dan TIDAK
-        //    ikut difilter, supaya peminjaman user selalu terlihat.
         $now = now();
         $weekStart = $now->copy()->startOfWeek()->subDay();
         $weekEnd = $now->copy()->endOfWeek()->addDay();
@@ -73,8 +64,7 @@ class BookingController extends Controller
             ->values()
             ->all();
 
-        // Mode Jadwal adalah mode default: event awal HANYA jadwal kuliah.
-        // Peminjaman (semua unit) dimuat terpisah lewat mode "Peminjaman".
+
         $initialEvents = $initialScheduleEvents;
 
         // Rentang jam kalender mengikuti jadwal pada mode default.
@@ -100,12 +90,7 @@ class BookingController extends Controller
         ]);
     }
 
-    /**
-     * Event kalender "Peminjaman Saya" dengan DUA MODE yang terpisah:
-     * - jadwal     : hanya jadwal kuliah (filter tahun ajaran & prodi)
-     * - peminjaman : semua booking dari semua unit (filter unit),
-     *                status pending/approved/completed saja.
-     */
+
     public function events(Request $request)
     {
         $from = Carbon::parse($request->query('start') ?? now())->startOfDay();
@@ -188,7 +173,11 @@ class BookingController extends Controller
 
     public function create()
     {
-        return view('bookings.user.create', $this->formData());
+        return view('bookings.user.create', [
+            'units'       => Unit::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('name')->get(),
+            'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -196,7 +185,25 @@ class BookingController extends Controller
         try {
             $this->normalizeTimes($request);
 
-            $validated = $request->validate($this->rules());
+            $rules = [
+                'unit_id'                => 'required|exists:units,id',
+                'activity_name'          => 'required|string|max:255',
+                'dates'                  => 'required|array|min:1',
+                'dates.*'                => 'required|date|after_or_equal:today',
+                'participants'           => 'required|integer|min:1',
+                'start_time'             => 'required|date_format:H:i',
+                'end_time'               => 'required|date_format:H:i|after:start_time',
+                'booking_mode'           => 'required|in:room,item,both',
+                // Ruangan hanya satu per peminjaman — bukan array lagi.
+                'room_id'                => 'required_if:booking_mode,room,both|nullable|exists:rooms,id',
+                'inventory_ids'          => 'required_if:booking_mode,item,both|array|min:1',
+                'inventory_ids.*'        => 'exists:inventories,id',
+                'inventory_quantities'   => 'required_if:booking_mode,item,both|array',
+                'inventory_quantities.*' => 'integer|min:1',
+                'notes'                  => 'nullable|string|max:500',
+            ];
+
+            $validated = $request->validate($rules);
 
             DB::transaction(function () use ($request, $validated) {
                 $dates = $this->normalizeDates($validated['dates']);
@@ -237,9 +244,12 @@ class BookingController extends Controller
     {
         abort_if($booking->user_id !== Auth::id(), 403);
 
-        return view('bookings.user.edit', array_merge($this->formData(), [
-            'booking' => $booking->load(['rooms', 'items']),
-        ]));
+        return view('bookings.user.edit', [
+            'units'       => Unit::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('name')->get(),
+            'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
+            'booking'     => $booking->load(['rooms', 'items']),
+        ]);
     }
 
     public function update(Request $request, Booking $booking)
@@ -256,7 +266,25 @@ class BookingController extends Controller
         try {
             $this->normalizeTimes($request);
 
-            $validated = $request->validate($this->rules());
+            $rules = [
+                'unit_id'                => 'required|exists:units,id',
+                'activity_name'          => 'required|string|max:255',
+                'dates'                  => 'required|array|min:1',
+                'dates.*'                => 'required|date|after_or_equal:today',
+                'participants'           => 'required|integer|min:1',
+                'start_time'             => 'required|date_format:H:i',
+                'end_time'               => 'required|date_format:H:i|after:start_time',
+                'booking_mode'           => 'required|in:room,item,both',
+                // Ruangan hanya satu per peminjaman — bukan array lagi.
+                'room_id'                => 'required_if:booking_mode,room,both|nullable|exists:rooms,id',
+                'inventory_ids'          => 'required_if:booking_mode,item,both|array|min:1',
+                'inventory_ids.*'        => 'exists:inventories,id',
+                'inventory_quantities'   => 'required_if:booking_mode,item,both|array',
+                'inventory_quantities.*' => 'integer|min:1',
+                'notes'                  => 'nullable|string|max:500',
+            ];
+
+            $validated = $request->validate($rules);
 
             DB::transaction(function () use ($booking, $validated) {
                 $dates = $this->normalizeDates($validated['dates']);
@@ -416,46 +444,6 @@ class BookingController extends Controller
             ->all();
     }
 
-    /**
-     * Aturan validasi pengajuan (dipakai store & update).
-     */
-    private function rules(): array
-    {
-        return [
-            'unit_id'                => 'required|exists:units,id',
-            'activity_name'          => 'required|string|max:255',
-            'dates'                  => 'required|array|min:1',
-            'dates.*'                => 'required|date|after_or_equal:today',
-            'participants'           => 'required|integer|min:1',
-            'start_time'             => 'required|date_format:H:i',
-            'end_time'               => 'required|date_format:H:i|after:start_time',
-            'booking_mode'           => 'required|in:room,item,both',
-            // Ruangan hanya satu per peminjaman — bukan array lagi.
-            'room_id'                => 'required_if:booking_mode,room,both|nullable|exists:rooms,id',
-            'inventory_ids'          => 'required_if:booking_mode,item,both|array|min:1',
-            'inventory_ids.*'        => 'exists:inventories,id',
-            'inventory_quantities'   => 'required_if:booking_mode,item,both|array',
-            'inventory_quantities.*' => 'integer|min:1',
-            'notes'                  => 'nullable|string|max:500',
-        ];
-    }
-
-    /**
-     * Data umum form tambah / ubah (unit, ruangan, inventaris).
-     */
-    private function formData(): array
-    {
-        return [
-            'units'       => Unit::orderBy('name')->get(),
-            'rooms'       => Room::orderBy('name')->get(),
-            'inventories' => Inventory::orderBy('name')->get(),
-        ];
-    }
-
-    /**
-     * Input <input type="time"> bisa mengirim "H:i:SS" — potong ke "H:i"
-     * supaya lolos validasi date_format:H:i.
-     */
     private function normalizeTimes(Request $request): void
     {
         foreach (['start_time', 'end_time'] as $field) {
@@ -467,10 +455,6 @@ class BookingController extends Controller
         }
     }
 
-    /**
-     * Simpan detail ruangan (booking_rooms) & barang (booking_item)
-     * sesuai booking_mode — dipakai store & update (dalam transaksi).
-     */
     private function syncDetails(Booking $booking, array $validated): void
     {
         $booking->rooms()->delete();
@@ -480,8 +464,7 @@ class BookingController extends Controller
         $start = $validated['start_time'];
         $end = $validated['end_time'];
 
-        // Satu baris booking_rooms / booking_item per (ruangan/barang × tanggal),
-        // sehingga Serah Terima & Pengembalian per hari berjalan independen.
+
         if (in_array($validated['booking_mode'], ['room', 'both'], true)) {
             foreach ($dates as $date) {
                 $booking->rooms()->create([
@@ -522,11 +505,6 @@ class BookingController extends Controller
             ->values();
     }
 
-    /**
-     * Proses unggah bukti pengembalian OLEH PEMINJAM (ruangan & barang).
-     * Status booking tetap Approved — admin yang menandai Completed setelah
-     * memeriksa bukti pengembalian lewat halaman Peminjaman.
-     */
     private function processReturn(Request $request, Booking $booking, BookingRoom|BookingInventory $detail, string $successMessage)
     {
         abort_if($booking->user_id !== Auth::id(), 403);

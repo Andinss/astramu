@@ -71,14 +71,16 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
                         id="roomId" name="room_id" required>
-                        <option value="" disabled @selected(!old('room_id', $formComplaint?->room_id))>-- Pilih Ruangan --</option>
+                        <option value="" disabled @selected(!old('room_id', $formComplaint?->room_id))>Pilih Ruangan</option>
                         @foreach ($rooms as $room)
                             <option value="{{ $room->id }}" @selected(old('room_id', $formComplaint?->room_id) == $room->id)>{{ $room->name }}
                                 ({{ $room->code }})</option>
                         @endforeach
                     </select>
+                    <i
+                        class="ri-door-open-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i
                         class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>

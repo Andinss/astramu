@@ -106,7 +106,7 @@
                     <div class="flex flex-col gap-1.5">
                         <label for="import_target" class="text-xs font-semibold text-slate-600">Pilih Tabel Target</label>
                         <select id="import_target" name="import_target" class="w-full">
-                            <option value="" disabled selected>-- Pilih Tabel --</option>
+                            <option value="" disabled selected>Pilih Tabel</option>
                             <option value="peminjaman">Data Peminjaman</option>
                             <option value="inventaris">Data Inventaris</option>
                             <option value="pengaduan">Data Pengaduan</option>

@@ -2,12 +2,16 @@
 
 namespace App\Http\Controllers\ItemRequests\Management;
 
+use App\Exports\ItemRequestsExport;
 use App\Http\Controllers\Controller;
 use App\Models\Inventory;
 use App\Models\ItemRequest;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ItemRequestController extends Controller
 {
@@ -33,18 +37,17 @@ class ItemRequestController extends Controller
         return view('item-requests.management.show', compact('itemRequest'));
     }
 
-
     public function approve(Request $request, ItemRequest $itemRequest)
     {
         try {
             $validated = $request->validate([
-                'status'        => 'required|in:Approved,Rejected',
+                'status' => 'required|in:Approved,Rejected',
                 'reject_reason' => 'required_if:status,Rejected|nullable|string|max:500',
             ]);
 
             $user = $request->user();
             $data = [
-                'status'        => $validated['status'],
+                'status' => $validated['status'],
                 'reject_reason' => $validated['reject_reason'] ?? null,
             ];
 
@@ -83,7 +86,7 @@ class ItemRequestController extends Controller
 
             ToastMagic::success(
                 'Berhasil',
-                'Pengajuan "' . $itemRequest->code . '" selesai diproses pada tahap ACC ini.'
+                'Pengajuan "'.$itemRequest->code.'" selesai diproses pada tahap ACC ini.'
             );
 
             return redirect()->route('item-request.show', $itemRequest);
@@ -93,7 +96,7 @@ class ItemRequestController extends Controller
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui status! ' . $e->getMessage());
+            ToastMagic::error('Error', 'Gagal memperbarui status! '.$e->getMessage());
 
             return back();
         }
@@ -121,23 +124,23 @@ class ItemRequestController extends Controller
             }
 
             $inventory = Inventory::create([
-                'user_id'  => $request->user()->id,
-                'code'     => Inventory::generateCode(),
-                'name'     => $itemRequest->name ?: $itemRequest->spesification,
-                'brand'    => $itemRequest->brand,
+                'user_id' => $request->user()->id,
+                'code' => Inventory::generateCode(),
+                'name' => $itemRequest->name ?: $itemRequest->spesification,
+                'brand' => $itemRequest->brand,
                 'category' => ItemRequest::categoryForInventory($itemRequest->spesification),
                 'quantity' => (int) $itemRequest->quantity ?: null,
             ]);
 
             $itemRequest->update([
-                'status'         => 'Completed',
+                'status' => 'Completed',
                 'date_retrieved' => $validated['date_retrieved'] ?? now()->toDateString(),
-                'inventory_id'   => $inventory->id,
+                'inventory_id' => $inventory->id,
             ]);
 
             ToastMagic::success(
                 'Berhasil',
-                'Barang "' . $inventory->code . '" dicatat ke inventaris. Lengkapi detail aset di halaman Inventaris.'
+                'Barang "'.$inventory->code.'" dicatat ke inventaris. Lengkapi detail aset di halaman Inventaris.'
             );
 
             return redirect()->route('inventory.show', $inventory);
@@ -147,10 +150,62 @@ class ItemRequestController extends Controller
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memproses pengambilan! ' . $e->getMessage());
+            ToastMagic::error('Error', 'Gagal memproses pengambilan! '.$e->getMessage());
 
             return back();
         }
     }
 
+    /**
+     * Export pengajuan pengadaan — Excel (Unduh) atau halaman cetak/PDF.
+     * Filter status & unit dari form modal export.
+     */
+    public function export(Request $request)
+    {
+        $request->validate(['export_format' => ['nullable', 'in:pdf,excel']]);
+
+        $itemRequests = $this->baseItemRequestQuery($request)->get()->sortByDesc('date_request')->values();
+
+        if (($request->input('export_format') ?? 'pdf') === 'pdf') {
+            return response()->view('item-requests.management.print', $this->printContext($request, $itemRequests));
+        }
+
+        return Excel::download(new ItemRequestsExport($itemRequests), 'pengajuan-barang-'.date('Ymd-His').'.xlsx');
+    }
+
+    /**
+     * Halaman cetak pengajuan (dipakai Export PDF).
+     */
+    public function print(Request $request)
+    {
+        $itemRequests = $this->baseItemRequestQuery($request)->get()->sortByDesc('date_request')->values();
+
+        return response()->view('item-requests.management.print', $this->printContext($request, $itemRequests));
+    }
+
+    /**
+     * Query dasar pengajuan yang dipakai export & print.
+     */
+    private function baseItemRequestQuery(Request $request): Builder
+    {
+        $status = $request->input('status');
+        $unit = $request->input('unit');
+
+        return ItemRequest::query()
+            ->with(['unit', 'user', 'biroApprover', 'warekApprover'])
+            ->when($status, fn ($query) => $query->where('status', $status))
+            ->when($unit, fn ($query) => $query->whereHas('unit', fn ($q) => $q->where('name', $unit)));
+    }
+
+    /**
+     * Data view halaman cetak pengajuan.
+     */
+    private function printContext(Request $request, Collection $itemRequests): array
+    {
+        return [
+            'itemRequests' => $itemRequests,
+            'statusLabel' => $request->input('status'),
+            'unitFilter' => $request->input('unit'),
+        ];
+    }
 }

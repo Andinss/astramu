@@ -72,12 +72,16 @@
                     
                     <div>
                         <label class="block text-[12px] font-semibold text-slate-700 mb-1.5">Ubah Status</label>
-                        <select name="status" id="statusSelect" class="w-full h-10 px-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
-                            <option value="Pending" @selected(old('status', $complaint->status) === 'Pending')>Pending</option>
-                            <option value="In Progress" @selected(old('status', $complaint->status) === 'In Progress')>In Progress</option>
-                            <option value="Completed" @selected(old('status', $complaint->status) === 'Completed')>Completed</option>
-                            <option value="Rejected" @selected(old('status', $complaint->status) === 'Rejected')>Rejected (Ditolak)</option>
-                        </select>
+                        <div class="relative">
+                            <select name="status" id="statusSelect" class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                                <option value="" disabled @selected(!old('status', $complaint->status))>Pilih Status</option>
+                                <option value="Pending" @selected(old('status', $complaint->status) === 'Pending')>Pending</option>
+                                <option value="In Progress" @selected(old('status', $complaint->status) === 'In Progress')>In Progress</option>
+                                <option value="Completed" @selected(old('status', $complaint->status) === 'Completed')>Completed</option>
+                                <option value="Rejected" @selected(old('status', $complaint->status) === 'Rejected')>Rejected (Ditolak)</option>
+                            </select>
+                            <i class="ri-flag-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        </div>
                     </div>
 
                     <div>

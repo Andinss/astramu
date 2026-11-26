@@ -52,17 +52,17 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('slug') border-red-400 @enderror"
-                        id="kodeRole" name="slug" placeholder="Contoh: admin-sarpras" required type="text"
-                        pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
-                        title="Huruf kecil, angka, dan tanda minus saja"
-                        value="{{ old('slug', $formRole?->slug) }}" />
+                        id="kodeRole" name="slug" placeholder="Otomatis dibuat oleh sistem" readonly
+                        pattern="[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
+                        title="Huruf (besar/kecil), angka, dan tanda minus saja"
+                        value="{{ old('slug', $formRole?->slug ?? $generatedCode ?? '') }}" />
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('slug')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Kode unik internal untuk keperluan sistem &amp;
-                        middleware.</span>
+                        middleware — otomatis dari sistem, tidak bisa diubah di sini.</span>
                 @enderror
             </div>
 
@@ -131,6 +131,13 @@
         @error('permissions')
             <span class="text-[12px] text-red-600 -mt-2 block">{{ $message }}</span>
         @enderror
+
+        @if ($formRole?->isSuperAdmin())
+            <div class="bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2.5 flex items-start gap-2 text-[12px] text-blue-800">
+                <i class="ri-information-line mt-0.5 text-blue-600"></i>
+                <span>SuperAdmin otomatis memiliki seluruh izin (termasuk modul Izin). Semua checkbox di bawah akan tersimpan aktif.</span>
+            </div>
+        @endif
 
         @if (count($modules) === 0)
             <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex items-start gap-3">

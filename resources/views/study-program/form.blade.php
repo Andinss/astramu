@@ -74,7 +74,7 @@
                     <select
                         class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester') border-red-400 @enderror"
                         id="semester" name="semester" required>
-                        <option value="" disabled @selected(!old('semester', $formStudyProgram?->semester))>-- Pilih Semester --</option>
+                        <option value="" disabled @selected(!old('semester', $formStudyProgram?->semester))>Pilih Semester</option>
                         @for ($i = 1; $i <= 8; $i++)
                             <option value="{{ $i }}" @selected(old('semester', $formStudyProgram?->semester) == $i)>
                                 Semester {{ $i }}
@@ -98,9 +98,9 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-3.5 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror"
                         id="unitId" name="unit_id" required>
-                        <option value="" disabled @selected(!old('unit_id', $formStudyProgram?->unit_id))>-- Pilih Unit --</option>
+                        <option value="" disabled @selected(!old('unit_id', $formStudyProgram?->unit_id))>Pilih Unit</option>
                         @foreach ($units as $unit)
                             <option value="{{ $unit->id }}"
                                 @selected(old('unit_id', $formStudyProgram?->unit_id) == $unit->id)>
@@ -108,6 +108,7 @@
                             </option>
                         @endforeach
                     </select>
+                    <i class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('unit_id')
