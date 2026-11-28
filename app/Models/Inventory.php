@@ -25,6 +25,7 @@ class Inventory extends Model
         'code',
         'name',
         'quantity',
+        'unit',
         'category',
         'qr_token',
         'brand',

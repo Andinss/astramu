@@ -102,6 +102,7 @@
                 class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE ASET</th>
                 <th class="py-3.5 px-5">NAMA ASET</th>
+                <th class="py-3.5 px-5">STOK</th>
                 <th class="py-3.5 px-5">KATEGORI</th>
                 <th class="py-3.5 px-5">LOKASI</th>
                 <th class="py-3.5 px-5">NILAI</th>
@@ -121,6 +122,9 @@
                             <span class="font-semibold text-slate-900 leading-snug">{{ $inventory->name }}</span>
                             <span class="text-xs text-slate-500 font-normal">{{ $inventory->brand ?? '-' }}</span>
                         </div>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
+                        {{ $inventory->quantity }} {{ $inventory->unit ?? '-' }}
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
@@ -172,7 +176,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="py-16 px-5">
+                    <td colspan="8" class="py-16 px-5">
                         <div class="flex flex-col items-center justify-center text-center gap-3">
                             <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
                                 <i class="ri-archive-2-line text-[32px] text-slate-400"></i>

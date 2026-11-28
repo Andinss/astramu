@@ -23,6 +23,7 @@ return new class extends Migration
             $table->string('serial_number')->nullable();
             $table->string('pic_name')->nullable();
             $table->string('quantity')->nullable();
+            $table->string('unit')->nullable();
             $table->enum('condition', ['baik', 'rusak', 'diperbaiki'])->default('baik');
             $table->date('acquired_at')->nullable();
             $table->decimal('price', 15, 2)->unsigned()->default(0);
