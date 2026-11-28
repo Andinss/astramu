@@ -1,4 +1,48 @@
- <section class="flex flex-col gap-5">
+@php
+    $spesificationOptions = [
+        'Elektronik'              => 'Elektronik – komputer, laptop, printer, proyektor, AC, TV',
+        'Mebel/Furnitur'          => 'Mebel / Furnitur – meja, kursi, lemari, rak, sofa',
+        'ATK'                     => 'Alat Tulis Kantor (ATK) – kertas, pulpen, tinta, staples',
+        'Peralatan Laboratorium'  => 'Peralatan Laboratorium – mikroskop, tabung reaksi, centrifuge, reagen',
+        'Peralatan Praktikum'     => 'Peralatan Praktikum / Bengkel – mesin, tool kit, alat ukur',
+        'Buku & Media'            => 'Buku & Media Pembelajaran – buku pustaka, jurnal, media ajar',
+        'Kendaraan'               => 'Kendaraan – mobil, motor, sepeda operasional',
+        'Alat Kebersihan'         => 'Alat Kebersihan – sapu, mesin pembersih, tempat sampah',
+        'Peralatan Keamanan'      => 'Peralatan Keamanan – CCTV, APAR, alarm',
+        'Komputer & Jaringan'     => 'Komputer & Jaringan – server, router, switch, access point',
+        'Perlengkapan Medis'      => 'Perlengkapan Medis – klinik / rumah sakit kampus',
+    ];
+
+    $unitOptions = [
+        'Unit'    => 'Unit – barang utuh (laptop, AC)',
+        'Buah'    => 'Buah (bh) – barang satuan per item',
+        'Pcs'     => 'Pcs / Piece – alat tulis / elektronik kecil',
+        'Set'     => 'Set – terdiri dari beberapa komponen',
+        'Paket'   => 'Paket – pengadaan gabungan',
+        'Rim'     => 'Rim – kertas (1 rim = 500 lembar)',
+        'Lusin'   => 'Lusin – 12 buah',
+        'Box'     => 'Box / Dus – barang kemasan',
+        'Roll'    => 'Roll – kabel, selotip, tinta pita',
+        'Meter'   => 'Meter (m) – kain, kabel, karpet',
+        'Meter2'  => 'Meter persegi (m²) – karpet, lantai',
+        'Liter'   => 'Liter (L) – cairan',
+        'Mililiter'=> 'Mililiter (ml) – cairan',
+        'Kilogram'=> 'Kilogram (kg) – bahan kimia, material',
+        'Gram'    => 'Gram (g) – bahan kimia, material',
+        'Lembar'  => 'Lembar – dokumen, papan tulis, kaca',
+        'Tablet'  => 'Tablet / Kapsul – farmasi/klinik',
+        'Botol'   => 'Botol – cairan farmasi',
+        'Tabung'  => 'Tabung – gas, APAR',
+        'Pasang'  => 'Pasang – sepatu, sarung tangan',
+    ];
+
+    $currentUnit = old('unit', $formSupply?->unit);
+    if ($currentUnit && !array_key_exists($currentUnit, $unitOptions)) {
+        $unitOptions[$currentUnit] = $currentUnit;
+    }
+@endphp
+
+<section class="flex flex-col gap-5">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <i class="ri-archive-2-line text-blue-700 text-[22px]"></i>
@@ -54,12 +98,18 @@
                     Kategori <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('category') border-red-400 @enderror"
-                        id="category" name="category" type="text" required
-                        placeholder="Contoh: Alat Tulis Kantor"
-                        value="{{ old('category', $formSupply?->category) }}">
-                    <i class="ri-price-tag-3-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                    <select
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') border-red-400 @enderror"
+                        id="category" name="category" required>
+                        <option value="" disabled @selected(!old('category', $formSupply?->category))>Pilih Kategori</option>
+                        @foreach ($spesificationOptions as $key => $label)
+                            <option value="{{ $key }}" @selected(old('category', $formSupply?->category) == $key)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <i class="ri-list-check-2 text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
                 @error('category')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -124,34 +174,6 @@
                         class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') border-red-400 @enderror"
                         id="unit" name="unit" required>
                         <option value="" disabled @selected(!old('unit', $formSupply?->unit))>Pilih Satuan</option>
-                        @php
-                            $unitOptions = [
-                                'Unit'    => 'Unit – barang utuh (laptop, AC)',
-                                'Buah'    => 'Buah (bh) – barang satuan per item',
-                                'Pcs'     => 'Pcs / Piece – alat tulis / elektronik kecil',
-                                'Set'     => 'Set – terdiri dari beberapa komponen',
-                                'Paket'   => 'Paket – pengadaan gabungan',
-                                'Rim'     => 'Rim – kertas (1 rim = 500 lembar)',
-                                'Lusin'   => 'Lusin – 12 buah',
-                                'Box'     => 'Box / Dus – barang kemasan',
-                                'Roll'    => 'Roll – kabel, selotip, tinta pita',
-                                'Meter'   => 'Meter (m) – kain, kabel, karpet',
-                                'Meter2'  => 'Meter persegi (m²) – karpet, lantai',
-                                'Liter'   => 'Liter (L) – cairan',
-                                'Mililiter'=> 'Mililiter (ml) – cairan',
-                                'Kilogram'=> 'Kilogram (kg) – bahan kimia, material',
-                                'Gram'    => 'Gram (g) – bahan kimia, material',
-                                'Lembar'  => 'Lembar – dokumen, papan tulis, kaca',
-                                'Tablet'  => 'Tablet / Kapsul – farmasi/klinik',
-                                'Botol'   => 'Botol – cairan farmasi',
-                                'Tabung'  => 'Tabung – gas, APAR',
-                                'Pasang'  => 'Pasang – sepatu, sarung tangan',
-                            ];
-                            $currentUnit = old('unit', $formSupply?->unit);
-                            if ($currentUnit && !array_key_exists($currentUnit, $unitOptions)) {
-                                $unitOptions[$currentUnit] = $currentUnit;
-                            }
-                        @endphp
                         @foreach ($unitOptions as $key => $label)
                             <option value="{{ $key }}" @selected($currentUnit == $key)>
                                 {{ $label }}
@@ -202,7 +224,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
-                        id="acquired_at" name="acquired_at" type="text" data-datepicker autocomplete="off" placeholder="YYYY-MM-DD"
+                        id="acquired_at" name="acquired_at" type="date"
                         value="{{ old('acquired_at', $formSupply?->acquired_at?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>

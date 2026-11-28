@@ -42,53 +42,53 @@
         </div>
 
         <!-- Card 2: Kondisi Baik -->
-        <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-xl border border-emerald-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Kondisi Baik</span>
-                <span class="text-2xl font-bold text-amber-800 tracking-tight">
+                <span class="text-2xl font-bold text-emerald-700 tracking-tight">
                     {{ $inventories->where('condition', 'baik')->count() }}
                 </span>
-                <span class="text-[11px] text-amber-800 font-semibold mt-1 flex items-center gap-1">
+                <span class="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
                     <i class="ri-shield-check-line text-[14px]"></i>Siap pakai
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
                 <i class="ri-shield-check-line text-[24px]"></i>
             </div>
         </div>
 
-        <!-- Card 3: Perlu Perbaikan -->
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+        <!-- Card 3: Diperbaiki -->
+        <div class="bg-white rounded-xl border border-amber-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
-                <span class="text-xs font-medium text-slate-500 mb-1">Perlu Perbaikan</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">
-                    {{ $inventories->whereIn('condition', ['rusak_ringan', 'rusak_berat'])->count() }}
+                <span class="text-xs font-medium text-slate-500 mb-1">Diperbaiki</span>
+                <span class="text-2xl font-bold text-amber-800 tracking-tight">
+                    {{ $inventories->where('condition', 'diperbaiki')->count() }}
                 </span>
-                <span class="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
-                    <i class="ri-tools-line text-[14px]"></i>Rusak ringan/berat
+                <span class="text-[11px] text-amber-800 font-semibold mt-1 flex items-center gap-1">
+                    <i class="ri-tools-line text-[14px]"></i>Sedang diperbaiki
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
                 <i class="ri-tools-line text-[24px]"></i>
             </div>
         </div>
 
-        <!-- Card 4: Total Nilai -->
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+        <!-- Card 4: Rusak -->
+        <div class="bg-white rounded-xl border border-red-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
-                <span class="text-xs font-medium text-slate-500 mb-1">Total Nilai Aset</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">
-                    Rp {{ number_format($inventories->sum('price'), 0, ',', '.') }}
+                <span class="text-xs font-medium text-slate-500 mb-1">Rusak</span>
+                <span class="text-2xl font-bold text-red-700 tracking-tight">
+                    {{ $inventories->where('condition', 'rusak')->count() }}
                 </span>
-                <span class="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1">
-                    <i class="ri-money-cny-circle-line text-[14px]"></i>Nilai perolehan
+                <span class="text-[11px] text-red-600 font-semibold mt-1 flex items-center gap-1">
+                    <i class="ri-close-circle-line text-[14px]"></i>Tidak dapat dipakai
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
-                <i class="ri-money-cny-circle-line text-[24px]"></i>
+                class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
+                <i class="ri-close-circle-line text-[24px]"></i>
             </div>
         </div>
     </div>
@@ -102,6 +102,7 @@
                 class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE ASET</th>
                 <th class="py-3.5 px-5">NAMA ASET</th>
+                <th class="py-3.5 px-5">STOK</th>
                 <th class="py-3.5 px-5">KATEGORI</th>
                 <th class="py-3.5 px-5">LOKASI</th>
                 <th class="py-3.5 px-5">NILAI</th>
@@ -114,7 +115,7 @@
                 <tr class="hover:bg-slate-50/60 transition-colors">
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $inventory->code }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $inventory->code }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -122,9 +123,12 @@
                             <span class="text-xs text-slate-500 font-normal">{{ $inventory->brand ?? '-' }}</span>
                         </div>
                     </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
+                        {{ $inventory->quantity }} {{ $inventory->unit ?? '-' }}
+                    </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="px-2.5 capitalize py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize text-white bg-amber-500">
                             {{ $inventory->category }}</span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
@@ -136,18 +140,18 @@
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         @if ($inventory->condition === 'baik')
                             <span
-                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                                 Baik
                             </span>
-                        @elseif ($inventory->condition === 'rusak_ringan')
+                        @elseif ($inventory->condition === 'diperbaiki')
                             <span
-                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
-                                Rusak Ringan
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
+                                Diperbaiki
                             </span>
                         @else
                             <span
-                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700 border border-red-200">
-                                Rusak Berat
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-red-500">
+                                Rusak
                             </span>
                         @endif
                     </td>
@@ -172,7 +176,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="py-16 px-5">
+                    <td colspan="8" class="py-16 px-5">
                         <div class="flex flex-col items-center justify-center text-center gap-3">
                             <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
                                 <i class="ri-archive-2-line text-[32px] text-slate-400"></i>
@@ -219,8 +223,8 @@
                         class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
                         <option value="">Semua Kondisi</option>
                         <option value="baik">Baik</option>
-                        <option value="rusak_ringan">Rusak Ringan</option>
-                        <option value="rusak_berat">Rusak Berat</option>
+                        <option value="diperbaiki">Diperbaiki</option>
+                        <option value="rusak">Rusak</option>
                     </select>
                 </div>
             </x-slot:exportFilters>

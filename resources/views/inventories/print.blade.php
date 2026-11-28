@@ -45,8 +45,8 @@
                 @php
                     $conditionLabel = match ($inventory->condition) {
                         'baik' => 'Baik',
-                        'rusak_ringan' => 'Rusak Ringan',
-                        'rusak_berat' => 'Rusak Berat',
+                        'diperbaiki' => 'Diperbaiki',
+                        'rusak' => 'Rusak',
                         default => $inventory->condition ?? '-',
                     };
                 @endphp

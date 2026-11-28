@@ -2,6 +2,34 @@
     $formInventory = $inventory ?? null;
     $isEdit = (bool) $formInventory;
     $conditionValue = old('condition', $formInventory?->condition ?? 'baik');
+
+    $unitOptions = [
+        'Unit'    => 'Unit – barang utuh (laptop, AC)',
+        'Buah'    => 'Buah (bh) – barang satuan per item',
+        'Pcs'     => 'Pcs / Piece – alat tulis / elektronik kecil',
+        'Set'     => 'Set – terdiri dari beberapa komponen',
+        'Paket'   => 'Paket – pengadaan gabungan',
+        'Rim'     => 'Rim – kertas (1 rim = 500 lembar)',
+        'Lusin'   => 'Lusin – 12 buah',
+        'Box'     => 'Box / Dus – barang kemasan',
+        'Roll'    => 'Roll – kabel, selotip, tinta pita',
+        'Meter'   => 'Meter (m) – kain, kabel, karpet',
+        'Meter2'  => 'Meter persegi (m²) – karpet, lantai',
+        'Liter'   => 'Liter (L) – cairan',
+        'Mililiter'=> 'Mililiter (ml) – cairan',
+        'Kilogram'=> 'Kilogram (kg) – bahan kimia, material',
+        'Gram'    => 'Gram (g) – bahan kimia, material',
+        'Lembar'  => 'Lembar – dokumen, papan tulis, kaca',
+        'Tablet'  => 'Tablet / Kapsul – farmasi/klinik',
+        'Botol'   => 'Botol – cairan farmasi',
+        'Tabung'  => 'Tabung – gas, APAR',
+        'Pasang'  => 'Pasang – sepatu, sarung tangan',
+    ];
+
+    $currentUnit = old('unit', $formInventory?->unit);
+    if ($currentUnit && !array_key_exists($currentUnit, $unitOptions)) {
+        $unitOptions[$currentUnit] = $currentUnit;
+    }
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -39,8 +67,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -58,23 +84,6 @@
                     <i class="ri-archive-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('name')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
-            <!-- Jumlah -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="quantity">
-                    Jumlah <span class="text-red-600">*</span>
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
-                        id="quantity" name="quantity" type="number" min="1" required placeholder="Contoh: 2"
-                        value="{{ old('quantity', $formInventory?->quantity) }}">
-                    <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('quantity')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
@@ -121,6 +130,47 @@
                 @enderror
             </div>
 
+            <!-- Jumlah -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="quantity">
+                    Jumlah <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
+                        id="quantity" name="quantity" type="number" min="1" required placeholder="Contoh: 2"
+                        value="{{ old('quantity', $formInventory?->quantity) }}">
+                    <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('quantity')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Satuan -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unit">
+                    Satuan <span class="text-red-600">*</span>
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') border-red-400 @enderror"
+                        id="unit" name="unit" required>
+                        <option value="" disabled @selected(!$currentUnit)>Pilih Satuan</option>
+                        @foreach ($unitOptions as $key => $label)
+                            <option value="{{ $key }}" @selected($currentUnit == $key)>
+                                {{ $label }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+                </div>
+                @error('unit')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
             <!-- Nomor Seri -->
             <div class="md:col-span-2">
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="serial_number">
@@ -136,8 +186,6 @@
                 </div>
                 @error('serial_number')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nomor identifikasi dari pabrikan untuk keperluan klaim garansi.</span>
                 @enderror
             </div>
 
@@ -237,21 +285,20 @@
                     Kondisi Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="grid grid-cols-3 gap-2.5 pt-0.5">
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'baik' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'baik' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="baik"
                             @checked($conditionValue == 'baik') />
                         <span>Baik</span>
                     </label>
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_ringan' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_ringan"
+
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'diperbaiki' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="diperbaiki"
                             @checked($conditionValue == 'diperbaiki') />
                         <span>Diperbaiki</span>
                     </label>
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_berat' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_berat"
+
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak"
                             @checked($conditionValue == 'rusak') />
                         <span>Rusak</span>
                     </label>
@@ -298,8 +345,6 @@
             </label>
             @error('image_inventory')
                 <span class="text-[11px] text-red-600 block">{{ $message }}</span>
-            @else
-                <span class="text-[11px] text-slate-500 block">Kosongkan jika tidak ingin mengubah foto aset.</span>
             @enderror
         </div>
     </section>
@@ -341,5 +386,39 @@
                 input.value = input.value.replace(/\./g, '');
             });
         });
+
+        const conditionRadios = document.querySelectorAll('input[name="condition"]');
+        
+        if (conditionRadios.length > 0) {
+            const updateConditionHighlight = (selectedValue) => {
+                conditionRadios.forEach(radio => {
+                    const label = radio.closest('label');
+                    if (!label) return;
+
+                    if (radio.value === selectedValue) {
+                        // Highlight aktif
+                        label.classList.remove('border-slate-200', 'bg-white', 'text-slate-900', 'font-medium');
+                        label.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+                    } else {
+                        // Hapus highlight
+                        label.classList.remove('border-blue-600', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+                        label.classList.add('border-slate-200', 'bg-white', 'text-slate-900', 'font-medium');
+                    }
+                });
+            };
+
+            conditionRadios.forEach(radio => {
+                radio.addEventListener('change', function () {
+                    if (this.checked) {
+                        updateConditionHighlight(this.value);
+                    }
+                });
+            });
+
+            const checkedRadio = document.querySelector('input[name="condition"]:checked');
+            if (checkedRadio) {
+                updateConditionHighlight(checkedRadio.value);
+            }
+        }
     });
 </script>
