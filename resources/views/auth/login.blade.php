@@ -4,14 +4,20 @@
 
 
 @section('content')
-    <div class="w-full max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col my-auto">
 
-        <div class="flex flex-col items-center text-center mb-4 mt-6">
-            <img src="{{ asset('logo/logo.png') }}" class="h-[8vh] w-auto object-contain mx-auto mb-4">
+
+    <!-- Kartu Login kamu -->
+    <div class="w-full max-w-md mx-auto bg-white border border-slate-200 rounded-2xl shadow-sm p-8 flex flex-col">
+
+        <div class="flex flex-col items-center text-center mb-6 mt-4">
+            <!-- Sesuaikan teks h1 dengan warna brand (biru) atau amber -->
+            <h1 class="text-3xl font-extrabold tracking-tight mb-1.5 text-blue-600">Masuk</h1>
+            <p class="text-[13px] text-slate-500 font-medium max-w-xs">
+                Sistem Informasi Aset, Sarana & Tata Ruang
+            </p>
         </div>
 
         <form class="flex flex-col gap-4" id="astramu-login-form" action="{{ route('login') }}" method="POST">
-
             @csrf
 
             <div class="flex flex-col gap-1.5">
@@ -46,9 +52,11 @@
             </div>
 
             <div class="flex justify-center">
+                <!-- Cloudflare Turnstile -->
                 <div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}" data-theme="light">
                 </div>
             </div>
+
             <button
                 class="mt-2 h-11 w-full bg-blue-600 hover:bg-blue-700 text-white text-[14px] rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm"
                 id="login-submit-button" type="submit">
@@ -57,10 +65,10 @@
             </button>
         </form>
 
-        <div
-            class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[13px] text-slate-500">
+        <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-center gap-1.5 text-[13px] text-slate-500">
             <span>Kendala masuk sistem?</span>
-            <a href="wa.me/628" class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5" target="_blank" rel="noopener noreferrer">
+            <a href="https://wa.me/628" class="text-blue-700 hover:underline font-semibold inline-flex items-center gap-0.5"
+                target="_blank" rel="noopener noreferrer">
                 <span>Bantuan IT</span>
                 <i class="ri-external-link-line text-[14px]"></i>
             </a>
