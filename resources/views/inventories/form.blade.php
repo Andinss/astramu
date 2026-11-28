@@ -285,21 +285,20 @@
                     Kondisi Aset <span class="text-red-600">*</span>
                 </label>
                 <div class="grid grid-cols-3 gap-2.5 pt-0.5">
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'baik' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'baik' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="baik"
                             @checked($conditionValue == 'baik') />
                         <span>Baik</span>
                     </label>
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_ringan' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_ringan"
+
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'diperbaiki' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="diperbaiki"
                             @checked($conditionValue == 'diperbaiki') />
                         <span>Diperbaiki</span>
                     </label>
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak_berat' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak_berat"
+
+                    <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'rusak' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="rusak"
                             @checked($conditionValue == 'rusak') />
                         <span>Rusak</span>
                     </label>
@@ -387,5 +386,39 @@
                 input.value = input.value.replace(/\./g, '');
             });
         });
+
+        const conditionRadios = document.querySelectorAll('input[name="condition"]');
+        
+        if (conditionRadios.length > 0) {
+            const updateConditionHighlight = (selectedValue) => {
+                conditionRadios.forEach(radio => {
+                    const label = radio.closest('label');
+                    if (!label) return;
+
+                    if (radio.value === selectedValue) {
+                        // Highlight aktif
+                        label.classList.remove('border-slate-200', 'bg-white', 'text-slate-900', 'font-medium');
+                        label.classList.add('border-blue-600', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+                    } else {
+                        // Hapus highlight
+                        label.classList.remove('border-blue-600', 'bg-blue-50', 'text-blue-700', 'font-semibold');
+                        label.classList.add('border-slate-200', 'bg-white', 'text-slate-900', 'font-medium');
+                    }
+                });
+            };
+
+            conditionRadios.forEach(radio => {
+                radio.addEventListener('change', function () {
+                    if (this.checked) {
+                        updateConditionHighlight(this.value);
+                    }
+                });
+            });
+
+            const checkedRadio = document.querySelector('input[name="condition"]:checked');
+            if (checkedRadio) {
+                updateConditionHighlight(checkedRadio.value);
+            }
+        }
     });
 </script>

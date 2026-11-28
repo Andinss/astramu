@@ -32,19 +32,18 @@
                                     class="font-mono text-lg font-bold text-slate-900 tracking-tight">#{{ $inventory->code }}</span>
                                 @if ($inventory->condition === 'baik')
                                     <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Aktif / Siap
-                                        Pakai
+                                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white bg-emerald-500">
+                                        Baik
                                     </span>
-                                @elseif ($inventory->condition === 'rusak_ringan')
+                                @elseif ($inventory->condition === 'diperbaiki')
                                     <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5"></span>Rusak Ringan
+                                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white bg-amber-500">
+                                        Diperbaiki
                                     </span>
                                 @else
                                     <span
-                                        class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-red-500 mr-1.5"></span>Rusak Berat
+                                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-white bg-red-500">
+                                        Rusak
                                     </span>
                                 @endif
                             </div>
@@ -142,18 +141,18 @@
                                 Fisik Saat Ini</span>
                             @if ($inventory->condition === 'baik')
                                 <span
-                                    class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                                     <i class="ri-checkbox-circle-line text-sm mr-1"></i>Baik
                                 </span>
-                            @elseif ($inventory->condition === 'rusak_ringan')
+                            @elseif ($inventory->condition === 'diperbaiki')
                                 <span
-                                    class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-amber-500 text-white">
-                                    <i class="ri-error-warning-line text-sm mr-1"></i>Rusak Ringan
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
+                                    <i class="ri-tools-line text-sm mr-1"></i>Diperbaiki
                                 </span>
                             @else
                                 <span
-                                    class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-red-600 text-white">
-                                    <i class="ri-close-circle-line text-sm mr-1"></i>Rusak Berat
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-red-500">
+                                    <i class="ri-close-circle-line text-sm mr-1"></i>Rusak
                                 </span>
                             @endif
                         </div>

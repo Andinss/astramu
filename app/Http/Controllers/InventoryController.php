@@ -84,7 +84,7 @@ class InventoryController extends Controller
                 'serial_number' => 'nullable|string|max:255',
                 'room_id' => 'nullable|exists:rooms,id',
                 'pic_name' => 'nullable|string|max:255',
-                'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
+                'condition' => 'required|in:baik,diperbaiki,rusak',
                 'acquired_at' => 'required|date',
                 'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
@@ -137,7 +137,7 @@ class InventoryController extends Controller
                 'serial_number' => 'nullable|string|max:255',
                 'room_id' => 'nullable|exists:rooms,id',
                 'pic_name' => 'nullable|string|max:255',
-                'condition' => 'required|in:baik,rusak_ringan,rusak_berat',
+                'condition' => 'required|in:baik,diperbaiki,rusak',
                 'acquired_at' => 'required|date',
                 'price' => 'required|string',
                 'image_inventory' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
@@ -233,8 +233,8 @@ class InventoryController extends Controller
     {
         $conditionLabels = [
             'baik' => 'Baik',
-            'rusak_ringan' => 'Rusak Ringan',
-            'rusak_berat' => 'Rusak Berat',
+            'diperbaiki' => 'Diperbaiki',
+            'rusak' => 'Rusak',
         ];
         $kondisi = $request->input('kondisi');
 
