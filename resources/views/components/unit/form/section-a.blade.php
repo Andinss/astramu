@@ -23,8 +23,6 @@
                 </div>
                 @error('code_unit')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -43,8 +41,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama unit yang akan ditampilkan di sistem.</span>
                 @enderror
             </div>
 
@@ -62,8 +58,6 @@
                 </div>
                 @error('description')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Penjelasan singkat tentang unit ini (opsional).</span>
                 @enderror
             </div>
 

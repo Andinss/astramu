@@ -1,4 +1,4 @@
-    <section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
+<section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
                 <i class="ri-image-2-line text-blue-700 text-[22px]"></i>
@@ -32,8 +32,6 @@
             </label>
             @error('image_supply')
                 <span class="text-[11px] text-red-600 block">{{ $message }}</span>
-            @else
-                <span class="text-[11px] text-slate-500 block">Kosongkan jika tidak ingin mengubah foto barang.</span>
             @enderror
         </div>
     </section>

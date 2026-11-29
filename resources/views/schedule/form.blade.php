@@ -48,8 +48,6 @@
             </div>
             @error('code')
                 <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-            @else
-                <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
             @enderror
         </div>
 
@@ -82,7 +80,7 @@
         <!-- Program Studi (opsional) -->
         <div class="flex flex-col gap-1.5">
             <label for="study_program_id" class="text-xs font-semibold text-slate-600">
-                Program Studi <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
+                Program Studi <span class="text-[11px] font-normal text-slate-400"></span>
             </label>
             <div class="relative">
                 <select id="study_program_id" name="study_program_id"

@@ -23,8 +23,6 @@
                        </div>
                        @error('name')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Nama lengkap pengguna.</span>
                        @enderror
                    </div>
 
@@ -43,8 +41,6 @@
                        </div>
                        @error('code_user')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Kode unik internal pengguna.</span>
                        @enderror
                    </div>
 
@@ -63,8 +59,6 @@
                        </div>
                        @error('username')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Username untuk login (tanpa spasi).</span>
                        @enderror
                    </div>
 
@@ -84,8 +78,6 @@
                        </div>
                        @error('email')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Email aktif untuk notifikasi & login.</span>
                        @enderror
                    </div>
                </div>
