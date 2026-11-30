@@ -1,4 +1,4 @@
- <thead>
+<thead>
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE</th>
                 <th class="py-3.5 px-5">RUANGAN</th>
@@ -12,7 +12,8 @@
             @forelse ($complaints as $complaint)
                 <tr class="hover:bg-slate-50/60 transition-colors">
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $complaint->code }}</span>
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $complaint->code }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -25,14 +26,14 @@
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         @php
                             $statusStyle = match ($complaint->status) {
-                                'Pending' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                'In Progress' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                'Completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                'Rejected' => 'bg-red-50 text-red-700 border-red-200',
-                                default => 'bg-slate-100 text-slate-600 border-slate-200',
+                                'Pending' => 'text-white bg-amber-500',
+                                'In Progress' => 'text-white bg-blue-600',
+                                'Completed' => 'text-white bg-emerald-500',
+                                'Rejected' => 'text-white bg-red-500',
+                                default => 'text-white bg-slate-500',
                             };
                         @endphp
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $statusStyle }}">{{ $complaint->status }}</span>
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $statusStyle }}">{{ $complaint->status }}</span>
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1 justify-end">

@@ -149,14 +149,12 @@
         </thead>
         <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
             @foreach ($schedules as $schedule)
-                @php($dayColor = \App\Models\Schedule::DAY_COLORS[$schedule->day_of_week] ?? ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'])
-                @php($prodiColor = \App\Models\Schedule::prodiColor($schedule->study_program_id))
                 <tr class="hover:bg-slate-50/60 transition-colors" data-filter-period="{{ $schedule->academic_period_id }}"
                     data-filter-prodi="{{ $schedule->studyProgram?->code }}"
                     @if ($academicPeriod && $schedule->academic_period_id !== $academicPeriod->id) hidden @endif>
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"
-                            style="background-color: {{ $dayColor['bg'] }}; color: {{ $dayColor['fg'] }}; border-color: {{ $dayColor['border'] }};">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">
                             {{ ucfirst($schedule->day_of_week) }}
                         </span>
                     </td>
@@ -168,8 +166,8 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         @if ($schedule->studyProgram)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border"
-                                style="background-color: {{ $prodiColor['bg'] }}; color: {{ $prodiColor['fg'] }}; border-color: {{ $prodiColor['border'] }};">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                                 {{ $schedule->studyProgram->name }}
                             </span>
                         @else
@@ -180,7 +178,7 @@
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <div class="flex items-center gap-2">
                             <span
-                                class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">{{ $schedule->room?->code ?? '-' }}</span>
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">{{ $schedule->room?->code ?? '-' }}</span>
                             <span class="text-xs text-slate-500">{{ $schedule->room?->name }}</span>
                         </div>
                     </td>

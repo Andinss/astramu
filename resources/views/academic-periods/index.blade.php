@@ -95,14 +95,14 @@
 
                     <!-- Tahun Akademik -->
                             <td class="py-3.5 px-5 whitespace-nowrap">
-                                <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">
                                     {{ $academicPeriod->academic_year }}
                                 </span>
                             </td>
 
                     <!-- Semester -->
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                             {{ $academicPeriod->semester_type === 'odd' ? 'Ganjil' : 'Genap' }}
                         </span>
                     </td>
@@ -120,11 +120,11 @@
                     <!-- Status -->
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         @if ($academicPeriod->is_active)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                                 Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                                 Nonaktif
                             </span>
                         @endif
@@ -159,7 +159,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="py-16 px-5">
+                    <td colspan="7" class="py-16 px-5">
                         <div class="flex flex-col items-center justify-center text-center gap-3">
                             <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
                                 <i class="ri-calendar-2-line text-[32px] text-slate-400"></i>

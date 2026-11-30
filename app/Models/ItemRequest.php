@@ -147,12 +147,12 @@ class ItemRequest extends Model
     public function statusColor(): string
     {
         return match ($this->status) {
-            'Pending'   => 'bg-amber-50 text-amber-800 border-amber-200',
-            'Approved'  => 'bg-blue-50 text-blue-700 border-blue-200',
-            'Rejected'  => 'bg-red-50 text-red-700 border-red-200',
-            'Ongoing'   => 'bg-orange-50 text-orange-700 border-orange-200',
-            'Completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            default     => 'bg-slate-100 text-slate-600 border-slate-200',
+            'Pending'   => 'text-white bg-amber-500',
+            'Approved'  => 'text-white bg-blue-600',
+            'Rejected'  => 'text-white bg-red-500',
+            'Ongoing'   => 'text-white bg-orange-500',
+            'Completed' => 'text-white bg-emerald-500',
+            default     => 'text-white bg-slate-500',
         };
     }
 
