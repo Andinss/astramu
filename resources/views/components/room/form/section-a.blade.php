@@ -23,8 +23,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama ruangan yang akan ditampilkan.</span>
                 @enderror
             </div>
 
@@ -49,9 +47,6 @@
                 </div>
                 @error('building')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih gedung, mis. A (Gedung Baru) atau B (Gedung
-                        Lama).</span>
                 @enderror
             </div>
 
@@ -76,8 +71,6 @@
                 </div>
                 @error('type_code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Menentukan bagian kedua pada kode ruangan.</span>
                 @enderror
             </div>
             <!-- Pratinjau Kode Ruangan -->
@@ -95,9 +88,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Dibuat otomatis: gedung + tipe + nomor urut
-                        (contoh: A201).</span>
                 @enderror
             </div>
 
@@ -122,9 +112,6 @@
                 </div>
                 @error('is_active')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Ruangan nonaktif tidak muncul di pilihan
-                        peminjaman.</span>
                 @enderror
             </div>
 
@@ -144,9 +131,6 @@
                 </div>
                 @error('length')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Panjang ruangan dalam satuan meter
-                        (opsional).</span>
                 @enderror
             </div>
 
@@ -167,8 +151,6 @@
                 </div>
                 @error('width')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Lebar ruangan dalam satuan meter (opsional).</span>
                 @enderror
             </div>
 
@@ -189,9 +171,6 @@
                 </div>
                 @error('height')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tinggi ruangan dalam satuan meter
-                        (opsional).</span>
                 @enderror
             </div>
 
@@ -210,8 +189,6 @@
                 </div>
                 @error('chair_total')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Total kursi yang tersedia di dalam ruangan.</span>
                 @enderror
             </div>
         </div>

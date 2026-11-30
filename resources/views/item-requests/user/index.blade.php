@@ -2,9 +2,11 @@
 @section('content')
     <x-page-header title="Pengajuan Saya"
         description="Kelola pengajuan kebutuhan barang hingga proses persetujuan pengadaan." :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Pengajuan Saya']]">
-        <a href="{{ route('my-item-request.create') }}"
-            class="px-4 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold inline-flex items-center justify-center gap-2 shadow-sm transition-colors">
-            <i class="ri-add-line text-[18px]"></i>
+        <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
+            href="{{ route('my-item-request.create') }}">
+            <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
+                <i class="ri-add-line"></i>
+            </span>
             <span>Tambah Pengajuan</span>
         </a>
     </x-page-header>
@@ -94,7 +96,7 @@
                     <!-- Kode -->
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">
                             #{{ $itemRequest->code }}
                         </span>
                     </td>
@@ -118,18 +120,8 @@
 
                     <!-- Status -->
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                        @php
-                            $statusStyle = match ($itemRequest->status) {
-                                'Pending' => 'bg-amber-50 text-amber-800 border-amber-200',
-                                'Approved' => 'bg-blue-50 text-blue-700 border-blue-200',
-                                'Rejected' => 'bg-red-50 text-red-700 border-red-200',
-                                'Ongoing' => 'bg-orange-50 text-orange-700 border-orange-200',
-                                'Completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-                                default => 'bg-slate-100 text-slate-600 border-slate-200',
-                            };
-                        @endphp
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $itemRequest->statusColor() }}">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $itemRequest->statusColor() }}">
                             {{ $itemRequest->statusLabel() }}
                         </span>
                     </td>

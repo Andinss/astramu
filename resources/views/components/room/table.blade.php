@@ -1,4 +1,4 @@
- <table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
+<table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
         data-label="data ruangan" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>
@@ -17,7 +17,8 @@
             @forelse ($rooms as $room)
                 <tr class="hover:bg-slate-50/60 transition-colors">
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $room->code }}</span>
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $room->code }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -25,12 +26,14 @@
                         </div>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                             {{ $room->user?->unit?->name ?? '-' }}
                         </span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-800">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
                             {{ $room->inventories_count }} Item
                         </span>
                     </td>
@@ -46,11 +49,13 @@
                     </td>
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         @if ($room->is_active)
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                                 Aktif
                             </span>
                         @else
-                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                                 Nonaktif
                             </span>
                         @endif

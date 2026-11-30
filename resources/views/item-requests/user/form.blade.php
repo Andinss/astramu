@@ -90,8 +90,6 @@
 
     @error('unit_id')
         <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-    @else
-        <span class="text-[11px] text-slate-500 mt-1 block">Unit mengikuti akun Anda yang sedang login.</span>
     @enderror
 </div>
 
@@ -108,8 +106,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem (contoh: 01/BAUK-UM/P/IX/2026).</span>
                 @enderror
             </div>
 
@@ -126,8 +122,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama barang yang diajukan.</span>
                 @enderror
             </div>
 
@@ -144,8 +138,6 @@
                 </div>
                 @error('brand')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Merk barang (akan terbawa ke inventaris).</span>
                 @enderror
             </div>
 
@@ -169,8 +161,6 @@
                 </div>
                 @error('spesification')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kategori barang yang diajukan.</span>
                 @enderror
             </div>
 
@@ -257,8 +247,6 @@
         </div>
         @error('total_price')
             <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-        @else
-            <span class="text-[11px] text-slate-500 mt-1 block">Otomatis dihitung dari harga satuan × jumlah.</span>
         @enderror
     </div>
 
@@ -379,9 +367,7 @@
         </div>
         @error('reference_url')
             <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-        @else
-            <span class="text-[11px] text-slate-500 mt-1 block">Link referensi produk (e-katalog, marketplace, dsb) — opsional.</span>
-        @enderror
+       @enderror
     </section>
 
     <!-- Footer -->

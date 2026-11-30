@@ -38,9 +38,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama unik peran yang akan ditampilkan di
-                        sistem.</span>
                 @enderror
             </div>
 
@@ -60,9 +57,6 @@
                 </div>
                 @error('slug')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode unik internal untuk keperluan sistem &amp;
-                        middleware — otomatis dari sistem, tidak bisa diubah di sini.</span>
                 @enderror
             </div>
 
@@ -82,9 +76,6 @@
                 </div>
                 @error('description')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Penjelasan singkat tentang tanggung jawab peran
-                        ini.</span>
                 @enderror
             </div>
 

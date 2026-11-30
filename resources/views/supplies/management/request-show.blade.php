@@ -18,7 +18,7 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Informasi Permintaan</h2>
                     </div>
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $supplyRequest->statusColor() }}">
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $supplyRequest->statusColor() }}">
                         {{ $supplyRequest->statusLabel() }}
                     </span>
                 </div>

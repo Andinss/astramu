@@ -1,4 +1,4 @@
-   @extends('layouts.layout')
+@extends('layouts.layout')
    @section('content')
 <x-page-header title="Hak Akses & Peran"
            description="Kelola akun pengguna, lembaga, jabatan, dan hak akses sistem AstraMU."
@@ -11,26 +11,6 @@
                <span>Tambah Peran</span>
            </a>
        </x-page-header>
-
-    @php
-        $roleBadges = [
-            'text-blue-700 bg-blue-50 border-blue-100/80',
-            'text-emerald-700 bg-emerald-50 border-emerald-100/80',
-            'text-violet-700 bg-violet-50 border-violet-100/80',
-            'text-cyan-700 bg-cyan-50 border-cyan-100/80',
-            'text-amber-800 bg-amber-50 border-amber-100/80',
-            'text-green-700 bg-green-50 border-green-100/80',
-        ];
-
-        $institutionBadges = [
-            'bg-amber-50 border-amber-200 text-amber-800',
-            'bg-blue-50 border-blue-200 text-blue-700',
-            'bg-violet-50 border-violet-200 text-violet-700',
-            'bg-cyan-50 border-cyan-200 text-cyan-700',
-            'bg-green-50 border-green-200 text-green-700',
-            'bg-slate-100 border-slate-200 text-slate-600',
-        ];
-    @endphp
 
     <!-- Statistik Peran -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
@@ -119,7 +99,8 @@
                     @endphp
                     <tr class="hover:bg-slate-50/60 transition-colors">
                         <td class="py-3.5 px-5 whitespace-nowrap">
-                            <span class="text-xs font-semibold px-2 py-1 rounded border {{ $roleBadges[$loop->index % count($roleBadges)] }}">
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                                 {{ $role->name }}
                             </span>
                         </td>
@@ -139,12 +120,12 @@
                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                             @if ($role->is_active)
                                 <span
-                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                                     Aktif
                                 </span>
                             @else
                                 <span
-                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                                     Nonaktif
                                 </span>
                             @endif
@@ -316,7 +297,7 @@
                         modules.forEach((label) => {
                             const chip = document.createElement('span');
                             chip.className =
-                                'inline-flex items-center px-2 py-0.5 rounded border border-blue-100 bg-blue-50 text-blue-700 text-[11px] font-medium';
+                                'inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600';
                             chip.textContent = label;
                             modulesBox.appendChild(chip);
                         });

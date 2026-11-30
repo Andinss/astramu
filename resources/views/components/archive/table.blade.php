@@ -1,4 +1,4 @@
-  <table data-table data-search-placeholder="Cari kode arsip, nama surat, atau unit..."
+<table data-table data-search-placeholder="Cari kode arsip, nama surat, atau unit..."
         data-label="data arsip" data-total-label="Arsip" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>
@@ -16,7 +16,7 @@
                 <tr class="hover:bg-slate-50/60 transition-colors">
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">{{ $archive->letter_number }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">{{ $archive->letter_number }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -24,7 +24,8 @@
                         </div>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
-                        <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                             {{ $archive->letter_type }}
                         </span>
                     </td>

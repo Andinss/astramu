@@ -49,15 +49,15 @@
         </div>
 
         <!-- Card 3: In Progress -->
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Diproses</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">{{ $ongoingComplaints }}</span>
-                <span class="text-[11px] text-slate-500 font-medium mt-1 flex items-center gap-1">
+                <span class="text-2xl font-bold text-blue-700 tracking-tight">{{ $ongoingComplaints }}</span>
+                <span class="text-[11px] text-blue-600 font-semibold mt-1 flex items-center gap-1">
                     <i class="ri-loader-4-line text-[14px]"></i>Sedang dikerjakan
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
                 <i class="ri-loader-4-line text-[24px]"></i>
             </div>
         </div>
@@ -90,10 +90,10 @@
                     <select name="status"
                         class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
                         <option value="">Semua Status</option>
-                        <option value="Pending">Pending</option>
-                        <option value="In Progress">In Progress</option>
-                        <option value="Completed">Completed</option>
-                        <option value="Rejected">Rejected</option>
+                        <option value="Pending">Menunggu</option>
+                        <option value="In Progress">Diproses</option>
+                        <option value="Completed">Selesai</option>
+                        <option value="Rejected">Ditolak</option>
                     </select>
                 </div>
                 <div class="flex flex-col gap-1.5">

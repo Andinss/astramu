@@ -96,12 +96,12 @@ class Booking extends Model
     public function statusBadgeStyle(): string
     {
         return match ($this->status) {
-            'pending'   => 'bg-amber-50 text-amber-800 border-amber-200',
-            'approved'  => 'bg-blue-50 text-blue-700 border-blue-200',
-            'rejected'  => 'bg-red-50 text-red-700 border-red-200',
-            'cancelled' => 'bg-slate-100 text-slate-600 border-slate-200',
-            'completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            default     => 'bg-slate-100 text-slate-600 border-slate-200',
+            'pending'   => 'text-white bg-amber-500',
+            'approved'  => 'text-white bg-blue-600',
+            'rejected'  => 'text-white bg-red-500',
+            'cancelled' => 'text-white bg-slate-500',
+            'completed' => 'text-white bg-emerald-500',
+            default     => 'text-white bg-slate-500',
         };
     }
 

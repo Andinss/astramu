@@ -67,8 +67,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -87,8 +85,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama barang yang akan ditampilkan.</span>
                 @enderror
             </div>
 
@@ -113,8 +109,6 @@
                 </div>
                 @error('category')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kategori barang persediaan.</span>
                 @enderror
             </div>
 
@@ -133,8 +127,6 @@
                 </div>
                 @error('brand')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Merk atau brand barang (opsional).</span>
                 @enderror
             </div>
 
@@ -153,14 +145,6 @@
                 </div>
                 @error('quantity')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">
-                        @if($isEdit)
-                            Ubah angka ini untuk menambah stok masuk.
-                        @else
-                            Jumlah total stok yang tersedia.
-                        @endif
-                    </span>
                 @enderror
             </div>
 
@@ -185,8 +169,6 @@
                 </div>
                 @error('unit')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Satuan pengukuran barang.</span>
                 @enderror
             </div>
 
@@ -205,14 +187,6 @@
                 </div>
                 @error('price')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">
-                        @if($isEdit)
-                            Jika stok ditambah, harga rata-rata akan dihitung ulang otomatis.
-                        @else
-                            Harga satuan barang dalam Rupiah.
-                        @endif
-                    </span>
                 @enderror
             </div>
 
@@ -230,8 +204,6 @@
                 </div>
                 @error('acquired_at')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tanggal barang diperoleh (opsional).</span>
                 @enderror
             </div>
 
@@ -249,8 +221,6 @@
                 </div>
                 @error('description')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Keterangan tambahan tentang barang (opsional).</span>
                 @enderror
             </div>
         </div>

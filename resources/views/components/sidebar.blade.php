@@ -13,10 +13,6 @@
             @php
                 /** @var \App\Models\User|null $authUser */
                 $authUser = auth()->user();
-                $roleSlug = $authUser?->role?->slug;
-                
-                $adminRoles = ['super-admin', 'admin-sarpras', 'admin-akademik'];
-                $isAdminRole = in_array($roleSlug, $adminRoles);
 
                 $menuGroups = [
                     [
@@ -51,22 +47,15 @@
                             ],
                             [
                                 'module' => 'supplies',
-                                'label' => 'Permintaan',
+                                'label' => 'Permintaan Persediaan',
                                 'icon' => 'ri-file-list-3-line',
                                 'route' => 'data-supply-request',
                                 'match' => ['data-supply-request', 'supply-request.show'],
                             ],
-                            [
-                                'module' => 'my-supplies',
-                                'label' => 'Persediaan',
-                                'icon' => 'ri-stack-line',
-                                'route' => 'data-my-supply',
-                                'match' => ['data-my-supply', 'my-supply.show'],
-                            ],
                         ]
                     ],
                     [
-                        'group' => 'Peminjaman',
+                        'group' => 'Jadwal & Ruang',
                         'icon' => 'ri-calendar-event-line',
                         'items' => [
                             [
@@ -75,13 +64,6 @@
                                 'icon' => 'ri-calendar-line',
                                 'route' => 'data-booking',
                                 'match' => ['data-booking', 'booking.show'],
-                            ],
-                            [
-                                'module' => 'my-bookings',
-                                'label' => 'Peminjaman Saya',
-                                'icon' => 'ri-calendar-check-line',
-                                'route' => 'data-my-booking',
-                                'match' => ['data-my-booking', 'my-booking.create', 'my-booking.edit', 'my-booking.show'],
                             ],
                             [
                                 'module' => 'schedule',
@@ -125,13 +107,6 @@
                                 'match' => ['data-item-request', 'item-request.show'],
                             ],
                             [
-                                'module' => 'my-item-requests',
-                                'label' => 'Pengajuan Saya',
-                                'icon' => 'ri-file-list-3-line',
-                                'route' => 'data-my-item-request',
-                                'match' => ['data-my-item-request', 'my-item-request.create', 'my-item-request.edit'],
-                            ],
-                            [
                                 'module' => 'complaints',
                                 'label' => 'Pengaduan',
                                 'icon' => 'ri-customer-service-2-line',
@@ -139,18 +114,45 @@
                                 'match' => ['data-complaint', 'complaint.show', 'complaint.update'],
                             ],
                             [
-                                'module' => 'my-complaints',
-                                'label' => 'Pengaduan Saya',
-                                'icon' => 'ri-feedback-line',
-                                'route' => 'data-my-complaint',
-                                'match' => ['data-my-complaint', 'my-complaint.create', 'my-complaint.show'],
-                            ],
-                            [
                                 'module' => 'archives',
                                 'label' => 'Arsip Surat',
                                 'icon' => 'ri-mail-check-line',
                                 'route' => 'data-archive',
                                 'match' => ['data-archive', 'archive.create', 'archive.show'],
+                            ],
+                        ]
+                    ],
+                    [
+                        'group' => 'Aktivitas Saya',
+                        'icon' => 'ri-user-line',
+                        'items' => [
+                            [
+                                'module' => 'my-bookings',
+                                'label' => 'Peminjaman Saya',
+                                'icon' => 'ri-calendar-check-line',
+                                'route' => 'data-my-booking',
+                                'match' => ['data-my-booking', 'my-booking.create', 'my-booking.edit', 'my-booking.show'],
+                            ],
+                            [
+                                'module' => 'my-supplies',
+                                'label' => 'Persediaan Saya',
+                                'icon' => 'ri-inbox-archive-line',
+                                'route' => 'data-my-supply',
+                                'match' => ['data-my-supply', 'my-supply.show'],
+                            ],
+                            [
+                                'module' => 'my-item-requests',
+                                'label' => 'Pengajuan Saya',
+                                'icon' => 'ri-file-list-3-line',
+                                'route' => 'data-my-item-request',
+                                'match' => ['data-my-item-request', 'my-item-request.create', 'my-item-request.edit'],
+                            ],
+                            [
+                                'module' => 'my-complaints',
+                                'label' => 'Pengaduan Saya',
+                                'icon' => 'ri-feedback-line',
+                                'route' => 'data-my-complaint',
+                                'match' => ['data-my-complaint', 'my-complaint.create', 'my-complaint.show'],
                             ],
                         ]
                     ],
@@ -190,23 +192,19 @@
                     ],
                 ];
 
-             
+                // Filter item menu berdasarkan akses user
                 foreach ($menuGroups as $gKey => $group) {
                     if (!isset($group['items'])) continue;
                     
-                    $filteredItems = array_values(array_filter($group['items'], function(array $item) use ($authUser, $roleSlug, $isAdminRole) {
+                    $filteredItems = array_values(array_filter($group['items'], function(array $item) use ($authUser) {
                         if (!$authUser) return false;
-
-                        if ($item['module'] === 'my-complaints' && in_array($roleSlug, ['super-admin', 'admin-sarpras', 'admin-akademik'])) return false;
-                        if ($item['module'] === 'complaints' && in_array($roleSlug, ['dosen', 'pimpinan', 'auditor'])) return false;
-                        if ($item['module'] === 'my-supplies' && $isAdminRole) return false;
-
                         return $authUser->hasModule($item['module']);
                     }));
                     
                     $menuGroups[$gKey]['items'] = $filteredItems;
                 }
 
+                // Buang group yang kosong
                 $menuGroups = array_values(array_filter($menuGroups, fn($g) => !empty($g['items'])));
             @endphp
 
@@ -230,19 +228,18 @@
                         <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif
                             @class([
                                 'flex items-center gap-3 rounded-lg text-sm transition-colors mb-1',
-                                'px-3.5 py-2.5 bg-yellow-50 text-yellow-800 font-semibold' => $isActive,
+                                'px-3.5 py-2.5 bg-yellow-100 text-yellow-900 font-semibold' => $isActive,
                                 'px-3.5 py-2.5 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => !$isActive,
                             ])>
-                            <i class="{{ $item['icon'] }} text-[20px] shrink-0 @if($isActive) text-yellow-600 @else text-slate-400 @endif"></i>
+                            <i class="{{ $item['icon'] }} text-[20px] shrink-0 @if($isActive) text-yellow-700 @else text-slate-400 @endif"></i>
                             <span class="truncate">{{ $item['label'] }}</span>
                         </a>
                     @endforeach
                 @else
-                    
                     <details class="group" @if($isGroupActive) open @endif>
-                        <summary class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors list-none [&::-webkit-details-marker]:hidden @if($isGroupActive) text-yellow-800 bg-yellow-50/50 @endif">
+                        <summary class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer transition-colors list-none [&::-webkit-details-marker]:hidden @if($isGroupActive) text-yellow-900 bg-yellow-100/60 @endif">
                             <div class="flex items-center gap-3">
-                                <i class="{{ $group['icon'] }} text-[20px] shrink-0 @if($isGroupActive) text-yellow-600 @else text-slate-500 @endif transition-colors group-hover:text-slate-700"></i>
+                                <i class="{{ $group['icon'] }} text-[20px] shrink-0 @if($isGroupActive) text-yellow-700 @else text-slate-500 @endif transition-colors group-hover:text-slate-700"></i>
                                 <span class="truncate">{{ $group['group'] }}</span>
                             </div>
                             <i class="ri-arrow-down-s-line text-[18px] text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
@@ -257,10 +254,10 @@
                                 <a href="{{ $url }}" @if ($isActive) aria-current="page" @endif
                                     @class([
                                         'flex items-center gap-3 rounded-lg text-[13.5px] transition-colors',
-                                        'px-3 py-2 bg-yellow-50 text-yellow-800 font-semibold' => $isActive,
+                                        'px-3 py-2 bg-yellow-100 text-yellow-900 font-semibold' => $isActive,
                                         'px-3 py-2 text-slate-600 font-medium hover:bg-slate-50 hover:text-slate-900' => !$isActive,
                                     ])>
-                                    <i class="{{ $item['icon'] }} text-[18px] shrink-0 @if($isActive) text-yellow-600 @else text-slate-400 @endif"></i>
+                                    <i class="{{ $item['icon'] }} text-[18px] shrink-0 @if($isActive) text-yellow-700 @else text-slate-400 @endif"></i>
                                     <span class="truncate">{{ $item['label'] }}</span>
                                 </a>
                             @endforeach

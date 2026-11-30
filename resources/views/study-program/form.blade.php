@@ -40,8 +40,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama resmi program studi.</span>
                 @enderror
             </div>
 
@@ -60,8 +58,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode unik prodi.</span>
                 @enderror
             </div>
 
@@ -86,8 +82,6 @@
                 </div>
                 @error('semester')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih semester aktif (1-8).</span>
                 @enderror
             </div>
 

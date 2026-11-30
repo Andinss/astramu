@@ -24,8 +24,6 @@
                 </div>
                 @error('letter_number')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nomor surat sesuai dokumen asli.</span>
                 @enderror
             </div>
 
@@ -43,8 +41,6 @@
                 </div>
                 @error('date_archive')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tanggal surat diarsipkan.</span>
                 @enderror
             </div>
 
@@ -68,8 +64,6 @@
                 </div>
                 @error('letter_type')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih kategori tipe surat.</span>
                 @enderror
             </div>
 
@@ -88,8 +82,6 @@
                 </div>
                 @error('letter_title')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Judul atau perihal surat.</span>
                 @enderror
             </div>
         </div>
