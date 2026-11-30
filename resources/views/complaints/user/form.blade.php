@@ -34,8 +34,6 @@
                 </div>
                 @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -59,8 +57,6 @@
 
                 @error('unit_id')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Unit mengikuti akun Anda yang sedang login.</span>
                 @enderror
             </div>
 
@@ -145,8 +141,6 @@
 
                     @error('image_complaint')
                         <span class="text-[11px] text-red-600 block">{{ $message }}</span>
-                    @else
-                        <span class="text-[11px] text-slate-500 block">Kosongkan jika tidak ada foto bukti.</span>
                     @enderror
                 </div>
             </div>

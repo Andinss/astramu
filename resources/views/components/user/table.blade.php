@@ -50,7 +50,7 @@
                     data-filter-status="{{ (int) $user->is_active }}">
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">{{ $user->code_user }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $user->code_user }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -64,7 +64,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                             {{ $user->role->name ?? '-' }}
                         </span>
                     </td>

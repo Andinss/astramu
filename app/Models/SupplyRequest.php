@@ -69,11 +69,11 @@ class SupplyRequest extends Model
     public function statusColor(): string
     {
         return match ($this->status) {
-            'Pending' => 'bg-amber-50 text-amber-800 border-amber-200',
-            'Ongoing' => 'bg-blue-50 text-blue-700 border-blue-200',
-            'Completed' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            'Rejected' => 'bg-rose-50 text-rose-700 border-rose-200',
-            default => 'bg-slate-50 text-slate-700 border-slate-200',
+            'Pending' => 'text-white bg-amber-500',
+            'Ongoing' => 'text-white bg-blue-600',
+            'Completed' => 'text-white bg-emerald-500',
+            'Rejected' => 'text-white bg-red-500',
+            default => 'text-white bg-slate-500',
         };
     }
 

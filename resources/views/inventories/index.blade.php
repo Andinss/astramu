@@ -128,7 +128,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize text-white bg-amber-500">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium capitalize text-white bg-blue-600">
                             {{ $inventory->category }}</span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">

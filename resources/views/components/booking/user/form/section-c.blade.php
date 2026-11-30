@@ -34,7 +34,5 @@
             @error('room_id')
                 <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
             @enderror
-            <span class="text-[11px] text-slate-500 mt-1 block">Satu ruangan per peminjaman — gunakan kolom pencarian
-                untuk mencari ruangan.</span>
         </div>
     </section>

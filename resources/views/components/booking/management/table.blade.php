@@ -19,7 +19,7 @@
                 <tr class="hover:bg-slate-50/60 transition-colors">
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $booking->booking_code }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $booking->booking_code }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -29,7 +29,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">{{ $booking->unit?->name ?? '-' }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">{{ $booking->unit?->name ?? '-' }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         @php
@@ -59,8 +59,8 @@
                     </td>
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
-                            <span class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $booking->statusLabel() }}
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $booking->statusBadgeStyle() }}">
+                            {{ $booking->statusLabel() }}
                         </span>
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">

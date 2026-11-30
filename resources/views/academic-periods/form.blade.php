@@ -37,8 +37,6 @@
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama periode akademik yang akan ditampilkan.</span>
                 @enderror
             </div>
 
@@ -57,8 +55,6 @@
                 </div>
                 @error('academic_year')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tahun akademik (contoh: 2025).</span>
                 @enderror
             </div>
 
@@ -80,8 +76,6 @@
                 </div>
                 @error('semester_type')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih semester ganjil atau genap.</span>
                 @enderror
             </div>
 
@@ -99,8 +93,6 @@
                 </div>
                 @error('start_date')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tanggal awal periode akademik.</span>
                 @enderror
             </div>
 
@@ -118,8 +110,6 @@
                 </div>
                 @error('end_date')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Tanggal akhir periode akademik.</span>
                 @enderror
             </div>
 
@@ -147,8 +137,6 @@
                 </div>
                 @error('is_active')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Hanya satu periode yang boleh aktif.</span>
                 @enderror
             </div>
         </div>
