@@ -11,7 +11,7 @@
                 <th class="py-3.5 px-5">TANGGAL</th>
                 <th class="py-3.5 px-5">WAKTU</th>
                 <th class="py-3.5 px-5 text-center">STATUS</th>
-                <th class="py-3.5 px-5 text-right w-20">AKSI</th>
+                <th class="py-3.5 px-5 text-right w-28">AKSI</th>
             </tr>
         </thead>
         <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
@@ -70,6 +70,27 @@
                                 title="Lihat Detail">
                                 <i class="ri-eye-line text-[18px]"></i>
                             </a>
+
+                            @if ($booking->status === 'pending' && auth()->user()?->hasPermission('bookings.edit'))
+                                <a href="{{ route('booking.edit', $booking) }}"
+                                    class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-slate-100 transition-colors"
+                                    title="Ubah Peminjaman">
+                                    <i class="ri-edit-line text-[18px]"></i>
+                                </a>
+                            @endif
+
+                            @if ($booking->status === 'pending' && auth()->user()?->hasPermission('bookings.delete'))
+                                <form action="{{ route('booking.destroy', $booking) }}" method="POST"
+                                    onsubmit="return confirm('Yakin ingin menghapus peminjaman #{{ $booking->booking_code }}?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit"
+                                        class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                        title="Hapus">
+                                        <i class="ri-delete-bin-line text-[18px]"></i>
+                                    </button>
+                                </form>
+                            @endif
                         </div>
                     </td>
                 </tr>

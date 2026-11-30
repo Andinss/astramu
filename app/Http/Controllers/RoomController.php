@@ -50,7 +50,6 @@ class RoomController extends Controller
             // code_preview sengaja tidak divalidasi/dipakai: kode & nomor
             // dibuat oleh event creating pada model Room.
             $validated = $request->validate([
-                'name' => 'required|string|max:255',
                 'building' => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
                 'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
                 'width' => 'nullable|numeric|min:0',

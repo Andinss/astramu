@@ -2,7 +2,7 @@
 @section('title', 'AstraMU | Jadwal')
 @section('content')
     <x-page-header title="Jadwal"
-        description="Kelola jadwal kuliah per tahun ajaran: program studi, mata kuliah, dosen, kelas, hari, dan jam pelaksanaan."
+        description="Kelola jadwal kuliah: program studi, mata kuliah, jam pelaksanaan dan seterusnya."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Jadwal', 'url']]">
         @php
             $canExportSchedule = auth()->user()?->hasPermission('schedule.export');
@@ -11,7 +11,7 @@
         @endphp
         @if ($canExportSchedule || $canImportSchedule || $canCreateSchedule)
 
-            <div class="flex-item-center gap-2">
+            <div class="flex item-center gap-2">
                 @if ($canExportSchedule || $canImportSchedule)
                     <button type="button" data-modal-open="modal-schedule"
                         class="inline-flex items-center gap-2 px-4 py-2.5 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold rounded-lg shadow-sm transition-all">

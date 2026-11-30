@@ -61,16 +61,12 @@
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
     @endif
 
-    <!-- Section A: Informasi Pengajuan -->
-    <section class="flex flex-col gap-5">
-        <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
-            <div class="flex items-center gap-2">
-                <i class="ri-shopping-cart-2-line text-blue-700 text-[22px]"></i>
-                <h2 class="text-[16px] font-bold text-slate-900 tracking-tight">A. Informasi Pengajuan</h2>
-            </div>
-            <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
-        </div>
+    @include('components.item-request.user.form.section-a')
+    @include('components.item-request.user.form.section-b')
+    @include('components.item-request.user.form.section-c')
+    @include('components.item-request.user.form.section-d')
 
+    @include('components.item-request.user.form.footer')
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <div>
     <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unitName">

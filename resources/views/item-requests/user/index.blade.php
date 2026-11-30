@@ -11,14 +11,10 @@
         </a>
     </x-page-header>
 
-    <!-- Stat Cards -->
-    @php
-        $totalRequests = $itemRequests->count();
-        $waitingRequests = $itemRequests->whereIn('status', ['Pending', 'Approved'])->count();
-        $ongoingRequests = $itemRequests->where('status', 'Ongoing')->count();
-        $completedRequests = $itemRequests->where('status', 'Completed')->count();
-    @endphp
+    @include('components.item-request.user.card-summry')
 
+    @include('components.item-request.user.table')
+@endsection
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Pengajuan -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">

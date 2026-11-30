@@ -11,14 +11,9 @@
             @endif
         </x-page-header>
 
-    <!-- Stat Cards -->
-    @php
-        $totalRequests = $itemRequests->count();
-        $pendingStep1 = $itemRequests->where('status', 'Pending')->count();
-        $pendingStep2 = $itemRequests->where('status', 'Approved')->count();
-        $completedRequests = $itemRequests->where('status', 'Completed')->count();
-    @endphp
+    @include('components.item-request.management.card-summry')
 
+    @include('components.item-request.management.table')
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Pengajuan -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
@@ -164,27 +159,7 @@
     @if (auth()->user()?->hasPermission('item-requests.export'))
     <x-export-modal id="modal-export-item-request" exportAction="{{ route('item-request.export') }}" printAction="{{ route('item-request.print') }}">
             <x-slot:exportFilters>
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-xs font-semibold text-slate-600">Status</label>
-                    <select name="status"
-                        class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                        <option value="">Semua Status</option>
-                        <option value="Pending">Pending</option>
-                        <option value="Approved">Approved</option>
-                        <option value="Rejected">Rejected</option>
-                        <option value="Completed">Completed</option>
-                    </select>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-xs font-semibold text-slate-600">Unit</label>
-                    <select name="unit"
-                        class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                        <option value="">Semua Unit</option>
-                        @foreach (\App\Models\Unit::orderBy('name')->pluck('name') as $unitOption)
-                            <option value="{{ $unitOption }}">{{ $unitOption }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @include('components.item-request.management.export-filter')
             </x-slot:exportFilters>
         </x-export-modal>
     @endif

@@ -14,6 +14,10 @@
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
     @endif
 
+    @if (request('from'))
+        <input type="hidden" name="from" value="{{ request('from') }}">
+    @endif
+
     @include('components.booking.user.form.section-a')
     @include('components.booking.user.form.section-b')
     @include('components.booking.user.form.section-c')

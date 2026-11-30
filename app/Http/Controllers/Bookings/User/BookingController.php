@@ -173,7 +173,11 @@ class BookingController extends Controller
 
     public function create()
     {
-        return view('bookings.user.create', [
+        $view = request()->routeIs('booking.create')
+            ? 'bookings.management.create'
+            : 'bookings.user.create';
+
+        return view($view, [
             'units'       => Unit::orderBy('name')->get(),
             'rooms'       => Room::orderBy('name')->get(),
             'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
@@ -228,7 +232,9 @@ class BookingController extends Controller
 
             ToastMagic::success('Berhasil', 'Pengajuan peminjaman dibuat dan menunggu persetujuan.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
 
@@ -242,9 +248,16 @@ class BookingController extends Controller
 
     public function edit(Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.edit'),
+            403
+        );
 
-        return view('bookings.user.edit', [
+        $view = request()->routeIs('booking.edit')
+            ? 'bookings.management.edit'
+            : 'bookings.user.edit';
+
+        return view($view, [
             'units'       => Unit::orderBy('name')->get(),
             'rooms'       => Room::orderBy('name')->get(),
             'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
@@ -254,13 +267,18 @@ class BookingController extends Controller
 
     public function update(Request $request, Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.edit'),
+            403
+        );
 
         // Hanya pengajuan yang masih menunggu yang boleh diubah.
         if ($booking->status !== 'pending') {
             ToastMagic::error('Tidak Bisa Diubah', 'Hanya pengajuan berstatus Pending yang dapat diubah.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         }
 
         try {
@@ -305,7 +323,9 @@ class BookingController extends Controller
 
             ToastMagic::success('Berhasil', 'Pengajuan peminjaman berhasil diperbarui.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
 
@@ -317,21 +337,28 @@ class BookingController extends Controller
         }
     }
 
-    public function destroy(Booking $booking)
+    public function destroy(Request $request, Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.delete'),
+            403
+        );
 
         if ($booking->status !== 'pending') {
             ToastMagic::error('Gagal Menghapus', 'Hanya pengajuan berstatus Pending yang dapat dihapus.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         }
 
         $booking->delete();
 
         ToastMagic::success('Berhasil', 'Pengajuan "' . $booking->booking_code . '" berhasil dihapus.');
 
-        return redirect()->route('data-my-booking');
+        return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+            ? route('data-booking')
+            : route('data-my-booking'));
     }
 
     /**
