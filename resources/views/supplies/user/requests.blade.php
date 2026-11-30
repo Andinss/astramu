@@ -94,7 +94,8 @@
         @forelse ($requests as $req)
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
-                    <span class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#{{ $req->code }}</span>
+                    <span
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $req->code }}</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -112,7 +113,8 @@
                     {{ $req->created_at?->format('d M Y') }}
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $req->statusColor() }}">
+                    <span
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $req->statusColor() }}">
                         {{ $req->statusLabel() }}
                     </span>
                 </td>
