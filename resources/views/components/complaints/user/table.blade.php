@@ -24,16 +24,10 @@
                     <td class="py-3.5 px-5"><span class="line-clamp-2 text-slate-600">{{ $complaint->message_user }}</span></td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">{{ $complaint->created_at?->format('d M Y') ?? '-' }}</td>
                     <td class="py-3.5 px-5 text-center whitespace-nowrap">
-                        @php
-                            $statusStyle = match ($complaint->status) {
-                                'Pending' => 'text-white bg-amber-500',
-                                'In Progress' => 'text-white bg-blue-600',
-                                'Completed' => 'text-white bg-emerald-500',
-                                'Rejected' => 'text-white bg-red-500',
-                                default => 'text-white bg-slate-500',
-                            };
-                        @endphp
-                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $statusStyle }}">{{ $complaint->status }}</span>
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $complaint->statusColor() }}">
+                            {{ $complaint->statusLabel() }}
+                        </span>
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">
                         <div class="inline-flex items-center gap-1 justify-end">

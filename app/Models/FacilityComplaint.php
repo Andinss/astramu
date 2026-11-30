@@ -44,6 +44,28 @@ class FacilityComplaint extends Model
         return $this->belongsTo(Room::class);
     }
 
+    public function statusLabel(): string
+    {
+        return match ($this->status) {
+            'Pending'     => 'Menunggu',
+            'In Progress' => 'Diproses',
+            'Completed'   => 'Selesai',
+            'Rejected'    => 'Ditolak',
+            default       => ucfirst((string) $this->status),
+        };
+    }
+
+    public function statusColor(): string
+    {
+        return match ($this->status) {
+            'Pending'     => 'text-white bg-amber-500',
+            'In Progress' => 'text-white bg-blue-600',
+            'Completed'   => 'text-white bg-emerald-500',
+            'Rejected'    => 'text-white bg-red-500',
+            default       => 'text-white bg-slate-500',
+        };
+    }
+
     public static function generateCode(): string
     {
         $date = date('Ymd');
