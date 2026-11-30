@@ -140,6 +140,24 @@ Route::prefix('dashboard')
             ->middleware('permission:bookings.export')
             ->name('booking.print');
 
+        // Bookings (Management) — tambah/ubah/hapus tetap di halaman booking,
+        // memakai controller & form yang sama dengan pengajuan user.
+        Route::get('/bookings/create', [UserBookingController::class, 'create'])
+            ->middleware('permission:bookings.create')
+            ->name('booking.create');
+        Route::post('/bookings', [UserBookingController::class, 'store'])
+            ->middleware('permission:bookings.create')
+            ->name('booking.store');
+        Route::get('/bookings/{booking}/edit', [UserBookingController::class, 'edit'])
+            ->middleware('permission:bookings.edit')
+            ->name('booking.edit');
+        Route::put('/bookings/{booking}', [UserBookingController::class, 'update'])
+            ->middleware('permission:bookings.edit')
+            ->name('booking.update');
+        Route::delete('/bookings/{booking}', [UserBookingController::class, 'destroy'])
+            ->middleware('permission:bookings.delete')
+            ->name('booking.destroy');
+
         // Bookings (Management) — detail, approve & serah terima
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')
@@ -163,25 +181,25 @@ Route::prefix('dashboard')
                 ->middleware('permission:my-bookings.view')
                 ->name('data-my-booking');
             Route::get('/create', [UserBookingController::class, 'create'])
-                ->middleware('permission:my-bookings.create')
+                ->middleware('permission:my-bookings.create,bookings.create')
                 ->name('my-booking.create');
             Route::get('/events', [UserBookingController::class, 'events'])
                 ->middleware('permission:my-bookings.view')
                 ->name('my-booking.events');
             Route::post('/', [UserBookingController::class, 'store'])
-                ->middleware('permission:my-bookings.create')
+                ->middleware('permission:my-bookings.create,bookings.create')
                 ->name('my-booking.store');
             Route::get('/{booking}', [UserBookingController::class, 'show'])
                 ->middleware('permission:my-bookings.view')
                 ->name('my-booking.show');
             Route::get('/{booking}/edit', [UserBookingController::class, 'edit'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware('permission:my-bookings.edit,bookings.edit')
                 ->name('my-booking.edit');
             Route::put('/{booking}', [UserBookingController::class, 'update'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware('permission:my-bookings.edit,bookings.edit')
                 ->name('my-booking.update');
             Route::delete('/{booking}', [UserBookingController::class, 'destroy'])
-                ->middleware('permission:my-bookings.delete')
+                ->middleware('permission:my-bookings.delete,bookings.delete')
                 ->name('my-booking.destroy');
             Route::put('/{booking}/rooms/{room}/return', [UserBookingController::class, 'returnRoom'])
                 ->middleware('permission:my-bookings.edit')

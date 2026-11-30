@@ -3,11 +3,66 @@
     $isEdit = (bool) $formSchedule;
 
     $selectedPeriod = old('academic_period_id', $formSchedule?->academic_period_id ?? $academicPeriod?->id);
-    $selectedProdi = old('study_program_id', $formSchedule?->study_program_id);
-    $selectedRoom = old('room_id', $formSchedule?->room_id);
     $selectedDay = old('day_of_week', $formSchedule?->day_of_week);
     $startTime = old('start_time', $formSchedule?->start_time?->format('H:i'));
     $endTime = old('end_time', $formSchedule?->end_time?->format('H:i'));
+
+    $oldProdiId = old('study_program_id');
+    $selectedProdi = $oldProdiId !== null
+        ? $studyPrograms->firstWhere('id', $oldProdiId)
+        : ($formSchedule?->studyProgram ?? $studyPrograms->firstWhere('code', request('prodi')));
+
+    if ($selectedProdi && ! $studyPrograms->contains('id', $selectedProdi->id)) {
+        $studyPrograms = $studyPrograms->push($selectedProdi);
+    }
+
+    $selectedProdiId = $selectedProdi?->id;
+    $selectedProdiName = $selectedProdi?->name;
+    $prodiGroups = $studyPrograms->groupBy('name');
+
+    $oldRoomId = old('room_id');
+    $selectedRoom = $oldRoomId !== null
+        ? $rooms->firstWhere('id', $oldRoomId)
+        : $formSchedule?->room;
+
+    if ($selectedRoom && ! $rooms->contains('id', $selectedRoom->id)) {
+        $rooms = $rooms->push($selectedRoom);
+    }
+
+    $selectedRoomId = $selectedRoom?->id;
+    $selectedBuilding = old('building', $selectedRoom?->building);
+
+    $periodType = $academicPeriod?->semester_type;
+    $matchesPeriod = function ($prodi) use ($periodType) {
+        $semester = (int) $prodi->semester;
+
+        if (! $periodType || $semester <= 0) {
+            return $semester > 0;
+        }
+
+        return $periodType === 'even' ? $semester % 2 === 0 : $semester % 2 === 1;
+    };
+
+    $matchingSemesters = $selectedProdiName
+        ? $prodiGroups->get($selectedProdiName, collect())->filter($matchesPeriod)->values()
+        : collect();
+
+    // Pertahankan prodi yang sudah tersimpan walaupun semesternya tidak cocok
+    // dengan tipe periode (mis. data lama), supaya tidak hilang saat edit.
+    if ($selectedProdi && $selectedProdi->semester && ! $matchingSemesters->contains('id', $selectedProdi->id)) {
+        $matchingSemesters->push($selectedProdi);
+    }
+
+    $selectedSemesterId = $selectedProdiId;
+    if (! $matchingSemesters->contains('id', $selectedSemesterId)) {
+        $selectedSemesterId = $matchingSemesters->count() === 1 ? $matchingSemesters->first()->id : '';
+    }
+
+    $visibleRooms = $selectedBuilding
+        ? $rooms->where('building', $selectedBuilding)
+        : collect();
+
+    $buildingOptions = ['A' => 'Gedung Baru', 'B' => 'Gedung Lama'];
 
     $backUrl = route(
         'data-schedule',
@@ -18,7 +73,7 @@
     );
 @endphp
 
-<form method="POST" action="{{ $action }}" class="bg-white rounded-xl border border-slate-200 shadow-sm">
+<form id="formSchedule" method="POST" action="{{ $action }}" class="bg-white rounded-xl border border-slate-200 shadow-sm">
     @csrf
     @if (strtoupper($method) !== 'POST')
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
@@ -64,7 +119,8 @@
                     <option value="" disabled @selected(!$selectedPeriod)>Pilih Tahun Ajaran
                     </option>
                     @foreach ($academicPeriods as $periodOption)
-                        <option value="{{ $periodOption->id }}" @selected($selectedPeriod == $periodOption->id)>
+                        <option value="{{ $periodOption->id }}" data-semester-type="{{ $periodOption->semester_type }}"
+                            @selected($selectedPeriod == $periodOption->id)>
                             {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }}
                         </option>
                     @endforeach
@@ -79,18 +135,18 @@
             @enderror
         </div>
 
-        <!-- Program Studi (opsional) -->
+        <!-- Program Studi -->
         <div class="flex flex-col gap-1.5">
-            <label for="study_program_id" class="text-xs font-semibold text-slate-600">
+            <label for="prodiName" class="text-xs font-semibold text-slate-600">
                 Program Studi <span class="text-[11px] font-normal text-slate-400">(opsional)</span>
             </label>
             <div class="relative">
-                <select id="study_program_id" name="study_program_id"
+                <select id="prodiName"
                     class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('study_program_id') border-red-400 @enderror">
-                    <option value="" @selected(!$selectedProdi)>Pilih Program Studi</option>
-                    @foreach ($studyPrograms as $prodiOption)
-                        <option value="{{ $prodiOption->id }}" @selected($selectedProdi == $prodiOption->id)>
-                            {{ $prodiOption->name }} | Semester {{ $prodiOption->semester }}
+                    <option value="" @selected(!$selectedProdiName)>Pilih Program Studi</option>
+                    @foreach ($prodiGroups as $prodiName => $prodiOptions)
+                        <option value="{{ $prodiName }}" @selected($selectedProdiName === $prodiName)>
+                            {{ $prodiName }}
                         </option>
                     @endforeach
                 </select>
@@ -104,18 +160,68 @@
             @enderror
         </div>
 
+        <!-- Semester (mengikuti tipe tahun ajaran) -->
+        <div class="flex flex-col gap-1.5">
+            <label for="semester" class="text-xs font-semibold text-slate-600">
+                Semester
+            </label>
+            <div class="relative">
+                <input id="study_program_id" name="study_program_id" type="hidden" value="{{ $selectedProdiId }}">
+                <select id="semester" @disabled(!$selectedProdiName)
+                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all disabled:bg-slate-50 disabled:text-slate-400">
+                    <option value="" @selected(!$selectedSemesterId)>Pilih Semester</option>
+                    @foreach ($matchingSemesters as $semesterProdi)
+                        <option value="{{ $semesterProdi->id }}" @selected($selectedSemesterId === $semesterProdi->id)>
+                            Semester {{ $semesterProdi->semester }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-calendar-event-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            <p id="semester-warning" class="text-[11px] text-amber-600" hidden></p>
+        </div>
+
+        <!-- Gedung -->
+        <div class="flex flex-col gap-1.5">
+            <label for="building" class="text-xs font-semibold text-slate-600">
+                Gedung <span class="text-red-500">*</span>
+            </label>
+            <div class="relative">
+                <select id="building" name="building" required
+                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('building') border-red-400 @enderror">
+                    <option value="" @selected(!$selectedBuilding)>Pilih Gedung</option>
+                    @foreach ($buildingOptions as $buildingValue => $buildingLabel)
+                        <option value="{{ $buildingValue }}" @selected((string) $selectedBuilding === (string) $buildingValue)>
+                            {{ $buildingLabel }} ({{ $buildingValue }})
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-building-4-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+            @error('building')
+                <span class="text-[11px] text-red-600">{{ $message }}</span>
+            @enderror
+        </div>
+
         <!-- Kelas / Ruangan -->
         <div class="flex flex-col gap-1.5">
             <label for="room_id" class="text-xs font-semibold text-slate-600">
                 Kelas / Ruangan <span class="text-red-500">*</span>
             </label>
             <div class="relative">
-                <select id="room_id" name="room_id" required
-                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror">
-                    <option value="" disabled @selected(!$selectedRoom)>Pilih Kelas / Ruangan
+                <select id="room_id" name="room_id" required @disabled(!$selectedBuilding)
+                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all disabled:bg-slate-50 disabled:text-slate-400 @error('room_id') border-red-400 @enderror">
+                    <option value="" disabled @selected(!$selectedRoomId)>
+                        {{ $selectedBuilding ? 'Pilih Kelas / Ruangan' : 'Pilih gedung terlebih dahulu' }}
                     </option>
-                    @foreach ($rooms as $room)
-                        <option value="{{ $room->id }}" @selected($selectedRoom == $room->id)>
+                    @foreach ($visibleRooms as $room)
+                        <option value="{{ $room->id }}" @selected($selectedRoomId === $room->id)>
                             {{ $room->code }} | {{ $room->name }}
                         </option>
                     @endforeach
@@ -128,6 +234,9 @@
             @error('room_id')
                 <span class="text-[11px] text-red-600">{{ $message }}</span>
             @enderror
+            <p id="room-hint" class="text-[11px] text-slate-500">
+                {{ $selectedBuilding ? $visibleRooms->count().' ruangan tersedia untuk gedung ini.' : 'Pilih gedung terlebih dahulu untuk melihat daftar ruangan.' }}
+            </p>
         </div>
         <!-- Mata Kuliah / Kegiatan -->
         <div class="flex flex-col gap-1.5">
@@ -231,3 +340,20 @@
         </div>
     </div>
 </form>
+
+<script type="application/json" id="schedule-form-data">
+    {!! json_encode([
+            'studyPrograms' => $studyPrograms->map(fn ($prodi) => [
+                'id' => $prodi->id,
+                'name' => $prodi->name,
+                'code' => $prodi->code,
+                'semester' => $prodi->semester !== null ? (int) $prodi->semester : null,
+            ])->values(),
+            'rooms' => $rooms->map(fn ($room) => [
+                'id' => $room->id,
+                'code' => $room->code,
+                'name' => $room->name,
+                'building' => $room->building,
+            ])->values(),
+        ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>

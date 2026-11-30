@@ -5,7 +5,7 @@
         </p>
         <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
             <a class="px-4 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[13px] font-medium flex items-center justify-center transition-colors"
-                href="{{ route('data-my-booking') }}">
+                href="{{ request()->routeIs('booking.*') ? route('data-booking') : route('data-my-booking') }}">
                 Batal
             </a>
             <button

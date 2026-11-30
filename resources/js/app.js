@@ -3,6 +3,7 @@ import "./data-table";
 import "./modal";
 import "./schedule-calendar";
 import "./booking-evidence";
+import { initScheduleForm } from "./schedule-form";
 import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
@@ -1174,7 +1175,9 @@ const initSlimSelects = (root = document) => {
     selects.forEach((el) => {
         el.dataset.slimReady = "1";
 
-        new SlimSelect({
+        // Simpan instance agar select dinamis (mis. form jadwal) bisa
+        // memperbarui opsi lewat setData()/setSelected().
+        el.slimSelect = new SlimSelect({
             select: el,
             settings: {
               
@@ -1189,10 +1192,15 @@ const initSlimSelects = (root = document) => {
     return selects.length;
 };
 
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initSlimSelects);
-} else {
+const bootScheduleForm = () => {
     initSlimSelects();
+    initScheduleForm();
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootScheduleForm);
+} else {
+    bootScheduleForm();
 }
 
 window.SlimSelectField = { init: initSlimSelects, SlimSelect };

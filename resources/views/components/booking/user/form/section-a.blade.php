@@ -10,25 +10,46 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             <!-- Unit -->
+            @php
+                $canChooseUnit = auth()->user()?->hasPermission('bookings.create')
+                    || auth()->user()?->hasPermission('bookings.edit');
+                $selectedUnitId = old('unit_id', $formBooking?->unit_id ?? auth()->user()?->unit_id);
+            @endphp
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="unitName">
                     Unit / Lembaga <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
-                        id="unitName" type="text" disabled
-                        value="{{ $formComplaint?->unit?->name ?? (auth()->user()?->unit?->name ?? '-') }}">
-                    <i
-                        class="ri-building-2-line text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
+                    @if ($canChooseUnit)
+                        <select id="unitName" name="unit_id" required data-slim
+                            class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror">
+                            <option value="" disabled @selected(!$selectedUnitId)>Pilih Unit / Lembaga</option>
+                            @foreach ($units as $unit)
+                                <option value="{{ $unit->id }}" @selected($selectedUnitId == $unit->id)>
+                                    {{ $unit->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                        <i
+                            class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    @else
+                        <input
+                            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
+                            id="unitName" type="text" disabled
+                            value="{{ auth()->user()?->unit?->name ?? '-' }}">
+                        <i
+                            class="ri-building-2-line text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
 
-                {{-- Hidden input untuk kirim unit_id --}}
-                <input type="hidden" name="unit_id"
-                    value="{{ old('unit_id', $formComplaint?->unit_id ?? auth()->user()?->unit_id) }}">
+                        {{-- Hidden input untuk kirim unit_id --}}
+                        <input type="hidden" name="unit_id"
+                            value="{{ old('unit_id', auth()->user()?->unit_id) }}">
+                    @endif
+                </div>
 
                 @error('unit_id')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @elseif ($canChooseUnit)
+                    <span class="text-[11px] text-slate-500 mt-1 block">Pilih unit yang mengajukan peminjaman.</span>
                 @else
                     <span class="text-[11px] text-slate-500 mt-1 block">Unit mengikuti akun Anda yang sedang login.</span>
                 @enderror
