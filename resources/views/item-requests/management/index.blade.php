@@ -5,6 +5,7 @@
         $pendingStep2 = $itemRequests->where('status', 'Approved')->count();
         $completedRequests = $itemRequests->where('status', 'Completed')->count();
     @endphp
+    
    @section('content')
        <x-page-header title="Pengajuan Pengadaan"
            description="Kelola pengajuan kebutuhan barang hingga proses persetujuan pengadaan." :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Pengajuan Pengadaan']]">
@@ -20,8 +21,6 @@
     @include('components.item-request.management.card-summry')
 
     @include('components.item-request.management.table')
-
-
 
     @if (auth()->user()?->hasPermission('item-requests.export'))
     <x-export-modal id="modal-export-item-request" exportAction="{{ route('item-request.export') }}" printAction="{{ route('item-request.print') }}">

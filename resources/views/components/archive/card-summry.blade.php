@@ -1,4 +1,4 @@
-    <!-- Stat Cards -->
+<!-- Stat Cards -->
     @php
         $totalArchives = $archives->count();
         $totalTypes = $archives->pluck('letter_type')->filter()->unique()->count();

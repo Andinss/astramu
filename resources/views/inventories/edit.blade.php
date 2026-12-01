@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Ubah Inventaris" description="Perbarui data inventaris barang untuk sistem AstraMU."
         :breadcrumbs="[

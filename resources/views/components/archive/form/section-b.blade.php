@@ -1,3 +1,4 @@
+<!-- Section B: Berkas Surat -->
     <section class="flex flex-col gap-4 pt-2 border-t border-slate-200">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">

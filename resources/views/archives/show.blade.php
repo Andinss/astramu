@@ -12,19 +12,17 @@
 
         <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-
+             <!-- Card A: Informasi Surat -->
             @include('components.archive.detail.card-a')
+
+             <!-- Card B: Berkas Dokumen (dengan preview) -->
             @include('components.archive.detail.card-b')
-
-
         </div>
 
         <!-- Right Column (4 cols) -->
         <div class="lg:col-span-4 flex flex-col gap-6">
-
+            <!-- Card: Info Ringkas -->
             @include('components.archive.detail.card-c')
-
-
         </div>
     </div>
 @endsection

@@ -9,13 +9,16 @@
         ]" />
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
         <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-            @include('components.item-request.management.card-a')
-            @include('components.item-request.management.card-b')
+            @include('components.item-request.management.detail.card-a')
+            @include('components.item-request.management.detail.card-b')
         </div>
 
-        @include('components.item-request.management.right-column')
+        <!-- Right Column (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            @include('components.item-request.management.detail.card-c')
+            @include('components.item-request.management.detail.card-d')
+        </div>
     </div>
 @endsection

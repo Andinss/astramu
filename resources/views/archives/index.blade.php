@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Arsip" description="Kelola penyimpanan dan pencarian arsip surat serta dokumen administrasi."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Arsip']]">

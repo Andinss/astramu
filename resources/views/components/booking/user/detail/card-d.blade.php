@@ -1,4 +1,4 @@
-        <!-- Right Column (4 cols) -->
+    <!-- Right Column (4 cols) -->
         <div class="lg:col-span-4 flex flex-col gap-6">
 
             <!-- Card: Serah Terima & Pengembalian -->
@@ -98,6 +98,7 @@
                     </div>
                 @endif
             </div>
+            
             <!-- Card: Aksi -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex flex-col gap-2.5">

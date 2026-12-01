@@ -1,4 +1,4 @@
-<thead>
+        <thead>
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE</th>
                 <th class="py-3.5 px-5">RUANGAN</th>

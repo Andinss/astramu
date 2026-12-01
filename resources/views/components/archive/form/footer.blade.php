@@ -1,4 +1,4 @@
-    <!-- Footer -->
+<!-- Footer -->
     <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
         <p class="text-[12px] text-slate-500">
             Pastikan data arsip surat telah diverifikasi sebelum disimpan.

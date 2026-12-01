@@ -8,7 +8,8 @@
             <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
         </div>
 
-       <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    
     <!-- Price -->
     <div>
         <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="price">
@@ -85,6 +86,4 @@
         @enderror
     </div>
 </div>
-
-
     </section>

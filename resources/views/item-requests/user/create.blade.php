@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Tambah Pengajuan Barang" description=""
         :breadcrumbs="[
