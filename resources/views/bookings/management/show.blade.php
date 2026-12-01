@@ -11,11 +11,12 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-            @include('components.booking.management.card-a')
-            @include('components.booking.management.card-b')
-            @include('components.booking.management.card-c')
+            @include('components.booking.management.detail.card-a')
+            @include('components.booking.management.detail.card-b')
+            @include('components.booking.management.detail.card-c')
         </div>
 
-        @include('components.booking.management.right-column')
+        <!-- Right Column (4 cols) -->
+        @include('components.booking.management.detail.card-d')
     </div>
 @endsection

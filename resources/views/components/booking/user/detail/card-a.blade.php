@@ -1,4 +1,4 @@
-    <!-- Card A: Informasi Peminjaman -->
+        <!-- Card A: Informasi Booking -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -29,17 +29,17 @@
 
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
                         <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Peminjam</dt>
-                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-user-line text-slate-500 text-sm"></i>{{ $booking->user?->name ?? '-' }}
-                            </dd>
-                        </div>
-
-                        <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Unit / Lembaga
                             </dt>
                             <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
                                 <i class="ri-building-2-line text-slate-500 text-sm"></i>{{ $booking->unit?->name ?? '-' }}
+                            </dd>
+                        </div>
+
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Peminjam</dt>
+                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
+                                <i class="ri-user-line text-slate-500 text-sm"></i>{{ $booking->user?->name ?? '-' }}
                             </dd>
                         </div>
 
@@ -49,7 +49,6 @@
                                 <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->datesLabel() }}
                             </dd>
                         </div>
-
 
                         <div>
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Waktu</dt>
@@ -81,13 +80,6 @@
                                 } }}
                             </dd>
                         </div>
-                        <div>
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Waktu Pengajuan
-                                Peminjaman</dt>
-                            <dd class="text-sm font-medium text-slate-800 flex items-center gap-1.5">
-                                <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->created_at }}
-                            </dd>
-                        </div>
                     </dl>
 
                     @if ($booking->notes)
@@ -105,7 +97,7 @@
                         <div class="mt-4 bg-red-50 border border-red-200 rounded-xl p-4 flex items-start gap-3">
                             <i class="ri-error-warning-line text-red-500 mt-0.5"></i>
                             <div class="text-sm text-red-700 leading-relaxed">
-                                <span class="font-semibold block mb-1">Alasan Penolakan</span>
+                                <span class="font-semibold block mb-1">Pengajuan ditolak</span>
                                 {{ $booking->reject_reason }}
                             </div>
                         </div>

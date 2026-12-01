@@ -1,4 +1,4 @@
-            <!-- Card: Info Ringkas -->
+        <!-- Card: Info Ringkas -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                     <h3 class="text-sm font-bold text-slate-900">Info Ringkas</h3>

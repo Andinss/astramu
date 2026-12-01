@@ -1,4 +1,4 @@
-<table data-table data-search-placeholder="Cari kode peminjaman, nama peminjam, nama unit ..." data-label="data-peminjaman"
+    <table data-table data-search-placeholder="Cari kode peminjaman, nama peminjam, nama unit ..." data-label="data-peminjaman"
         data-total-label="Peminjaman" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>

@@ -1,4 +1,4 @@
- <!-- Card B: Berkas Dokumen (dengan preview) -->
+        <!-- Card B: Berkas Dokumen (dengan preview) -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">

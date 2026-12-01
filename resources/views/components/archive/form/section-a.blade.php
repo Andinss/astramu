@@ -1,4 +1,4 @@
-    <!-- Section A: Informasi Surat -->
+<!-- Section A: Informasi Surat -->
     <section class="flex flex-col gap-5">
         <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
             <div class="flex items-center gap-2">

@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Peminjaman"
         description="Kelola peminjaman ruangan dan fasilitas sarana dan prasarana."
@@ -19,12 +20,11 @@
         @endif
     </x-page-header>
 
-
         @include('components.booking.management.card-summry')
 
         @include('components.booking.management.calendar')
 
-    @include('components.booking.management.table')
+        @include('components.booking.management.table')
 
     @push('scripts')
         <script>

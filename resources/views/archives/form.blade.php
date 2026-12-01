@@ -21,10 +21,12 @@
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
     @endif
 
-
+    <!-- Section A: Informasi Surat -->
     @include('components.archive.form.section-a')
+
+    <!-- Section B: Berkas Surat -->
     @include('components.archive.form.section-b')
 
-
+    <!-- Footer -->
     @include('components.archive.form.footer')
 </form>
