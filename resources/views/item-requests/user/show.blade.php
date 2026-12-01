@@ -12,10 +12,14 @@
 
         <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-            @include('components.item-request.user.card-a')
-            @include('components.item-request.user.card-b')
+            @include('components.item-request.user.detail.card-a')
+            @include('components.item-request.user.detail.card-b')
         </div>
 
-        @include('components.item-request.user.right-column')
+        <!-- Right Column (4 cols) -->
+        <div class="lg:col-span-4 flex flex-col gap-6">
+            @include('components.item-request.user.detail.card-c')
+            @include('components.item-request.user.detail.card-d')
+        </div>
     </div>
 @endsection

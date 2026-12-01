@@ -27,8 +27,6 @@
 
     @error('unit_id')
         <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-    @else
-        <span class="text-[11px] text-slate-500 mt-1 block">Unit mengikuti akun Anda yang sedang login.</span>
     @enderror
 </div>
 

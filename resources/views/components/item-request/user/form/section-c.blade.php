@@ -47,7 +47,5 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
-
-      
         </div>
     </section>

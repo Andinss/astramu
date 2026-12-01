@@ -1,4 +1,3 @@
-
     <table data-table data-search-placeholder="Cari kode pengajuan, nama pemohon ..."
         data-label="data pengajuan" data-total-label="Pengajuan" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
