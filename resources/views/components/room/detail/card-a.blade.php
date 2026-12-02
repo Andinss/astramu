@@ -1,4 +1,4 @@
- <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>

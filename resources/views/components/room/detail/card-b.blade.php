@@ -1,4 +1,4 @@
-        <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table data-table data-search-placeholder="Cari kode inventaris, nama barang, atau kategori..."
                         data-label="inventaris ruangan" data-total-label="Inventaris" data-page-size="5"

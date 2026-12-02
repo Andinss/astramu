@@ -1,4 +1,4 @@
-<table data-table data-search-placeholder="Cari kode atau nama unit..."
+    <table data-table data-search-placeholder="Cari kode atau nama unit..."
         data-label="data unit" data-total-label="Unit" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>

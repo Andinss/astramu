@@ -1,4 +1,4 @@
-   <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-slate-900">Foto Ruangan</h3>
                     @php

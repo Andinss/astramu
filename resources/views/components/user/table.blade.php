@@ -1,4 +1,4 @@
-<div data-table-filters class="flex flex-wrap items-center gap-3">
+    <div data-table-filters class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
             <!-- Filter Role -->
             <div class="relative">
