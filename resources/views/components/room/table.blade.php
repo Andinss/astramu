@@ -1,4 +1,4 @@
-<table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
+    <table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
         data-label="data ruangan" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>

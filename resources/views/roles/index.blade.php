@@ -20,7 +20,7 @@
     @include('components.role.table')
 
     <!-- Modal Detail Peran -->
-    @include('components.role.modal')
+    @include('components.role.detail.modal')
 
     <script>
         (function() {

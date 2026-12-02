@@ -1,4 +1,12 @@
- <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Stat Cards -->
+    @php
+        $totalRooms = $rooms->count();
+        $activeRooms = $rooms->where('is_active', true)->count();
+        $inactiveRooms = $rooms->where('is_active', false)->count();
+        $totalCapacity = $rooms->sum('chair_total');
+    @endphp
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Ruangan -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
