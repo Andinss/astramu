@@ -1,4 +1,5 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Unit" description="Kelola data unit yang ada di sistem AstraMU."
         :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Unit']]">
@@ -12,17 +13,9 @@
     </x-page-header>
 
     <!-- Stat Cards -->
-    @php
-        $totalUnits = $units->count();
-        $activeUnits = $units->where('is_active', true)->count();
-        $inactiveUnits = $units->where('is_active', false)->count();
-        $totalUsers = $units->sum('users_count');
-    @endphp
-
     @include('components.unit.card-summry')
+
+    <!-- Tabel Unit -->
     @include('components.unit.table')
-
-
-
-
+    
 @endsection
