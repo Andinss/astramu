@@ -4,6 +4,7 @@ import "./modal";
 import "./schedule-calendar";
 import "./booking-evidence";
 import { initScheduleForm } from "./schedule-form";
+import { initInventoryForm } from "./inventory-form";
 import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
@@ -25,7 +26,10 @@ if (sidebar) {
     const isOpen = () => root.classList.contains("sidebar-open");
 
     const setOpen = (open) => {
+        const shouldLockScroll = open && window.innerWidth < DESKTOP_BREAKPOINT;
+
         root.classList.toggle("sidebar-open", open);
+        document.body.classList.toggle("overflow-hidden", shouldLockScroll);
 
         document.querySelectorAll("[data-sidebar-toggle]").forEach((button) => {
             button.setAttribute("aria-expanded", String(open));
@@ -46,8 +50,12 @@ if (sidebar) {
 
     // Sembunyikan sidebar otomatis saat layar mengecil.
     window.addEventListener("resize", () => {
-        if (window.innerWidth < DESKTOP_BREAKPOINT && isOpen()) {
-            setOpen(false);
+        if (window.innerWidth < DESKTOP_BREAKPOINT) {
+            if (isOpen()) {
+                setOpen(false);
+            }
+        } else {
+            document.body.classList.remove("overflow-hidden");
         }
     });
 
@@ -1195,6 +1203,7 @@ const initSlimSelects = (root = document) => {
 const bootScheduleForm = () => {
     initSlimSelects();
     initScheduleForm();
+    initInventoryForm();
 };
 
 if (document.readyState === "loading") {

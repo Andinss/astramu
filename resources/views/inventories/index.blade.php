@@ -27,7 +27,7 @@
 
     <!-- Stat Cards -->
     @include('components.inventory.card-summry')
-    
+
     <!-- Table -->
     @include('components.inventory.table')
 

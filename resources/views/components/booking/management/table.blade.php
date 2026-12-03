@@ -33,19 +33,19 @@
                     </td>
                     <td class="py-3.5 px-5">
                         @php
-                            $roomNames = $booking->rooms->pluck('room.name')->filter();
+                            $roomCodes = $booking->rooms->pluck('room.code')->filter();
                             $itemNames = $booking->items->pluck('inventory.name')->filter();
                         @endphp
                         <div class="flex flex-col">
                             <span class="font-medium text-slate-800 leading-snug">
-                                @if ($roomNames->isNotEmpty())
-                                    {{ $roomNames->take(2)->implode(', ') }}{{ $roomNames->count() > 2 ? ' +' . ($roomNames->count() - 2) : '' }}
+                                @if ($roomCodes->isNotEmpty())
+                                    {{ $roomCodes->take(2)->implode(', ') }}{{ $roomCodes->count() > 2 ? ' +' . ($roomCodes->count() - 2) : '' }}
                                 @endif
                             </span>
                             <span class="text-xs text-slate-500 font-normal">
                                 @if ($itemNames->isNotEmpty())
                                     + {{ $itemNames->take(2)->implode(', ') }}{{ $itemNames->count() > 2 ? ' +' . ($itemNames->count() - 2) : '' }}
-                                @elseif ($roomNames->isEmpty())
+                                @elseif ($roomCodes->isEmpty())
                                     -
                                 @endif
                             </span>

@@ -11,7 +11,7 @@ use Maatwebsite\Excel\Concerns\WithMapping;
 
 /**
  * Export ruangan ke Excel — kolom sama dengan template import
- * (kode, nama ruangan, gedung, tipe, kursi, ukuran, status).
+ * (kode, gedung, tipe, kursi, ukuran, status).
  */
 class RoomsExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
@@ -26,7 +26,6 @@ class RoomsExport implements FromCollection, ShouldAutoSize, WithHeadings, WithM
     {
         return [
             'KODE',
-            'NAMA RUANGAN',
             'GEDUNG',
             'TIPE RUANGAN',
             'KURSI',
@@ -42,7 +41,6 @@ class RoomsExport implements FromCollection, ShouldAutoSize, WithHeadings, WithM
         /** @var Room $row */
         return [
             $row->code,
-            $row->name,
             $row->building,
             $row->type_code,
             $row->chair_total,

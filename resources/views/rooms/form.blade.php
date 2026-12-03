@@ -4,13 +4,8 @@
     $statusValue = old('is_active', $formRoom?->is_active ?? true);
 
     // Opsi value dikirim apa adanya dari <select>; backend tidak menentukan prefix kode.
-    $buildingOptions = ['A' => 'Gedung Baru', 'B' => 'Gedung Lama'];
-    $typeCodeOptions = [
-        '1' => 'Ruang Kelas',
-        'R' => 'Ruang Rektor',
-        '3' => 'Ruang Fakultas',
-        '4' => 'Ruang Laboratorium',
-    ];
+    $buildingOptions = ['A' => 'Gedung Lama', 'B' => 'Gedung Baru'];
+    $typeCodeOptions = \App\Models\Room::TYPE_LABELS;
 @endphp
 
 <form action="{{ $action }}" method="POST"

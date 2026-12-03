@@ -15,7 +15,7 @@
                         @foreach ($images as $image)
                             <div class="relative w-full h-52 bg-slate-100 rounded-xl overflow-hidden border border-slate-200 flex items-center justify-center">
                                 <img class="w-full h-full object-cover"
-                                    data-alt="Foto {{ $room->name }}"
+                                    data-alt="Foto Ruangan {{ $room->code }}"
                                     src="{{ asset('storage/' . $image) }}">
                                 <span class="absolute bottom-2 left-2 bg-slate-900/80 text-white text-[10px] font-medium px-2 py-0.5 rounded backdrop-blur-sm">
                                     Code: #{{ $room->code }}
@@ -24,7 +24,7 @@
                         @endforeach
 
                         <p class="text-xs text-slate-500 text-center italic mt-1">
-                            Foto Ruangan {{ $room->name }}
+                            Foto Ruangan {{ $room->code }}
                         </p>
                     @else
                         <!-- Tampilan jika tidak ada gambar -->

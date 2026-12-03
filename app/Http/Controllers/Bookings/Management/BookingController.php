@@ -35,14 +35,31 @@ class BookingController extends Controller
             ?? $academicPeriods->first();
 
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
-        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
+
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? ($studyPrograms->firstWhere('code', $prodiParam) ?? $studyPrograms->firstWhere('name', $prodiParam))
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
 
         $schedulesQuery = $academicPeriod
             ? $academicPeriod->schedules()->with(['room', 'studyProgram'])
             : null;
 
         if ($schedulesQuery && $prodiFilter) {
-            $schedulesQuery->where('study_program_id', $prodiFilter->id);
+            $schedulesQuery->whereHas(
+                'studyProgram',
+                fn ($query) => $query->where('name', $prodiFilter->name)
+            );
+        }
+
+        if ($schedulesQuery && $semesterFilter) {
+            $schedulesQuery->whereHas(
+                'studyProgram',
+                fn ($query) => $query->where('semester', $semesterFilter)
+            );
         }
 
         $schedules = $schedulesQuery ? $schedulesQuery->get() : collect();
@@ -76,6 +93,7 @@ class BookingController extends Controller
             'activePeriod' => $activePeriod,
             'studyPrograms' => $studyPrograms,
             'prodiFilter' => $prodiFilter,
+            'semesterFilter' => $semesterFilter,
             'schedules' => $schedules,
             'initialEvents' => $initialEvents,
             'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
@@ -113,12 +131,31 @@ class BookingController extends Controller
             $until = $maxUntil;
         }
 
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? StudyProgram::query()
+                ->where('code', $prodiParam)
+                ->orWhere('name', $prodiParam)
+                ->first()
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
+
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->where('academic_period_id', $periodId)
-            ->when($request->query('prodi'), fn ($query, $prodiCode) => $query->whereHas(
+            ->when($prodiFilter || $semesterFilter, fn ($query) => $query->whereHas(
                 'studyProgram',
-                fn ($prodiQuery) => $prodiQuery->where('code', $prodiCode)
+                function ($prodiQuery) use ($prodiFilter, $semesterFilter) {
+                    if ($prodiFilter) {
+                        $prodiQuery->where('name', $prodiFilter->name);
+                    }
+
+                    if ($semesterFilter) {
+                        $prodiQuery->where('semester', $semesterFilter);
+                    }
+                }
             ))
             ->get();
 

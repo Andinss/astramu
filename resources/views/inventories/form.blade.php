@@ -3,6 +3,16 @@
     $isEdit = (bool) $formInventory;
     $conditionValue = old('condition', $formInventory?->condition ?? 'baik');
 
+    $buildingOptions = ['A' => 'Gedung Lama', 'B' => 'Gedung Baru'];
+
+    $oldRoomId = old('room_id');
+    $selectedRoom = $oldRoomId !== null
+        ? $rooms->firstWhere('id', $oldRoomId)
+        : $formInventory?->room;
+
+    $selectedBuilding = old('inventory_building', $selectedRoom?->building);
+    $selectedRoomId = $selectedRoom?->id;
+
     $unitOptions = [
         'Unit'    => 'Unit – barang utuh (laptop, AC)',
         'Buah'    => 'Buah (bh) – barang satuan per item',
@@ -54,6 +64,17 @@
     @include('components.inventory.form.footer')
 </form>
 
+<script type="application/json" id="inventory-form-data">
+{!! json_encode([
+    'rooms' => $rooms->map(fn ($room) => [
+        'id' => $room->id,
+        'code' => $room->code,
+        'type_label' => $room->type_label,
+        'building' => $room->building,
+    ])->values(),
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>
+
 <script>
     document.addEventListener('DOMContentLoaded', () => {
         const rupiahInputs = document.querySelectorAll('.input-rupiah');
@@ -73,7 +94,7 @@
         });
 
         const conditionRadios = document.querySelectorAll('input[name="condition"]');
-        
+
         if (conditionRadios.length > 0) {
             const updateConditionHighlight = (selectedValue) => {
                 conditionRadios.forEach(radio => {

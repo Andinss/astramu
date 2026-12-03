@@ -1,10 +1,5 @@
     <!-- Stat Cards -->
-    @php
-        $totalRequests = $itemRequests->count();
-        $pendingStep1 = $itemRequests->where('status', 'Pending')->count();
-        $pendingStep2 = $itemRequests->where('status', 'Approved')->count();
-        $completedRequests = $itemRequests->where('status', 'Completed')->count();
-    @endphp
+
 
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Pengajuan -->

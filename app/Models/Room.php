@@ -20,7 +20,6 @@ class Room extends Model
 
     protected $fillable = [
         'user_id',
-        'name',
         'building',
         'type_code',
         'number',
@@ -39,6 +38,19 @@ class Room extends Model
         'is_active' => 'boolean',
         'number' => 'integer',
     ];
+
+    /** Label tipe ruangan berdasarkan kode tipe. */
+    public const TYPE_LABELS = [
+        '1' => 'Ruang Kelas',
+        'R' => 'Ruang Rektor',
+        '3' => 'Ruang Fakultas',
+        '4' => 'Ruang Laboratorium',
+    ];
+
+    public function getTypeLabelAttribute(): string
+    {
+        return self::TYPE_LABELS[$this->type_code] ?? ($this->type_code ?: '-');
+    }
 
     protected static function booted(): void
     {

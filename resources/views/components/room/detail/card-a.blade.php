@@ -31,8 +31,8 @@
 
                     <dl class="grid grid-cols-1 md:grid-cols-2 gap-y-5 gap-x-6">
                         <div class="md:col-span-2">
-                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Nama Ruangan</dt>
-                            <dd class="text-base font-bold text-slate-900">{{ $room->name }}</dd>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Tipe Ruangan</dt>
+                            <dd class="text-base font-bold text-slate-900">{{ $room->type_label }}</dd>
                         </div>
 
                         <div>

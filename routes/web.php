@@ -37,9 +37,9 @@ Route::get('/login', [AuthController::class, 'index'])->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Tujuan scan QR inventaris (publik — token bersifat rahasia, tanpa login)
-// TODO: redirect di scanQr() saat ini masih sementara ke detail inventaris.
-Route::get('/scan-inventory/{token}', [InventoryController::class, 'scanQr'])->name('inventory.qr.scan');
+// Tujuan scan QR inventaris (publik — token bersifat rahasia, tanpa login).
+// Menampilkan halaman informasi inventaris publik, bukan dashboard.
+Route::get('/scan-inventory/{code}', [InventoryController::class, 'scanQr'])->name('inventory.qr.scan');
 
 // Lupa & reset password via email
 Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
@@ -239,6 +239,9 @@ Route::prefix('dashboard')
         Route::post('/schedules/import', [ScheduleController::class, 'import'])
             ->middleware('permission:schedule.import')
             ->name('schedule.import');
+        Route::post('/schedules/import/validate', [ScheduleController::class, 'validateImport'])
+            ->middleware('permission:schedule.import')
+            ->name('schedule.import.validate');
         Route::get('/schedules/print', [ScheduleController::class, 'print'])
             ->middleware('permission:schedule.export')
             ->name('schedule.print');

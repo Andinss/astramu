@@ -28,6 +28,9 @@ let pendingInitialEvents = Array.isArray(window.__SCHEDULES_INITIAL__)
     ? window.__SCHEDULES_INITIAL__
     : null;
 
+// Data program studi (nama, kode, semester) untuk cascade Prodi → Semester.
+let prodiData = [];
+
 function setLoading(isLoading) {
     const loader = document.getElementById('calendar-loading');
 
@@ -56,6 +59,111 @@ function optionLabel(option) {
     return (option.dataset.label || option.textContent).trim();
 }
 
+/** Instance SlimSelect pada sebuah <select> (bila sudah diinisialisasi). */
+function slimOf(select) {
+    return select?.slimSelect || select?.slim || null;
+}
+
+/** Terapkan daftar opsi ke <select>, baik lewat SlimSelect maupun native. */
+function applySelectOptions(select, items, selectedValue) {
+    const value = selectedValue == null ? '' : String(selectedValue);
+    const slim = slimOf(select);
+
+    if (slim) {
+        slim.setData(items);
+        slim.setSelected(value, false);
+        return;
+    }
+
+    select.innerHTML = '';
+    items.forEach((item) => {
+        const option = document.createElement('option');
+        option.value = item.value;
+        option.textContent = item.text;
+        select.appendChild(option);
+    });
+    select.value = value;
+}
+
+function setSelectDisabled(select, disabled) {
+    select.disabled = disabled;
+
+    const slim = slimOf(select);
+    if (slim) {
+        disabled ? slim.disable() : slim.enable();
+    }
+}
+
+/** Tipe semester periode yang sedang dipilih: "odd" / "even" / "". */
+function selectedPeriodType() {
+    const option = filterOption('period');
+
+    return option?.dataset?.semesterType || '';
+}
+
+/** Opsi semester untuk prodi terpilih, disaring sesuai paritas periode. */
+function semesterValues() {
+    const prodiName = filterValue('prodi', '');
+    if (!prodiName) return [];
+
+    const periodType = selectedPeriodType();
+    const semesters = new Set();
+
+    prodiData
+        .filter((prodi) => prodi.name === prodiName)
+        .forEach((prodi) => {
+            const semester = Number(prodi.semester);
+
+            if (Number.isFinite(semester) && semester > 0) {
+                semesters.add(semester);
+            }
+        });
+
+    let values = Array.from(semesters).sort((a, b) => a - b);
+
+    if (periodType === 'odd') {
+        values = values.filter((semester) => semester % 2 === 1);
+    } else if (periodType === 'even') {
+        values = values.filter((semester) => semester % 2 === 0);
+    }
+
+    return values;
+}
+
+/** Bangun ulang opsi Semester setiap Prodi / Tahun Ajaran berubah. */
+function rebuildSemesterOptions() {
+    const select = document.querySelector('[data-calendar-filter="semester"]');
+    if (!select) return;
+
+    const hasProdi = Boolean(filterValue('prodi', ''));
+
+    const items = [{ text: 'Semua Semester', value: '' }];
+
+    if (hasProdi) {
+        semesterValues().forEach((semester) => {
+            items.push({ text: `Semester ${semester}`, value: String(semester) });
+        });
+    }
+
+    applySelectOptions(select, items, '');
+    setSelectDisabled(select, !hasProdi);
+}
+
+function readProdiData() {
+    const el = document.getElementById('calendar-prodi-data');
+    if (!el) return [];
+
+    try {
+        const parsed = JSON.parse(el.textContent || '[]');
+
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        console.warn('Data program studi kalender tidak valid.', error);
+
+        return [];
+    }
+}
+
 function renderSummary(payload) {
     const summary = document.getElementById('calendar-summary');
 
@@ -74,6 +182,7 @@ function renderSummary(payload) {
 
     const periodOption = filterOption('period');
     const prodiOption = filterOption('prodi');
+    const semesterOption = filterOption('semester');
     const unitOption = filterOption('unit');
 
     setText('mode-text', isPeminjaman ? 'Seluruh peminjaman (semua unit)' : 'Jadwal mata kuliah');
@@ -81,6 +190,9 @@ function renderSummary(payload) {
     if (!isPeminjaman) {
         if (periodOption) setText('period', optionLabel(periodOption));
         if (prodiOption) setText('prodi', prodiOption.value ? optionLabel(prodiOption) : '');
+        if (semesterOption) {
+            setText('semester', semesterOption.value ? `Semester ${semesterOption.value}` : '');
+        }
     } else {
         setText('unit', unitOption && unitOption.value ? optionLabel(unitOption) : 'Semua Unit');
     }
@@ -90,6 +202,7 @@ function renderSummary(payload) {
         isPeminjaman || !periodOption || !periodOption.value || periodOption.value === 'all'
     );
     setHidden('prodi-line', isPeminjaman || !prodiOption || !prodiOption.value);
+    setHidden('semester-line', isPeminjaman || !semesterOption || !semesterOption.value);
     setHidden('unit-line', !isPeminjaman);
 
     const countEl = summary.querySelector('[data-summary="count"]');
@@ -121,6 +234,13 @@ function applySlotRange(payload) {
 function initCalendarFilters() {
     document.querySelectorAll('[data-calendar-filter]').forEach((control) => {
         control.addEventListener('change', () => {
+            const kind = control.dataset.calendarFilter;
+
+            // Pilihan Semester bergantung pada Prodi + tipe periode.
+            if (kind === 'period' || kind === 'prodi') {
+                rebuildSemesterOptions();
+            }
+
             if (calendar) {
                 calendar.refetchEvents();
             }
@@ -183,7 +303,8 @@ function initCalendarModeSwitch() {
 
 function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodiFallback) {
     const periodId = filterValue('period', periodFallback);
-    const prodiCode = filterValue('prodi', prodiFallback);
+    const prodiValue = filterValue('prodi', prodiFallback);
+    const semester = filterValue('semester', '');
     const unitId = calendarMode === 'peminjaman' ? filterValue('unit', '') : '';
     const mode = calendarMode;
 
@@ -192,7 +313,7 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodi
         return;
     }
 
-    const cacheKey = `${mode}|${unitId}|${periodId}|${prodiCode}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
+    const cacheKey = `${mode}|${unitId}|${periodId}|${prodiValue}|${semester}|${fetchInfo.startStr}|${fetchInfo.endStr}`;
 
     if (eventCache.has(cacheKey)) {
         const cached = eventCache.get(cacheKey);
@@ -206,12 +327,16 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodi
 
    
     // Data render awal (dari server) hanya untuk mode Jadwal.
+    // SENGAJA tidak disimpan ke eventCache: payload awal tidak memuat
+    // slotMinTime/slotMaxTime/count. Bila di-cache, saat filter dikembalikan
+    // ke kombinasi awal (mis. Prodi -> Semua Program Studi) cache lama dipakai
+    // dan slot range hasil filter sebelumnya tetap terpasang, sehingga event
+    // di luar rentang itu (mis. jadwal 07.00-09.00) hilang dari kalender.
     if (pendingInitialEvents && mode === 'jadwal') {
         const initial = pendingInitialEvents;
 
         pendingInitialEvents = null;
         window.__SCHEDULES_INITIAL__ = null;
-        eventCache.set(cacheKey, { events: initial, payload: {} });
 
         success(initial);
 
@@ -228,7 +353,8 @@ function fetchEvents(fetchInfo, success, failure, listUrl, periodFallback, prodi
                 mode,
                 unit: unitId,
                 period: periodId,
-                prodi: prodiCode,
+                prodi: prodiValue,
+                semester,
             },
         })
         .then((response) => {
@@ -319,6 +445,7 @@ function initScheduleCalendar() {
 
     calendar.render();
 
+    prodiData = readProdiData();
     initCalendarFilters();
 
     window.bookingCalendar = calendar;

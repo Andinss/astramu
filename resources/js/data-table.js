@@ -355,16 +355,39 @@ function draw(tbody, table, rows, cfg, state, els, render) {
 
     removeEmptyRow(tbody);
 
-    // Empty state khusus halaman (mis. <tr data-table-empty>) selalu ada di
-    // DOM dan cukup ditampilkan/disembunyikan sesuai hasil filter.
+    // Empty state khusus halaman (mis. <tr data-table-empty>) selalu ada di DOM.
     const customEmpty = tbody.querySelector('[data-table-empty]');
+    // Baris empty statis dari Blade @empty (colspan, bukan data row, bukan JS).
+    const staticEmptyRows = Array.from(tbody.querySelectorAll('tr')).filter(
+        (tr) =>
+            tr.querySelector('td[colspan]') &&
+            !tr.hasAttribute('data-table-empty') &&
+            tr.dataset.emptyRow !== 'true'
+    );
+    const isSearchOrFilterActive = Boolean(q || hasActiveFilter);
 
     if (customEmpty) {
         customEmpty.hidden = total !== 0;
-    } else if (total === 0 && (q || hasActiveFilter)) {
-        // Fallback untuk tabel tanpa empty state khusus: tampilkan pesan
-        // saat pencarian / filter aktif tapi tidak ada hasil.
-        tbody.appendChild(buildEmptyRow(table));
+        staticEmptyRows.forEach((tr) => {
+            tr.hidden = true;
+        });
+    } else if (total === 0) {
+        if (isSearchOrFilterActive) {
+            // Search/filter aktif: sembunyikan empty statis "Belum ada data"
+            // agar tidak dobel dengan pesan "tidak ditemukan".
+            staticEmptyRows.forEach((tr) => {
+                tr.hidden = true;
+            });
+            tbody.appendChild(buildEmptyRow(table));
+        } else {
+            staticEmptyRows.forEach((tr) => {
+                tr.hidden = false;
+            });
+        }
+    } else {
+        staticEmptyRows.forEach((tr) => {
+            tr.hidden = true;
+        });
     }
 
     const from = total === 0 ? 0 : start + 1;
@@ -505,9 +528,31 @@ function buildEmptyRow(table) {
 
     const td = document.createElement('td');
     td.colSpan = cols;
-    td.className = 'py-8 px-5 text-center text-sm text-slate-500';
-    td.textContent = 'Tidak ada data yang cocok';
+    td.className = 'py-16 px-5';
 
+    const wrap = document.createElement('div');
+    wrap.className = 'flex flex-col items-center justify-center text-center gap-3';
+
+    const iconCircle = document.createElement('div');
+    iconCircle.className = 'w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center';
+    iconCircle.innerHTML = '<i class="ri-search-line text-[32px] text-slate-400"></i>';
+
+    const textWrap = document.createElement('div');
+    textWrap.className = 'flex flex-col';
+
+    const title = document.createElement('span');
+    title.className = 'text-[14px] font-semibold text-slate-900';
+    title.textContent = 'Data tidak ditemukan';
+
+    const subtitle = document.createElement('span');
+    subtitle.className = 'text-[12px] text-slate-500';
+    subtitle.textContent = 'Coba ubah kata kunci atau filter yang digunakan.';
+
+    textWrap.appendChild(title);
+    textWrap.appendChild(subtitle);
+    wrap.appendChild(iconCircle);
+    wrap.appendChild(textWrap);
+    td.appendChild(wrap);
     tr.appendChild(td);
     return tr;
 }

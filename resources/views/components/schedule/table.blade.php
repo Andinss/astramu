@@ -1,4 +1,38 @@
-    <!-- table -->
+ <div data-table-filters class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <select id="period" name="period" data-slim data-table-filter="period"
+                    class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
+                    @forelse ($academicPeriods as $periodOption)
+                        <option value="{{ $periodOption->id }}" @selected($academicPeriod?->id === $periodOption->id)>
+                            {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }} | {{ $periodOption->semester_type === 'odd' ? 'Ganjil' : 'Genap' }}
+                        </option>
+                    @empty
+                        <option value="" disabled selected>Belum ada tahun ajaran</option>
+                    @endforelse
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <select id="prodi" name="prodi" data-slim data-table-filter="prodi"
+                    class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
+                    <option value="" @selected(!$prodiFilter)>Semua Program Studi</option>
+                    @foreach ($studyPrograms as $prodiOption)
+                        <option value="{{ $prodiOption->code }}" @selected($prodiFilter?->code === $prodiOption->code)>
+                            {{ $prodiOption->name }} | {{ $prodiOption->semester }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+        </div>
+    </div>
+
     <table data-table data-search-placeholder="Cari mata kuliah, program studi, dosen, ruangan ..." data-label="data-jadwal"
         data-total-label="Jadwal" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
@@ -10,7 +44,7 @@
                 <th class="py-3.5 px-5">Mata Kuliah</th>
                 <th class="py-3.5 px-5">Program Studi</th>
                 <th class="py-3.5 px-5">Dosen</th>
-                <th class="py-3.5 px-5">Kelas / Ruangan</th>
+                <th class="py-3.5 px-5">Ruangan</th>
                 <th class="py-3.5 px-5 text-right w-20">Aksi</th>
             </tr>
         </thead>
@@ -43,10 +77,10 @@
                     </td>
                     <td class="py-3.5 px-5 text-slate-700">{{ $schedule->lecturer ?? '-' }}</td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+
                             <span
                                 class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">{{ $schedule->room?->code ?? '-' }}</span>
-                            <span class="text-xs text-slate-500">{{ $schedule->room?->name }}</span>
                         </div>
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">

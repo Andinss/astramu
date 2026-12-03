@@ -69,11 +69,14 @@ class Inventory extends Model
 
     /**
      * Path file QR tersimpan (satu file per inventaris).
-     * QR dibuat sekali lalu tampil permanen setiap buka detail.
+     * Nama file memuat hash URL scan, sehingga QR lama otomatis dianggap
+     * kedaluwarsa dan dibuat ulang ketika tujuan QR berubah.
      */
     public function qrStoragePath(): string
     {
-        return 'qr-inventories/' . $this->id . '.svg';
+        $version = substr(md5($this->qrScanUrl()), 0, 8);
+
+        return 'qr-inventories/' . $this->id . '-' . $version . '.svg';
     }
 
     public function hasQrFile(): bool
@@ -100,12 +103,12 @@ class Inventory extends Model
     }
 
     /**
-     * URL yang di-encode ke dalam QR. Saat token dipindai, browser
-     * membuka route scan dan di-redirect ke halaman tujuan.
+     * URL yang di-encode ke dalam QR. Memakai kode inventaris (bukan id
+     * internal), lalu browser membuka halaman informasi publik inventaris.
      */
     public function qrScanUrl(): string
     {
-        return route('inventory.qr.scan', $this->ensureQrToken());
+        return route('inventory.qr.scan', $this->code);
     }
 
     public static function generateCode(): string

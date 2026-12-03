@@ -8,11 +8,12 @@
     $endTime = old('end_time', $formSchedule?->end_time?->format('H:i'));
 
     $oldProdiId = old('study_program_id');
-    $selectedProdi = $oldProdiId !== null
-        ? $studyPrograms->firstWhere('id', $oldProdiId)
-        : ($formSchedule?->studyProgram ?? $studyPrograms->firstWhere('code', request('prodi')));
+    $selectedProdi =
+        $oldProdiId !== null
+            ? $studyPrograms->firstWhere('id', $oldProdiId)
+            : $formSchedule?->studyProgram ?? $studyPrograms->firstWhere('code', request('prodi'));
 
-    if ($selectedProdi && ! $studyPrograms->contains('id', $selectedProdi->id)) {
+    if ($selectedProdi && !$studyPrograms->contains('id', $selectedProdi->id)) {
         $studyPrograms = $studyPrograms->push($selectedProdi);
     }
 
@@ -21,11 +22,9 @@
     $prodiGroups = $studyPrograms->groupBy('name');
 
     $oldRoomId = old('room_id');
-    $selectedRoom = $oldRoomId !== null
-        ? $rooms->firstWhere('id', $oldRoomId)
-        : $formSchedule?->room;
+    $selectedRoom = $oldRoomId !== null ? $rooms->firstWhere('id', $oldRoomId) : $formSchedule?->room;
 
-    if ($selectedRoom && ! $rooms->contains('id', $selectedRoom->id)) {
+    if ($selectedRoom && !$rooms->contains('id', $selectedRoom->id)) {
         $rooms = $rooms->push($selectedRoom);
     }
 
@@ -36,7 +35,7 @@
     $matchesPeriod = function ($prodi) use ($periodType) {
         $semester = (int) $prodi->semester;
 
-        if (! $periodType || $semester <= 0) {
+        if (!$periodType || $semester <= 0) {
             return $semester > 0;
         }
 
@@ -49,20 +48,18 @@
 
     // Pertahankan prodi yang sudah tersimpan walaupun semesternya tidak cocok
     // dengan tipe periode (mis. data lama), supaya tidak hilang saat edit.
-    if ($selectedProdi && $selectedProdi->semester && ! $matchingSemesters->contains('id', $selectedProdi->id)) {
+    if ($selectedProdi && $selectedProdi->semester && !$matchingSemesters->contains('id', $selectedProdi->id)) {
         $matchingSemesters->push($selectedProdi);
     }
 
     $selectedSemesterId = $selectedProdiId;
-    if (! $matchingSemesters->contains('id', $selectedSemesterId)) {
+    if (!$matchingSemesters->contains('id', $selectedSemesterId)) {
         $selectedSemesterId = $matchingSemesters->count() === 1 ? $matchingSemesters->first()->id : '';
     }
 
-    $visibleRooms = $selectedBuilding
-        ? $rooms->where('building', $selectedBuilding)
-        : collect();
+    $visibleRooms = $selectedBuilding ? $rooms->where('building', $selectedBuilding) : collect();
 
-    $buildingOptions = ['A' => 'Gedung Baru', 'B' => 'Gedung Lama'];
+    $buildingOptions = ['A' => 'Gedung Lama', 'B' => 'Gedung Baru'];
 
     $backUrl = route(
         'data-schedule',
@@ -73,28 +70,18 @@
     );
 @endphp
 
-<form id="formSchedule" method="POST" action="{{ $action }}" class="bg-white rounded-xl border border-slate-200 shadow-sm">
+<form id="formSchedule" method="POST" action="{{ $action }}"
+    class="bg-white border border-slate-200 rounded-xl p-6 sm:p-8 shadow-sm flex flex-col gap-8">
     @csrf
     @if (strtoupper($method) !== 'POST')
         <input type="hidden" name="_method" value="{{ strtoupper($method) }}">
     @endif
 
-    <div class="px-5 py-4 border-b border-slate-100">
-        <span class="text-sm font-semibold text-slate-900">
-            {{ $isEdit ? 'Ubah Jadwal Kuliah' : 'Tambah Jadwal Kuliah' }}
-        </span>
-        <span class="block text-xs text-slate-500 mt-0.5">Jadwal tampil berulang setiap minggu pada tahun
-            ajaran terpilih, dan langsung muncul di kalender Peminjaman. Ruangan dengan hari & jam yang
-            tabrakan akan ditolak.</span>
-    </div>
+    @include('components.schedule.form.section-a')
+    @include('components.schedule.form.section-b')
+    @include('components.schedule.form.section-c')
 
-    <div class="px-6 py-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <!-- section A -->
-        @include('components.schedule.form.section-a')
-
-        <!-- Footer -->
-        @include('components.schedule.footer')
-    </div>
+    @include('components.schedule.form.footer')
 </form>
 
 <script type="application/json" id="schedule-form-data">
@@ -108,8 +95,8 @@
             'rooms' => $rooms->map(fn ($room) => [
                 'id' => $room->id,
                 'code' => $room->code,
-                'name' => $room->name,
                 'building' => $room->building,
+                'chair_total' => (int) $room->chair_total,
             ])->values(),
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
 </script>

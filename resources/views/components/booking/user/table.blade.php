@@ -41,7 +41,7 @@
                     <!-- Peminjaman: ruangan & barang -->
                     <td class="py-3.5 px-5">
                         @php
-                            $roomNames = $booking->rooms->pluck('room.name')->filter();
+                            $roomNames = $booking->rooms->pluck('room.code')->filter();
                             $itemNames = $booking->items->pluck('inventory.name')->filter();
                         @endphp
                         <div class="flex flex-col gap-0.5">
