@@ -29,7 +29,7 @@ class BookingsExport implements FromCollection, ShouldAutoSize, WithHeadings, Wi
     public function map(mixed $row): array
     {
         /** @var Booking $row */
-        $facilities = $row->rooms->pluck('room.name')->filter()
+        $facilities = $row->rooms->pluck('room.code')->filter()
             ->merge($row->items->pluck('inventory.name')->filter())
             ->implode(', ');
 

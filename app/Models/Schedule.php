@@ -102,11 +102,13 @@ class Schedule extends Model
         'day_of_week',
         'start_time',
         'end_time',
+        'number_of_students',
     ];
 
     protected $casts = [
         'start_time' => 'datetime:H:i',
         'end_time' => 'datetime:H:i',
+        'number_of_students' => 'integer',
     ];
 
     /**
@@ -246,10 +248,8 @@ class Schedule extends Model
         // Warna event per program studi (netral bila tanpa prodi).
         $color = self::prodiColor($this->study_program_id);
 
+        // Kalender hanya menampilkan kode ruangan (bukan nama).
         $roomCode = $this->room?->code ?? '-';
-        $roomLabel = $this->room
-            ? trim(($this->room->name ?? '').' (Code: '.$roomCode.')')
-            : '-';
 
         $startTime = $this->start_time->format('H:i:s');
         $endTime = $this->end_time->format('H:i:s');
@@ -291,7 +291,7 @@ class Schedule extends Model
                     'prodi_semester' => $this->studyProgram?->semester,
                     'lecturer' => $this->lecturer,
                     'room_code' => $roomCode,
-                    'room' => $roomLabel,
+                    'room' => $roomCode,
                     'day' => $dayLabel,
                     'time' => $timeLabel,
                 ],

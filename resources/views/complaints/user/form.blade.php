@@ -71,8 +71,7 @@
                         id="roomId" name="room_id" required>
                         <option value="" disabled @selected(!old('room_id', $formComplaint?->room_id))>Pilih Ruangan</option>
                         @foreach ($rooms as $room)
-                            <option value="{{ $room->id }}" @selected(old('room_id', $formComplaint?->room_id) == $room->id)>{{ $room->name }}
-                                ({{ $room->code }})</option>
+                            <option value="{{ $room->id }}" @selected(old('room_id', $formComplaint?->room_id) == $room->id)>{{ $room->code }} — {{ $room->type_label }}</option>
                         @endforeach
                     </select>
                     <i

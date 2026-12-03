@@ -3,6 +3,16 @@
     $isEdit = (bool) $formInventory;
     $conditionValue = old('condition', $formInventory?->condition ?? 'baik');
 
+    $buildingOptions = ['A' => 'Gedung Lama', 'B' => 'Gedung Baru'];
+
+    $oldRoomId = old('room_id');
+    $selectedRoom = $oldRoomId !== null
+        ? $rooms->firstWhere('id', $oldRoomId)
+        : $formInventory?->room;
+
+    $selectedBuilding = old('inventory_building', $selectedRoom?->building);
+    $selectedRoomId = $selectedRoom?->id;
+
     $unitOptions = [
         'Unit'    => 'Unit – barang utuh (laptop, AC)',
         'Buah'    => 'Buah (bh) – barang satuan per item',
@@ -237,6 +247,26 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Gedung -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="inventory_building">
+                    Gedung
+                </label>
+                <div class="relative">
+                    <select
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all"
+                        id="inventory_building" name="inventory_building">
+                        <option value="" @selected(!$selectedBuilding)>Pilih Gedung</option>
+                        @foreach ($buildingOptions as $value => $label)
+                            <option value="{{ $value }}" @selected($selectedBuilding === $value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <i class="ri-building-4-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+                </div>
+                <p class="mt-1.5 text-[11px] text-slate-500">Pilih gedung terlebih dahulu untuk memfilter ruangan.</p>
+            </div>
+
             <!-- Ruangan -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="room_id">
@@ -245,17 +275,20 @@
                 <div class="relative">
                     <select
                         class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
-                        id="room_id" name="room_id">
-                        <option value="">Tanpa Ruangan</option>
-                        @foreach ($rooms as $room)
-                            <option value="{{ $room->id }}" @selected(old('room_id', $formInventory?->room_id) == $room->id)>
-                                {{ $room->name }} — {{ $room->code }}
+                        id="room_id" name="room_id" @disabled(!$selectedBuilding)>
+                        <option value="">{{ $selectedBuilding ? 'Tanpa Ruangan' : 'Pilih gedung terlebih dahulu' }}</option>
+                        @foreach ($rooms->where('building', $selectedBuilding) as $room)
+                            <option value="{{ $room->id }}" @selected((string) $selectedRoomId === (string) $room->id)>
+                                {{ $room->code }} | {{ $room->type_label }}
                             </option>
                         @endforeach
                     </select>
                     <i class="ri-map-pin-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <i class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
                 </div>
+                <p id="inventory-room-hint" class="mt-1.5 text-[11px] text-slate-500">
+                    {{ $selectedBuilding ? $rooms->where('building', $selectedBuilding)->count().' ruangan tersedia untuk gedung ini. Pilih "Tanpa Ruangan" jika aset tidak ditempatkan di ruangan.' : 'Pilih gedung terlebih dahulu untuk melihat daftar ruangan, atau biarkan kosong untuk "Tanpa Ruangan".' }}
+                </p>
                 @error('room_id')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
@@ -368,6 +401,17 @@
         </div>
     </div>
 </form>
+
+<script type="application/json" id="inventory-form-data">
+{!! json_encode([
+    'rooms' => $rooms->map(fn ($room) => [
+        'id' => $room->id,
+        'code' => $room->code,
+        'type_label' => $room->type_label,
+        'building' => $room->building,
+    ])->values(),
+], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>
 
 <script>
     document.addEventListener('DOMContentLoaded', () => {

@@ -18,7 +18,6 @@ class RoomTemplateSheet implements FromArray, ShouldAutoSize, WithHeadings
     {
         return [
             'KODE',
-            'NAMA RUANGAN',
             'GEDUNG',
             'TIPE RUANGAN',
             'KURSI',

@@ -48,7 +48,15 @@ class BookingController extends Controller
         $periodFilter = $academicPeriods->firstWhere('id', $request->query('period'));
 
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
-        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
+
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? ($studyPrograms->firstWhere('code', $prodiParam) ?? $studyPrograms->firstWhere('name', $prodiParam))
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
+
         $now = now();
         $weekStart = $now->copy()->startOfWeek()->subDay();
         $weekEnd = $now->copy()->endOfWeek()->addDay();
@@ -56,7 +64,14 @@ class BookingController extends Controller
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodFilter, fn ($query) => $query->where('academic_period_id', $periodFilter->id))
-            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
+            ->when($prodiFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                fn ($prodiQuery) => $prodiQuery->where('name', $prodiFilter->name)
+            ))
+            ->when($semesterFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                fn ($prodiQuery) => $prodiQuery->where('semester', $semesterFilter)
+            ))
             ->get();
 
         $initialScheduleEvents = $schedules
@@ -82,6 +97,7 @@ class BookingController extends Controller
             'periodFilter'    => $periodFilter,
             'studyPrograms'   => $studyPrograms,
             'prodiFilter'     => $prodiFilter,
+            'semesterFilter'  => $semesterFilter,
             'units'           => Unit::orderBy('name')->get(),
             'schedules'       => $schedules,
             'initialEvents'   => $initialEvents,
@@ -135,15 +151,32 @@ class BookingController extends Controller
         $periodParam = (string) $request->query('period', '');
         $periodId = Str::isUuid($periodParam) ? $periodParam : null;
 
-        $prodiCode = (string) $request->query('prodi', '');
-        $prodiFilter = $prodiCode !== ''
-            ? StudyProgram::query()->where('code', $prodiCode)->first()
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? StudyProgram::query()
+                ->where('code', $prodiParam)
+                ->orWhere('name', $prodiParam)
+                ->first()
             : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
 
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodId, fn ($query) => $query->where('academic_period_id', $periodId))
-            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
+            ->when($prodiFilter || $semesterFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                function ($prodiQuery) use ($prodiFilter, $semesterFilter) {
+                    if ($prodiFilter) {
+                        $prodiQuery->where('name', $prodiFilter->name);
+                    }
+
+                    if ($semesterFilter) {
+                        $prodiQuery->where('semester', $semesterFilter);
+                    }
+                }
+            ))
             ->get();
 
         $events = $schedules
@@ -179,7 +212,7 @@ class BookingController extends Controller
 
         return view($view, [
             'units'       => Unit::orderBy('name')->get(),
-            'rooms'       => Room::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('code')->get(),
             'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
         ]);
     }
@@ -259,7 +292,7 @@ class BookingController extends Controller
 
         return view($view, [
             'units'       => Unit::orderBy('name')->get(),
-            'rooms'       => Room::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('code')->get(),
             'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
             'booking'     => $booking->load(['rooms', 'items']),
         ]);
@@ -411,16 +444,12 @@ class BookingController extends Controller
         $start = substr((string) $booking->start_time, 0, 5);
         $end = substr((string) $booking->end_time, 0, 5);
 
-        $roomNames = $booking->rooms->pluck('room.name')->filter();
+        // Kalender hanya menampilkan kode ruangan (bukan nama).
+        $roomCodes = $booking->rooms->pluck('room.code')->filter();
         $itemCount = $booking->items->count();
 
-        $summary = $roomNames->implode(', ');
-
-        if ($itemCount > 0) {
-            $summary = $summary !== ''
-                ? $summary . ' • ' . $itemCount . ' barang'
-                : $itemCount . ' barang';
-        }
+        $summary = $roomCodes->implode(', ');
+        $itemLabel = $itemCount > 0 ? $itemCount . ' barang' : null;
 
         // Warna SOLID per status — sengaja dibedakan dari palet program studi
         // yang lembut (pastel) supaya event peminjaman mudah dikenali
@@ -434,7 +463,7 @@ class BookingController extends Controller
         };
 
         return collect($dates)
-            ->map(function ($date) use ($booking, $start, $end, $summary, $colors, $dates) {
+            ->map(function ($date) use ($booking, $start, $end, $summary, $itemLabel, $colors, $dates) {
                 $day = $date->format('Y-m-d');
 
                 return [
@@ -450,7 +479,8 @@ class BookingController extends Controller
                         'booking_code' => $booking->booking_code,
                         'unit'         => $booking->unit?->name,
                         'room'         => $summary !== '' ? $summary : '-',
-                        'extra'        => $booking->statusLabel(),
+                        'room_code'    => $summary !== '' ? $summary : '-',
+                        'extra'        => trim($booking->statusLabel() . ($itemLabel ? ' • ' . $itemLabel : '')),
                         'day'          => $date->translatedFormat('l'),
                         'time'         => $start . ' – ' . $end,
                         'days'         => count($dates),
@@ -461,7 +491,7 @@ class BookingController extends Controller
                             'title' => 'Kegiatan',
                             'unit'  => 'Unit',
                             'time'  => 'Waktu',
-                            'room'  => 'Peminjaman',
+                            'room'  => 'Ruangan',
                             'extra' => 'Status',
                         ],
                     ],

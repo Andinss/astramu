@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\SchedulesExport;
 use App\Exports\ScheduleTemplateExport;
+use App\Http\Controllers\Concerns\ValidatesImportFile;
 use App\Imports\SchedulesImport;
 use App\Models\AcademicPeriod;
 use App\Models\Room;
@@ -18,6 +19,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ScheduleController extends Controller
 {
+    use ValidatesImportFile;
+
     /**
      * Halaman Jadwal: daftar jadwal per tahun ajaran & program studi.
      */
@@ -94,10 +97,7 @@ class ScheduleController extends Controller
 
             ToastMagic::success('Berhasil', 'Jadwal "'.$validated['course'].'" berhasil ditambahkan.');
 
-            return redirect()->route('data-schedule', [
-                'period' => $schedule->academic_period_id,
-                'prodi' => $schedule->studyProgram?->code,
-            ]);
+            return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
 
@@ -124,10 +124,7 @@ class ScheduleController extends Controller
 
             ToastMagic::success('Berhasil', 'Jadwal "'.$validated['course'].'" berhasil diperbarui.');
 
-            return redirect()->route('data-schedule', [
-                'period' => $schedule->academic_period_id,
-                'prodi' => $schedule->studyProgram?->code,
-            ]);
+            return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
             ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
 
@@ -210,6 +207,7 @@ class ScheduleController extends Controller
         $periods = AcademicPeriod::orderByDesc('academic_year')->get();
         $prodis = StudyProgram::where('is_active', true)->orderBy('code')->get();
         $rooms = Room::where('is_active', true)->orderBy('code')->get();
+        $exampleStudents = min(40, (int) ($rooms->first()?->chair_total ?? 0));
 
         $exampleRow = [
             '',                                             // KODE — sistem generate otomatis
@@ -221,12 +219,21 @@ class ScheduleController extends Controller
             'senin',                                        // HARI
             '08:00',                                        // JAM MULAI
             '09:40',                                        // JAM SELESAI
+            $exampleStudents,                               // JUMLAH MAHASISWA
         ];
 
         return Excel::download(
             new ScheduleTemplateExport($periods, $prodis, $rooms, $exampleRow),
             'template-import-jadwal.xlsx'
         );
+    }
+
+    /**
+     * Validasi file import jadwal tanpa menyimpan ke database.
+     */
+    public function validateImport(Request $request)
+    {
+        return $this->validateImportFile($request, SchedulesImport::class);
     }
 
     /**
@@ -288,7 +295,7 @@ class ScheduleController extends Controller
      */
     private function validatedData(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'academic_period_id' => ['required', 'exists:academic_periods,id'],
             'study_program_id' => ['nullable', 'exists:study_programs,id'],
             'room_id' => ['required', 'exists:rooms,id'],
@@ -297,7 +304,19 @@ class ScheduleController extends Controller
             'day_of_week' => ['required', 'in:'.implode(',', Schedule::DAYS)],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'number_of_students' => ['required', 'integer', 'min:1'],
         ]);
+
+        $room = Room::find($validated['room_id']);
+
+        if ($room && (int) $validated['number_of_students'] > (int) $room->chair_total) {
+            throw ValidationException::withMessages([
+                'number_of_students' => 'Jumlah mahasiswa ('.$validated['number_of_students']
+                    .') melebihi kapasitas ruangan '.$room->code.' ('.$room->chair_total.' kursi).',
+            ]);
+        }
+
+        return $validated;
     }
 
     /**

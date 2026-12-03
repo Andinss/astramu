@@ -41,6 +41,7 @@ class InventoryController extends Controller
     {
         $inventory->load('room', 'user');
         $inventory->ensureQrToken();
+        $inventory->generateQrFile();
 
         return view('inventories.show', compact('inventory'));
     }
@@ -63,11 +64,17 @@ class InventoryController extends Controller
         return view('inventories.qr-print', compact('inventory'));
     }
 
-    public function scanQr(string $token)
+    public function scanQr(string $code)
     {
-        $inventory = Inventory::where('qr_token', $token)->firstOrFail();
+        // Kode inventaris adalah tujuan utama QR. Token lama tetap diterima
+        // agar QR yang sudah terlanjur dicetak sebelum perubahan ini tetap
+        // bisa dipindai.
+        $inventory = Inventory::with(['room', 'user'])
+            ->where('code', $code)
+            ->orWhere('qr_token', $code)
+            ->firstOrFail();
 
-        return redirect()->route('inventory.show', $inventory);
+        return view('inventory-qr-page', compact('inventory'));
     }
 
     public function store(Request $request)

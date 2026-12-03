@@ -12,7 +12,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
  */
 class ScheduleTemplateSheet implements FromArray, ShouldAutoSize, WithHeadings
 {
-    public const HEADINGS = ['KODE', 'TAHUN AJARAN', 'PROGRAM STUDI', 'RUANGAN', 'MATA KULIAH', 'DOSEN', 'HARI', 'JAM MULAI', 'JAM SELESAI'];
+    public const HEADINGS = ['KODE', 'TAHUN AJARAN', 'PROGRAM STUDI', 'RUANGAN', 'MATA KULIAH', 'DOSEN', 'HARI', 'JAM MULAI', 'JAM SELESAI', 'JUMLAH MAHASISWA'];
 
     public function __construct(private array $rows) {}
 

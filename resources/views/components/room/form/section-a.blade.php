@@ -74,30 +74,6 @@
                 @enderror
             </div>
 
-            <!-- Status Aktif -->
-            <div class="md:col-span-2">
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
-                    Status Ruangan <span class="text-red-600">*</span>
-                </label>
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 1 ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="1"
-                            @checked($statusValue == 1) />
-                        <span>Aktif</span>
-                    </label>
-                    <label
-                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 0 ? 'border-slate-400 bg-slate-100 text-slate-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
-                        <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="0"
-                            @checked($statusValue == 0) />
-                        <span>Nonaktif</span>
-                    </label>
-                </div>
-                @error('is_active')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
             <!-- Panjang Ruangan -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="length">
@@ -171,6 +147,30 @@
                         class="ri-armchair-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('chair_total')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
+                 <!-- Status Aktif -->
+            <div class="md:col-span-2">
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
+                    Status Ruangan <span class="text-red-600">*</span>
+                </label>
+                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                    <label
+                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 1 ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="1"
+                            @checked($statusValue == 1) />
+                        <span>Aktif</span>
+                    </label>
+                    <label
+                        class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 0 ? 'border-slate-400 bg-slate-100 text-slate-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
+                        <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="0"
+                            @checked($statusValue == 0) />
+                        <span>Nonaktif</span>
+                    </label>
+                </div>
+                @error('is_active')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>

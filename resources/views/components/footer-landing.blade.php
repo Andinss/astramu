@@ -17,11 +17,16 @@
                     Didukung oleh
                 </div>
                 <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-4">
-                    <img src="{{ asset('logo/ftek-logo.webp') }}" alt="Fakultas Teknik Ma'soem University"
+                    <a href="https://ftek.masoemuniversity.ac.id/">
+                        <img src="{{ asset('logo/ftek-logo.webp') }}" alt="Fakultas Teknik Ma'soem University"
                         class="h-10 w-auto opacity-90" width="303" height="96" loading="lazy" decoding="async">
+                    </a>
                     <span class="h-8 w-px bg-slate-200" aria-hidden="true"></span>
-                    <img src="{{ asset('logo/mu-logo.webp') }}" alt="Ma'soem University" class="h-10 w-auto opacity-90"
+                    <a href="https://masoemuniversity.ac.id/">
+
+                        <img src="{{ asset('logo/mu-logo.webp') }}" alt="Ma'soem University" class="h-10 w-auto opacity-90"
                         width="396" height="96" loading="lazy" decoding="async">
+                    </a>
                 </div>
             </div>
         </div>

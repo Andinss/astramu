@@ -143,7 +143,7 @@
                 <th class="py-3.5 px-5">Mata Kuliah</th>
                 <th class="py-3.5 px-5">Program Studi</th>
                 <th class="py-3.5 px-5">Dosen</th>
-                <th class="py-3.5 px-5">Kelas / Ruangan</th>
+                <th class="py-3.5 px-5">Ruangan</th>
                 <th class="py-3.5 px-5 text-right w-20">Aksi</th>
             </tr>
         </thead>
@@ -176,10 +176,10 @@
                     </td>
                     <td class="py-3.5 px-5 text-slate-700">{{ $schedule->lecturer ?? '-' }}</td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
-                        <div class="flex items-center gap-2">
+                        <div class="flex items-center gap-1.5">
+
                             <span
                                 class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">{{ $schedule->room?->code ?? '-' }}</span>
-                            <span class="text-xs text-slate-500">{{ $schedule->room?->name }}</span>
                         </div>
                     </td>
                     <td class="py-3.5 px-5 text-right whitespace-nowrap">
@@ -231,7 +231,7 @@
     </table>
 
       @if ($canExportSchedule || $canImportSchedule)
-      <x-export-import-modal id="modal-schedule" exportAction="{{ route('schedule.export') }}" importAction="{{ route('schedule.import') }}" printAction="{{ route('schedule.print') }}" :canExport="$canExportSchedule" :canImport="$canImportSchedule">
+      <x-export-import-modal id="modal-schedule" exportAction="{{ route('schedule.export') }}" importAction="{{ route('schedule.import') }}" validateAction="{{ route('schedule.import.validate') }}" printAction="{{ route('schedule.print') }}" :canExport="$canExportSchedule" :canImport="$canImportSchedule">
         <x-slot:exportFilters>
             <div class="flex flex-col gap-1.5 mb-4">
                 <label class="text-xs font-semibold text-slate-600">Tahun Ajaran</label>
@@ -270,6 +270,9 @@
                     generate otomatis; <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">JAM_MULAI</code> &
                     <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">JAM_SELESAI</code> pakai format
                     <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">08:00–09:40</code>.
+                    <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">JUMLAH_MAHASISWA</code> tidak boleh
+                    melebihi kapasitas kursi ruangan. Klik <span class="font-semibold text-slate-700">Validasi File</span>
+                    untuk melihat baris yang aman/bentrok sebelum import.
                 </p>
             </div>
         </x-slot:importFilters>

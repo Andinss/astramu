@@ -55,7 +55,7 @@ export function renderEventContent(arg) {
 
     const rows = [
         { label: labels.time, value: eventTimeRange(arg.event), hideLabel: isMonth },
-        { label: labels.room, value: props.room || props.room_code, hideLabel: isMonth },
+        { label: labels.room, value: props.room_code || props.room, hideLabel: isMonth },
         { label: labels.unit, value: props.unit, hideLabel: isMonth },
     ];
 
@@ -109,7 +109,7 @@ function buildTooltipContent(event) {
         { label: labels.prodi, value: props.prodi },
         { label: labels.unit, value: props.unit },
         { label: labels.time, value: timeValue },
-        { label: labels.room, value: props.room || props.room_code },
+        { label: labels.room, value: props.room_code || props.room },
         { label: labels.extra, value: extraValue },
     ].filter(({ value }) => typeof value === 'string' && value.trim() !== '' && value.trim() !== '-');
 

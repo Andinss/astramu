@@ -47,8 +47,6 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         try {
-            // code_preview sengaja tidak divalidasi/dipakai: kode & nomor
-            // dibuat oleh event creating pada model Room.
             $validated = $request->validate([
                 'building' => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
                 'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
@@ -103,7 +101,6 @@ class RoomController extends Controller
     {
         try {
             $rules = [
-                'name' => 'required|string|max:255',
                 'building' => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
                 'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
                 'width' => 'nullable|numeric|min:0',
@@ -168,7 +165,7 @@ class RoomController extends Controller
     public function destroy(Request $request, Room $room)
     {
         $wantsJson = $request->expectsJson();
-        $name = $room->name;
+        $name = $room->code;
         $images = json_decode($room->image_room ?? '[]', true) ?: [];
         if (count($images)) {
             Storage::disk('public')->delete($images);
@@ -193,7 +190,7 @@ class RoomController extends Controller
 
         ToastMagic::success(
             'Berhasil',
-            'Ruangan "'.$room->name.'" berhasil '.
+            'Ruangan "'.$room->code.'" berhasil '.
                 ($room->is_active ? 'diaktifkan' : 'dinonaktifkan').'.'
         );
 
@@ -234,15 +231,14 @@ class RoomController extends Controller
     public function template()
     {
         $exampleRow = [
-            '',              // KODE — sistem generate dari GEDUNG + TIPE
-            'Ruang Kelas 1', // NAMA RUANGAN
-            'A',             // GEDUNG
-            '1',             // TIPE RUANGAN
-            40,              // KURSI
-            8,               // PANJANG
-            10,              // LEBAR
-            3,               // TINGGI
-            'Aktif',         // STATUS
+            '',      // KODE — sistem generate dari GEDUNG + TIPE
+            'A',     // GEDUNG
+            '1',     // TIPE RUANGAN
+            40,      // KURSI
+            8,       // PANJANG
+            10,      // LEBAR
+            3,       // TINGGI
+            'Aktif', // STATUS
         ];
 
         return Excel::download(new RoomTemplateExport($exampleRow), 'template-import-ruangan.xlsx');

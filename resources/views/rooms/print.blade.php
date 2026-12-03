@@ -108,7 +108,7 @@
         <thead>
             <tr>
                 <th>Kode</th>
-                <th>Nama Ruangan</th>
+                <th>Tipe Ruangan</th>
                 <th>Unit Pengelola</th>
                 <th>Inventaris</th>
                 <th>Kursi</th>
@@ -120,7 +120,7 @@
             @forelse ($rooms as $room)
                 <tr>
                     <td>#{{ $room->code }}</td>
-                    <td>{{ $room->name }}</td>
+                    <td>{{ $room->type_label }}</td>
                     <td>{{ $room->user?->unit?->name ?? '-' }}</td>
                     <td>{{ $room->inventories_count }} Item</td>
                     <td>{{ $room->chair_total }}</td>

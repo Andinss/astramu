@@ -2,6 +2,7 @@
 
 namespace App\Imports;
 
+use App\Imports\Concerns\PreviewsImportRows;
 use App\Models\Room;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
@@ -16,19 +17,32 @@ use Throwable;
 /**
  * Import ruangan dari Excel/CSV — baris valid langsung disimpan,
  * baris error dikumpulkan di `$errors` (lihat `$imported`).
+ *
+ * Mendukung mode pratinjau (`new RoomsImport(dryRun: true)`) yang hanya
+ * memvalidasi tanpa menulis ke database.
  */
 class RoomsImport implements ToCollection, WithHeadingRow
 {
+    use PreviewsImportRows;
+
     /** Jumlah baris berhasil diimpor. */
     public int $imported = 0;
 
     /** Deskripsi baris yang gagal (prefix "Baris N: ..."). */
     public array $errors = [];
 
+    public const PREVIEW_HEADINGS = [
+        'KODE', 'GEDUNG', 'TIPE RUANGAN', 'KURSI',
+        'PANJANG', 'LEBAR', 'TINGGI', 'STATUS',
+    ];
+
     private const EXPECTED_KEYS = [
-        'kode', 'nama_ruangan', 'gedung', 'tipe_ruangan',
+        'kode', 'gedung', 'tipe_ruangan',
         'kursi', 'panjang', 'lebar', 'tinggi', 'status',
     ];
+
+    /** Kode ruangan yang sudah dipakai baris lain di file ini. */
+    private array $pendingCodes = [];
 
     public function collection(Collection $rows): void
     {
@@ -36,27 +50,35 @@ class RoomsImport implements ToCollection, WithHeadingRow
             $line = $index + 2; // baris Excel: baris 1 = header
 
             // Sheet "Petunjuk" tidak punya heading yang diharapkan → lewati.
-            $rowKeys = collect($row->keys())
-                ->map(fn ($key) => Str::snake(Str::lower(trim((string) $key))))
-                ->all();
-            if (empty(array_intersect($rowKeys, self::EXPECTED_KEYS))) {
+            if (! $this->isDataRow($row)) {
                 return;
             }
 
             try {
-                $this->insertRow($row, $line);
+                $cells = $this->insertRow($row, $line);
+                $this->recordValidRow($line, $cells);
             } catch (ValidationException $e) {
-                $errors = collect($e->errors())
-                    ->map(fn ($messages, $field) => $field.': '.implode(' ', $messages))
-                    ->implode('; ');
-                $this->errors[] = 'Baris '.$line.': '.$errors;
+                $message = $this->validationMessage($e);
+                $this->errors[] = 'Baris '.$line.': '.$message;
+                $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             } catch (Throwable $e) {
-                $this->errors[] = 'Baris '.$line.': '.$e->getMessage();
+                $message = $e->getMessage();
+                $this->errors[] = 'Baris '.$line.': '.$message;
+                $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             }
         });
     }
 
-    private function insertRow($row, int $line): void
+    private function isDataRow($row): bool
+    {
+        $rowKeys = collect($row->keys())
+            ->map(fn ($key) => Str::snake(Str::lower(trim((string) $key))))
+            ->all();
+
+        return ! empty(array_intersect($rowKeys, self::EXPECTED_KEYS));
+    }
+
+    private function insertRow($row, int $line): array
     {
         $data = $this->toData($row);
 
@@ -71,7 +93,6 @@ class RoomsImport implements ToCollection, WithHeadingRow
 
         $validator = Validator::make($data, [
             'kode' => ['nullable', 'string', 'max:255'],
-            'nama_ruangan' => ['required', 'string', 'max:255'],
             'gedung' => ['required', 'in:A,B'],
             'tipe_ruangan' => ['required', 'in:1,R,3,4'],
             'kursi' => ['required', 'integer', 'min:0'],
@@ -85,36 +106,100 @@ class RoomsImport implements ToCollection, WithHeadingRow
             throw new ValidationException($validator);
         }
 
-        if ($data['kode'] && Room::query()->where('code', $data['kode'])->exists()) {
-            throw new InvalidArgumentException('Kode "'.$data['kode'].'" sudah dipakai.');
+        if ($data['kode']) {
+            $codeKey = Str::lower($data['kode']);
+
+            if (isset($this->pendingCodes[$codeKey])) {
+                throw new InvalidArgumentException(
+                    'Kode "'.$data['kode'].'" sudah dipakai pada baris '.$this->pendingCodes[$codeKey].'.'
+                );
+            }
+
+            if (Room::query()->where('code', $data['kode'])->exists()) {
+                throw new InvalidArgumentException('Kode "'.$data['kode'].'" sudah dipakai.');
+            }
         }
 
-        Room::create([
-            'user_id' => Auth::id(),
-            'code' => $data['kode'],
-            'name' => $data['nama_ruangan'],
-            'building' => $data['gedung'],
-            'type_code' => $data['tipe_ruangan'],
-            'chair_total' => (int) $data['kursi'],
-            'length' => $data['panjang'],
-            'width' => $data['lebar'],
-            'height' => $data['tinggi'],
-            'is_active' => $data['status'] === 'Aktif',
-        ]);
+        if (! $this->dryRun) {
+            Room::create([
+                'user_id' => Auth::id(),
+                'code' => $data['kode'],
+                'building' => $data['gedung'],
+                'type_code' => $data['tipe_ruangan'],
+                'chair_total' => (int) $data['kursi'],
+                'length' => $data['panjang'],
+                'width' => $data['lebar'],
+                'height' => $data['tinggi'],
+                'is_active' => $data['status'] === 'Aktif',
+            ]);
 
-        $this->imported++;
+            $this->imported++;
+        }
+
+        if ($data['kode']) {
+            $this->pendingCodes[Str::lower($data['kode'])] = $line;
+        }
+
+        return $this->previewCells($data);
     }
 
-    private function toData($row): array
+    private function previewCells(array $data): array
+    {
+        $valueOrDash = fn ($value) => ($value === null || $value === '') ? '-' : $value;
+
+        return [
+            $data['kode'] ?: 'Otomatis',
+            $data['gedung'] ?? '-',
+            $data['tipe_ruangan'] ?? '-',
+            $data['kursi'] ?? '-',
+            $valueOrDash($data['panjang']),
+            $valueOrDash($data['lebar']),
+            $valueOrDash($data['tinggi']),
+            $data['status'] ?? '-',
+        ];
+    }
+
+    private function rawPreviewCells($row): array
+    {
+        $normalized = $this->normalizeKeys($row);
+
+        return [
+            $this->display($normalized['kode'] ?? null),
+            $this->display($normalized['gedung'] ?? null),
+            $this->display($normalized['tipe_ruangan'] ?? null),
+            $this->display($normalized['kursi'] ?? null),
+            $this->display($normalized['panjang'] ?? null),
+            $this->display($normalized['lebar'] ?? null),
+            $this->display($normalized['tinggi'] ?? null),
+            $this->display($normalized['status'] ?? null),
+        ];
+    }
+
+    private function display($value): string
+    {
+        if ($value === null || $value === '') {
+            return '-';
+        }
+
+        return (string) $value;
+    }
+
+    private function normalizeKeys($row): array
     {
         $normalized = [];
         foreach ($row as $key => $value) {
             $normalized[Str::snake(Str::lower(trim((string) $key)))] = $value;
         }
 
+        return $normalized;
+    }
+
+    private function toData($row): array
+    {
+        $normalized = $this->normalizeKeys($row);
+
         return [
             'kode' => $this->clean($normalized['kode'] ?? null),
-            'nama_ruangan' => $this->clean($normalized['nama_ruangan'] ?? null),
             'gedung' => $this->clean($normalized['gedung'] ?? null),
             'tipe_ruangan' => $this->clean($normalized['tipe_ruangan'] ?? null),
             'kursi' => $this->clean($normalized['kursi'] ?? null),

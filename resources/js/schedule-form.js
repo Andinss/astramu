@@ -70,6 +70,8 @@ export const initScheduleForm = () => {
     const hiddenProdi = form.querySelector("#study_program_id");
     const semesterWarning = form.querySelector("#semester-warning");
     const roomHint = form.querySelector("#room-hint");
+    const studentInput = form.querySelector("#number_of_students");
+    const capacityWarning = form.querySelector("#student-capacity-warning");
 
     if (
         !periodSelect ||
@@ -88,6 +90,35 @@ export const initScheduleForm = () => {
         ? data.studyPrograms
         : [];
     const rooms = Array.isArray(data.rooms) ? data.rooms : [];
+
+    const selectedRoom = () =>
+        rooms.find((room) => String(room.id) === String(roomSelect.value)) || null;
+
+    /**
+     * Pastikan jumlah mahasiswa tidak melebihi kapasitas ruangan yang dipilih.
+     * Mengembalikan false bila tidak valid agar submit bisa dibatalkan.
+     */
+    const validateCapacity = () => {
+        if (!studentInput) return true;
+
+        const room = selectedRoom();
+        const students = Number(studentInput.value || 0);
+        const capacity = Number(room?.chair_total || 0);
+        const exceeds = Boolean(room) && students > capacity;
+        const message = exceeds
+            ? `Jumlah mahasiswa (${students}) melebihi kapasitas ruangan ${room.code} (${capacity} kursi).`
+            : "";
+
+        studentInput.classList.toggle("border-red-400", exceeds);
+        studentInput.setCustomValidity(message);
+
+        if (capacityWarning) {
+            capacityWarning.textContent = message;
+            capacityWarning.hidden = !exceeds;
+        }
+
+        return !exceeds;
+    };
 
     const prodiByName = new Map();
     studyPrograms.forEach((prodi) => {
@@ -198,7 +229,7 @@ export const initScheduleForm = () => {
             .filter((room) => room.building === building)
             .map((room) => ({
                 value: room.id,
-                text: `${room.code} | ${room.name}`,
+                text: `${room.code} | (${room.chair_total ?? 0} kursi)`,
             }));
 
         const selected = options.some((option) => option.value === current)
@@ -220,6 +251,8 @@ export const initScheduleForm = () => {
                 ? `${options.length} ruangan tersedia untuk gedung ini.`
                 : "Pilih gedung terlebih dahulu untuk melihat daftar ruangan.";
         }
+
+        validateCapacity();
     };
 
     // Inisialisasi dari pilihan yang sudah dirender server.
@@ -248,7 +281,17 @@ export const initScheduleForm = () => {
 
     buildingSelect.addEventListener("change", rebuildRooms);
 
+    roomSelect.addEventListener("change", validateCapacity);
+    studentInput?.addEventListener("input", validateCapacity);
+
     form.addEventListener("submit", (event) => {
+        if (!validateCapacity()) {
+            event.preventDefault();
+            studentInput?.reportValidity();
+            studentInput?.focus();
+            return;
+        }
+
         if (prodiSelect.value && !hiddenProdi.value) {
             event.preventDefault();
             setWarning("Pilih semester yang sesuai sebelum menyimpan jadwal.");

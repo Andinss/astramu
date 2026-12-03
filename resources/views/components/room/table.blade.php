@@ -1,11 +1,11 @@
-<table data-table data-search-placeholder="Cari kode ruangan atau nama gedung..."
+<table data-table data-search-placeholder="Cari kode ruangan atau tipe ruangan..."
         data-label="data ruangan" data-total-label="Ruangan" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">CODE</th>
-                <th class="py-3.5 px-5">NAMA RUANGAN</th>
-                <th class="py-3.5 px-5">UNIT PENGELOLA</th>
+                <th class="py-3.5 px-5">TIPE RUANGAN</th>
+
                 <th class="py-3.5 px-5">INVENTARIS</th>
                 <th class="py-3.5 px-5">KURSI</th>
                 <th class="py-3.5 px-5">UKURAN</th>
@@ -22,15 +22,10 @@
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
-                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->name }}</span>
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->type_label }}</span>
                         </div>
                     </td>
-                    <td class="py-3.5 px-5 whitespace-nowrap">
-                        <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
-                            {{ $room->user?->unit?->name ?? '-' }}
-                        </span>
-                    </td>
+
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
                             class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">

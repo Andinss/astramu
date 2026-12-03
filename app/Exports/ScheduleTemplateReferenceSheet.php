@@ -38,7 +38,7 @@ class ScheduleTemplateReferenceSheet implements FromArray, ShouldAutoSize, WithH
         }
 
         foreach ($this->rooms as $room) {
-            $rows[] = ['Ruangan', $room->code, $room->name];
+            $rows[] = ['Ruangan', $room->code, $room->chair_total.' kursi'];
         }
 
         foreach (Schedule::DAYS as $day) {
@@ -47,8 +47,8 @@ class ScheduleTemplateReferenceSheet implements FromArray, ShouldAutoSize, WithH
 
         $rows[] = [
             'Format file',
-            'KODE, TAHUN_AJARAN, PROGRAM_STUDI, RUANGAN, MATA_KULIAH, DOSEN, HARI, JAM_MULAI(H:i), JAM_SELESAI(H:i)',
-            'Isi KODE kosong agar sistem generate otomatis; JAM_MULAI/JAM_SELESAI gunakan format 08:00–09:40.',
+            'KODE, TAHUN_AJARAN, PROGRAM_STUDI, RUANGAN, MATA_KULIAH, DOSEN, HARI, JAM_MULAI(H:i), JAM_SELESAI(H:i), JUMLAH_MAHASISWA',
+            'Isi KODE kosong agar sistem generate otomatis; JAM_MULAI/JAM_SELESAI gunakan format 08:00–09:40; JUMLAH_MAHASISWA tidak boleh melebihi kapasitas (kursi) ruangan.',
         ];
 
         return $rows;
