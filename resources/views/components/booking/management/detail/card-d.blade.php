@@ -8,36 +8,7 @@
                     <i class="ri-shield-check-line text-blue-600"></i>
                 </div>
 
-                @if ($booking->status === 'pending')
-                    <form action="{{ route('booking.approve', $booking) }}" method="POST" class="flex flex-col gap-3">
-                        @csrf
-                        @method('PUT')
-
-                        <div>
-                            <label class="block text-[12px] font-semibold text-slate-700 mb-1.5" for="rejectReason">
-                                Alasan Penolakan <span class="text-slate-400 font-normal">(wajib diisi saat menolak)</span>
-                            </label>
-                            <textarea
-                                class="w-full min-h-[80px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
-                                id="rejectReason" name="reject_reason" maxlength="500" placeholder="Tambahkan alasan untuk pemohon...">{{ old('reject_reason') }}</textarea>
-                            @error('reject_reason')
-                                <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <button type="submit" name="status" value="approved"
-                            class="w-full h-10 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
-                            <i class="ri-check-line text-[18px]"></i>
-                            <span>Setujui Pengajuan</span>
-                        </button>
-
-                        <button type="submit" name="status" value="rejected"
-                            class="w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
-                            <i class="ri-close-line text-[18px]"></i>
-                            <span>Tolak Pengajuan</span>
-                        </button>
-                    </form>
-                @else
+                @if ($booking->status !== 'pending')
                     @php
                         $status = strtolower($booking->status);
 
@@ -56,7 +27,7 @@
                                 'icon' => 'ri-checkbox-circle-line',
                                 'title' => 'Disetujui',
                                 'message' =>
-                                    'Serah terima dicatat per baris. Setelah bukti pengembalian diperiksa, tandai peminjaman selesai.',
+                                    'Menunggu bukti pengembalian dari peminjam. Setelah semua bukti diperiksa, tandai peminjaman selesai.',
                             ],
                             'completed' => [
                                 'icon' => 'ri-check-double-line',
@@ -91,6 +62,41 @@
                     </div>
                 @endif
 
+                @if ($booking->status !== 'completed')
+                    <form action="{{ route('booking.approve', $booking) }}" method="POST"
+                        class="flex flex-col gap-3 {{ $booking->status !== 'pending' ? 'mt-4 pt-4 border-t border-slate-100' : '' }}">
+                        @csrf
+                        @method('PUT')
+
+                        <div>
+                            <label class="block text-[12px] font-semibold text-slate-700 mb-1.5" for="rejectReason">
+                                {{ $booking->status === 'pending' ? 'Alasan Penolakan' : 'Catatan / Alasan Penolakan' }}
+                                <span class="text-slate-400 font-normal">(wajib diisi saat menolak)</span>
+                            </label>
+                            <textarea
+                                class="w-full min-h-[80px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('reject_reason') field-invalid @enderror"
+                                id="rejectReason" name="reject_reason" maxlength="500" placeholder="Tambahkan alasan untuk pemohon...">{{ old('reject_reason', $booking->reject_reason) }}</textarea>
+                            @error('reject_reason')
+                                <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                            @enderror
+                        </div>
+
+                        @if ($booking->status !== 'approved')
+                            <button type="submit" name="status" value="approved"
+                                class="w-full h-10 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors">
+                                <i class="ri-check-line text-[18px]"></i>
+                                <span>Setujui Pengajuan</span>
+                            </button>
+                        @endif
+
+                        <button type="submit" name="status" value="rejected"
+                            class="w-full h-10 rounded-xl bg-red-500 text-white hover:bg-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <i class="ri-close-line text-[18px]"></i>
+                            <span>Tolak Pengajuan</span>
+                        </button>
+                    </form>
+                @endif
+
                 @if ($booking->status === 'approved')
                     @php
                         $totalDetails = $booking->rooms()->count() + $booking->items()->count();
@@ -104,12 +110,11 @@
 
                     <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-3">
                         <p class="text-[11px] text-slate-500 leading-relaxed">
-                            Periksa foto bukti pengembalian pada card "Serah Terima &amp; Pengembalian", lalu tandai
-                            selesai.
+                            Periksa foto bukti pengembalian pada card "Pengembalian", lalu tandai selesai.
                         </p>
 
                         @unless ($allProofsReady)
-                            <div class="text-[11px] text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                            <div class="text-[11px] text-white bg-yellow-500 rounded-lg px-3 py-2">
                                 Masih ada {{ max(0, $totalDetails - $proofCount) }} baris yang belum memiliki bukti
                                 pengembalian.
                             </div>
@@ -120,7 +125,7 @@
                             @csrf
                             @method('PUT')
 
-                            <label class="flex items-start gap-2 text-[12px] text-slate-700 cursor-pointer">
+                            <label class="flex items-start gap-2 text-[12px] text-slate-700 cursor-pointer @error('verified') field-invalid-group @enderror">
                                 <input type="checkbox" name="verified" value="1"
                                     class="mt-0.5 accent-emerald-600 w-4 h-4" required>
                                 <span>Saya sudah memeriksa bukti pengembalian dan menyatakan peminjaman selesai.</span>
@@ -139,16 +144,15 @@
                 @endif
             </div>
 
-            <!-- Card: Serah Terima & Pengembalian (upload foto + bukti gambar) -->
+            <!-- Card: Pengembalian (bukti gambar dari peminjam) -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="pb-3 border-b border-slate-100 mb-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-slate-900">Serah Terima &amp; Pengembalian</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Pengembalian</h3>
                         <i class="ri-camera-line text-blue-600"></i>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                        Catat serah terima per tanggal peminjaman. Bukti pengembalian diunggah oleh peminjam lewat halaman
-                        "Peminjaman Saya".
+                        Bukti pengembalian diunggah oleh peminjam lewat halaman "Peminjaman Saya", per tanggal.
                     </p>
                 </div>
 
@@ -178,15 +182,15 @@
                         ->groupBy('date'); // Urutkan berdasarkan tanggal dan kelompokkan
 
                     $hasEvidence =
-                        $booking->rooms->contains(fn($d) => $d->handover_image || $d->return_image) ||
-                        $booking->items->contains(fn($d) => $d->handover_image || $d->return_image);
+                        $booking->rooms->contains(fn($d) => $d->return_image) ||
+                        $booking->items->contains(fn($d) => $d->return_image);
                 @endphp
 
                 @if ($booking->status !== 'approved' && !$hasEvidence)
                     <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start gap-3">
                         <i class="ri-information-line text-slate-500 mt-0.5"></i>
                         <div class="text-[12px] text-slate-600 leading-relaxed">
-                            Serah terima dapat dicatat setelah pengajuan disetujui.
+                            Pengembalian dapat diunggah setelah pengajuan disetujui.
                         </div>
                     </div>
                 @else
@@ -212,12 +216,12 @@
                                     <div class="flex items-center gap-2">
                                         @if ($allCompleted)
                                             <span data-group-badge
-                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500 text-white">
                                                 Selesai
                                             </span>
                                         @else
                                             <span data-group-badge
-                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-500 text-white">
                                                 Belum Selesai
                                             </span>
                                         @endif
@@ -232,7 +236,7 @@
                                             $row = $detail['model'];
                                             $isRoom = $detail['type'] === 'room';
                                         @endphp
-                                        @include('bookings.management.partials.handover-detail', [
+                                        @include('bookings.management.partials.return-detail', [
                                             'row' => $row,
                                             'isRoom' => $isRoom,
                                             'label' => $detail['label'],

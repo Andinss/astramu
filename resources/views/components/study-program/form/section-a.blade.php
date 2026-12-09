@@ -16,8 +16,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                        id="namaProdi" name="name" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                        id="namaProdi" name="name" type="text" required minlength="2" maxlength="150"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Teknik Informatika"
                         value="{{ old('name', $formStudyProgram?->name) }}">
                     <i class="ri-graduation-cap-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -34,8 +35,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
-                        id="kodeProdi" name="code" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') field-invalid @enderror"
+                        id="kodeProdi" name="code" type="text" required minlength="2" maxlength="50"
+                        pattern="[A-Za-z0-9._/-]{2,50}"
                         placeholder="Contoh: TI-01"
                         value="{{ old('code', $formStudyProgram?->code) }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -52,7 +54,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester') field-invalid @enderror"
                         id="semester" name="semester" required>
                         <option value="" disabled @selected(!old('semester', $formStudyProgram?->semester))>Pilih Semester</option>
                         @for ($i = 1; $i <= 8; $i++)
@@ -76,7 +78,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') field-invalid @enderror"
                         id="unitId" name="unit_id" required>
                         <option value="" disabled @selected(!old('unit_id', $formStudyProgram?->unit_id))>Pilih Unit</option>
                         @foreach ($units as $unit)
@@ -99,7 +101,7 @@
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
                     Status Program Studi <span class="text-red-600">*</span>
                 </label>
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                <div class="grid grid-cols-2 gap-2.5 pt-0.5 @error('is_active') field-invalid-group @enderror">
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == '1' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="1"

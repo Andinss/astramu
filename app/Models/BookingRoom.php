@@ -21,9 +21,6 @@ class BookingRoom extends Model
         'time_start',
         'time_end',
         'notes',
-        'handed_by',
-        'handed_at',
-        'handover_image',
         'returned_at',
         'returned_by',
         'return_image',
@@ -31,7 +28,6 @@ class BookingRoom extends Model
 
     protected $casts = [
         'date'      => 'date',
-        'handed_at' => 'datetime',
         'returned_at' => 'datetime',
     ];
 
@@ -43,14 +39,6 @@ class BookingRoom extends Model
     public function room()
     {
         return $this->belongsTo(Room::class);
-    }
-
-    /**
-     * Apakah baris ini sudah diserahkan ke peminjam?
-     */
-    public function isHandedOver(): bool
-    {
-        return $this->handed_at !== null;
     }
 
     /**

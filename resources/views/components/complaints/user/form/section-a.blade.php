@@ -15,7 +15,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') field-invalid @enderror"
                         id="code" name="code" type="text" readonly placeholder="Otomatis dibuat oleh sistem"
                         value="{{ old('code', $formComplaint?->code ?? ($generatedCode ?? '')) }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -32,7 +32,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') field-invalid @enderror"
                         id="unitName" type="text" disabled
                         value="{{ $formComplaint?->unit?->name ?? (auth()->user()?->unit?->name ?? '-') }}">
                     <i
@@ -55,7 +55,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') field-invalid @enderror"
                         id="roomId" name="room_id" required>
                         <option value="" disabled @selected(!old('room_id', $formComplaint?->room_id))>Pilih Ruangan</option>
                         @foreach ($rooms as $room)
@@ -79,8 +79,8 @@
                     Pesan Pengaduan <span class="text-red-600">*</span>
                 </label>
                 <textarea
-                    class="w-full min-h-[120px] px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('message_user') border-red-400 @enderror"
-                    id="messageUser" name="message_user" required
+                    class="w-full min-h-[120px] px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('message_user') field-invalid @enderror"
+                    id="messageUser" name="message_user" required minlength="5" maxlength="1000"
                     placeholder="Jelaskan secara detail kerusakan atau masalah sarana prasarana yang Anda temui...">{{ old('message_user', $formComplaint?->message_user) }}</textarea>
                 @error('message_user')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
@@ -113,9 +113,9 @@
 
                     <!-- Dropzone -->
                     <label
-                        class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_complaint') border-red-400 @enderror"
+                        class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_complaint') field-invalid @enderror"
                         data-image-dropzone>
-                        <input accept="image/*" class="hidden" id="imageComplaint" name="image_complaint" type="file"
+                        <input accept="image/png,image/jpeg,image/webp" class="hidden" id="imageComplaint" name="image_complaint" type="file"
                             data-image-input />
                         <i
                             class="ri-upload-cloud-2-line text-[32px] text-slate-500 group-hover:text-blue-700 transition-colors mb-1.5"></i>

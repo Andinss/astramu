@@ -195,7 +195,7 @@
                                 </label>
                                 <div class="relative">
                                     <input
-                                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
+                                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') field-invalid @enderror"
                                         id="quantity" name="quantity" type="number" min="1" max="{{ $supply->availableStock() }}" required
                                         placeholder="Masukkan jumlah"
                                         value="{{ old('quantity') }}">

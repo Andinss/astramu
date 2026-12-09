@@ -45,16 +45,13 @@
                                 <i class="ri-edit-line text-[18px]"></i>
                             </a>
 
-                            <form action="{{ route('unit.destroy', $unit) }}" method="POST">
-                                @csrf
-                                <input type="hidden" name="_method" value="DELETE">
-                                <button
-                                    class="btn-confirm-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                    title="Hapus" type="submit"
-                                    data-confirm-message="Hapus Data Unit Dan Relasinya?">
-                                    <i class="ri-delete-bin-line text-[18px]"></i>
-                                </button>
-                            </form>
+                            <button
+                                class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Hapus" type="button"
+                                data-url="{{ route('unit.destroy', $unit) }}"
+                                data-confirm-message="Hapus Data Unit Dan Relasinya?">
+                                <i class="ri-delete-bin-line text-[18px]"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

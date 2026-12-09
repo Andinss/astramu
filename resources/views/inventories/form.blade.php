@@ -40,6 +40,15 @@
     if ($currentUnit && !array_key_exists($currentUnit, $unitOptions)) {
         $unitOptions[$currentUnit] = $currentUnit;
     }
+
+    $useLifeOptions = \App\Models\Inventory::USE_LIFE_OPTIONS;
+    $currentUseLife = old('use_life_months', $formInventory?->use_life_months ?? 48);
+
+    $priceValue = old('price', $formInventory ? number_format((float) $formInventory->price, 0, '', '.') : '');
+    $otherExpensesValue = old('other_expenses', $formInventory ? number_format((float) $formInventory->other_expenses, 0, '', '.') : '');
+
+    $acquisitionPreview = (int) preg_replace('/\D/', '', (string) $priceValue)
+        + (int) preg_replace('/\D/', '', (string) $otherExpensesValue);
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -92,6 +101,28 @@
                 input.value = input.value.replace(/\./g, '');
             });
         });
+
+        // Harga perolehan = harga beli + biaya lain-lain (preview saja;
+        // server tetap menghitung ulang saat disimpan).
+        const acquisitionPreview = document.getElementById('acquisition-cost-preview');
+        const priceInput = document.getElementById('price');
+        const otherExpensesInput = document.getElementById('other_expenses');
+
+        if (acquisitionPreview && priceInput) {
+            const digitsOf = (value) => (value || '').replace(/[^0-9]/g, '');
+            const updateAcquisitionPreview = () => {
+                const total = (parseInt(digitsOf(priceInput.value), 10) || 0)
+                    + (parseInt(digitsOf(otherExpensesInput?.value ?? ''), 10) || 0);
+                acquisitionPreview.textContent = new Intl.NumberFormat('id-ID').format(total);
+            };
+
+            ['input', 'keyup'].forEach((eventName) => {
+                priceInput.addEventListener(eventName, updateAcquisitionPreview);
+                otherExpensesInput?.addEventListener(eventName, updateAcquisitionPreview);
+            });
+
+            updateAcquisitionPreview();
+        }
 
         const conditionRadios = document.querySelectorAll('input[name="condition"]');
 

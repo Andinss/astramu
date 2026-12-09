@@ -1,8 +1,8 @@
 import "./bootstrap";
+import "./form-validation";
 import "./data-table";
 import "./modal";
 import "./schedule-calendar";
-import "./booking-evidence";
 import { initScheduleForm } from "./schedule-form";
 import { initInventoryForm } from "./inventory-form";
 import Splide from "@splidejs/splide";
@@ -146,6 +146,101 @@ if (notifButton && notifMenu) {
             closeNotif();
         }
     });
+
+    /* ------------------------------------------------------------------
+       Notifikasi real-time via Laravel Reverb.
+       Channel private per user: App.Models.User.{id}
+    ------------------------------------------------------------------ */
+    const notifBadge = document.getElementById("notif-badge");
+    const notifCount = document.getElementById("notif-count");
+    const notifReadAllForm = document.getElementById("notif-read-all-form");
+    const notifList = document.getElementById("notif-list");
+    const notifEmpty = document.getElementById("notif-empty");
+    const notifUserId = notifMenu.dataset.userId;
+    const notifReadUrlTemplate = notifMenu.dataset.readUrlTemplate;
+
+    const syncNotifCount = (count) => {
+        const normalized = Math.max(0, Number(count) || 0);
+
+        if (notifCount) {
+            notifCount.textContent = String(normalized);
+            notifCount.classList.toggle("hidden", normalized === 0);
+        }
+
+        if (notifBadge) {
+            notifBadge.classList.toggle("hidden", normalized === 0);
+        }
+
+        if (notifReadAllForm) {
+            notifReadAllForm.classList.toggle("hidden", normalized === 0);
+        }
+    };
+
+    const currentNotifCount = () => Number(notifCount?.textContent ?? 0) || 0;
+
+    const buildRealtimeNotif = (payload) => {
+        const data = payload?.data ?? payload ?? {};
+        const link = document.createElement("a");
+        link.className =
+            "flex items-start gap-3 px-4 py-3 hover:bg-slate-50 transition-colors relative notif-realtime-item";
+
+        const notificationId = payload?.id ?? data.id;
+        const readUrlTemplate = notifReadUrlTemplate || "";
+        link.href = notificationId && readUrlTemplate
+            ? readUrlTemplate.replace("__ID__", encodeURIComponent(notificationId))
+            : (data.url || "#");
+
+        const iconWrap = document.createElement("span");
+        iconWrap.className =
+            "w-9 h-9 rounded-lg border flex items-center justify-center shrink-0 " +
+            (data.icon_bg || "bg-slate-100 text-slate-600 border-slate-200");
+
+        const icon = document.createElement("i");
+        icon.className = (data.icon || "ri-notification-3-line") + " text-[18px]";
+        iconWrap.appendChild(icon);
+
+        const body = document.createElement("div");
+        body.className = "flex flex-col min-w-0 flex-1";
+
+        const title = document.createElement("span");
+        title.className = "text-[13px] font-semibold text-slate-900 leading-snug";
+        title.textContent = data.title || "Notifikasi";
+
+        const message = document.createElement("span");
+        message.className = "text-[11px] text-slate-500 leading-snug mt-0.5";
+        message.textContent = data.message || "-";
+
+        const time = document.createElement("span");
+        time.className = "text-[10px] text-slate-400 mt-1";
+        time.textContent = "Baru saja";
+
+        body.append(title, message, time);
+
+        const dot = document.createElement("span");
+        dot.className = "w-2 h-2 rounded-full bg-blue-600 shrink-0 mt-1.5";
+
+        link.append(iconWrap, body, dot);
+
+        return link;
+    };
+
+    if (window.Echo && notifUserId && notifList) {
+        window.Echo.private(`App.Models.User.${notifUserId}`).notification((payload) => {
+            notifList.prepend(buildRealtimeNotif(payload));
+
+            if (notifEmpty) {
+                notifEmpty.classList.add("hidden");
+            }
+
+            syncNotifCount(currentNotifCount() + 1);
+
+            // Dropdown topbar cukup menampilkan 5 notifikasi terbaru.
+            const items = notifList.querySelectorAll("a");
+            if (items.length > 5) {
+                items[items.length - 1].remove();
+            }
+        });
+    }
 }
 
 /* ------------------------------------------------------------------
@@ -676,6 +771,92 @@ const confirmToast = (options = {}) => {
 // Tersedia global supaya bisa dipanggil langsung dari view mana pun.
 window.confirmToast = confirmToast;
 
+/* ------------------------------------------------------------------
+   Ringkasan halaman (kartu statistik) tanpa reload
+   Setelah aksi hapus AJAX sukses, ambil ulang halaman yang sama lalu
+   tukar HANYA blok yang ditandai `data-summary-cards`. Dengan begitu
+   angka kartu (total, aktif, pending, dll.) ikut berubah tanpa
+   me-reload seluruh halaman.
+------------------------------------------------------------------ */
+const SUMMARY_SELECTOR = "[data-summary-cards]";
+
+const refreshSummaryCards = async () => {
+    const containers = Array.from(document.querySelectorAll(SUMMARY_SELECTOR));
+
+    if (!containers.length) return;
+
+    try {
+        const response = await fetch(window.location.href, {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { Accept: "text/html" },
+        });
+
+        if (!response.ok) return;
+
+        const html = await response.text();
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        const freshContainers = Array.from(
+            doc.querySelectorAll(SUMMARY_SELECTOR),
+        );
+
+        containers.forEach((element, index) => {
+            const fresh = freshContainers[index];
+
+            if (fresh) {
+                element.replaceWith(document.importNode(fresh, true));
+            }
+        });
+    } catch (error) {
+        // Diamkan saja — kartu lama tetap tampil bila gagal.
+    }
+};
+
+/* ------------------------------------------------------------------
+   Toast setelah redirect
+   Untuk hapus di halaman detail yang harus kembali ke daftar, pesan
+   sukses dititipkan ke sessionStorage lalu ditampilkan di halaman
+   tujuan.
+------------------------------------------------------------------ */
+const QUEUED_TOAST_KEY = "astramu:queued-toast";
+
+const queueToast = (type, title, message) => {
+    try {
+        sessionStorage.setItem(
+            QUEUED_TOAST_KEY,
+            JSON.stringify({ type, title, message }),
+        );
+    } catch (error) {
+        // sessionStorage tidak tersedia — abaikan.
+    }
+};
+
+const flushQueuedToast = () => {
+    try {
+        const raw = sessionStorage.getItem(QUEUED_TOAST_KEY);
+
+        if (!raw) return;
+
+        sessionStorage.removeItem(QUEUED_TOAST_KEY);
+
+        const payload = JSON.parse(raw);
+        const show =
+            window.toastMagic?.[payload?.type] || window.toastMagic?.success;
+
+        if (payload?.message && show) {
+            show(payload.title || "Berhasil", payload.message);
+        }
+    } catch (error) {
+        // Payload rusak — abaikan.
+    }
+};
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", flushQueuedToast);
+} else {
+    flushQueuedToast();
+}
+
 // Pertahankan handler btn-confirm-delete (delegasi ke confirmToast).
 const showConfirmToast = (message, onConfirm) => {
     confirmToast({
@@ -820,20 +1001,46 @@ document.addEventListener(
                         _method: "DELETE",
                     });
 
-                    if (window.toastMagic) {
-                        const heading = data.title || "Berhasil";
-                        const description =
-                            data.message || "Data berhasil dihapus.";
-                        window.toastMagic.success(heading, description);
-                    }
+                    const heading = data?.title || "Berhasil";
+                    const description =
+                        data?.message || "Data berhasil dihapus.";
 
                     const removeSelector =
                         trigger.getAttribute("data-remove") || "tr";
                     const row = trigger.closest(removeSelector);
 
                     if (row) {
+                        const table = row.closest("table[data-table]");
+
                         row.remove();
+
+                        // Beri tahu data-table.js supaya total & pagination
+                        // ikut menghitung ulang tanpa reload.
+                        if (table) {
+                            table.dispatchEvent(
+                                new CustomEvent("data-table:row-removed", {
+                                    detail: { row },
+                                }),
+                            );
+                        }
                     }
+
+                    // Halaman detail: tampilkan pesan setelah pindah ke daftar.
+                    const redirect = trigger.getAttribute("data-redirect");
+
+                    if (redirect) {
+                        queueToast("success", heading, description);
+                        window.location.href = redirect;
+
+                        return;
+                    }
+
+                    if (window.toastMagic) {
+                        window.toastMagic.success(heading, description);
+                    }
+
+                    // Kartu statistik di atas tabel ikut berubah tanpa reload.
+                    refreshSummaryCards();
                 } catch (error) {
                     if (window.toastMagic) {
                         const data = error.response?.data;

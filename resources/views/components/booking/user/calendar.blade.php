@@ -48,7 +48,7 @@
                     <span data-summary="unit-line" hidden>&middot;
                         <span data-summary="unit">Semua Unit</span></span>
                     <span data-summary="count">&middot; {{ $schedules->count() }} jadwal</span>
-                    <span data-summary="stats">&middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
+                    <span data-summary="stats" data-summary-cards="booking-user-calendar-stats">&middot; {{ $stats['approved'] }} disetujui &middot; {{ $stats['pending'] }} menunggu persetujuan
                         &middot; {{ $stats['completed'] }} selesai</span>
                 </span>
             </div>

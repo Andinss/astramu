@@ -27,6 +27,10 @@ return new class extends Migration
             $table->enum('condition', ['baik', 'diperbaiki', 'rusak'])->default('baik');
             $table->date('acquired_at')->nullable();
             $table->decimal('price', 15, 2)->unsigned()->default(0);
+            $table->decimal('other_expenses', 15, 2)->unsigned()->default(0);
+            $table->decimal('acquisition_cost', 15, 2)->unsigned()->default(0);
+            $table->decimal('book_value', 15, 2)->default(0);
+            $table->enum('use_life_months', ['48','60','240'])->default('48');
             $table->string('image_inventory')->nullable();
             $table->timestamps();
         });

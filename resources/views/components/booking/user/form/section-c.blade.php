@@ -19,11 +19,11 @@
             </label>
             <div class="relative">
                 <select id="roomId" name="room_id" data-slim-search
-                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('room_id') border-red-400 @enderror">
+                    class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('room_id') field-invalid @enderror">
                     <option value="" disabled @selected(!$selectedRoomId)>Pilih Ruangan</option>
                     @forelse ($rooms as $room)
                         <option value="{{ $room->id }}" @selected($selectedRoomId == $room->id)>
-                            {{ $room->code }} — {{ $room->type_label }} ({{ $room->chair_total }} kursi)
+                            {{ $room->code }} | ({{ $room->chair_total }} kursi)
                         </option>
                     @empty
                         <option value="" disabled>Belum ada data ruangan</option>

@@ -4,6 +4,7 @@ namespace App\Imports;
 
 use App\Imports\Concerns\PreviewsImportRows;
 use App\Models\Room;
+use App\Support\Validation\FieldRules;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
@@ -62,7 +63,8 @@ class RoomsImport implements ToCollection, WithHeadingRow
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             } catch (Throwable $e) {
-                $message = $e->getMessage();
+                report($e);
+                $message = 'Data tidak dapat diproses. Periksa format dan isi baris.';
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             }
@@ -92,15 +94,24 @@ class RoomsImport implements ToCollection, WithHeadingRow
         ];
 
         $validator = Validator::make($data, [
-            'kode' => ['nullable', 'string', 'max:255'],
-            'gedung' => ['required', 'in:A,B'],
-            'tipe_ruangan' => ['required', 'in:1,R,3,4'],
-            'kursi' => ['required', 'integer', 'min:0'],
-            'panjang' => ['nullable', 'numeric', 'min:0'],
-            'lebar' => ['nullable', 'numeric', 'min:0'],
-            'tinggi' => ['nullable', 'numeric', 'min:0'],
-            'status' => ['required', 'in:Aktif,Nonaktif'],
-        ], $messages);
+            'kode' => FieldRules::code('rooms', 'code', null, 50, false),
+            'gedung' => FieldRules::enum(['A', 'B']),
+            'tipe_ruangan' => FieldRules::enum(['1', 'R', '3', '4']),
+            'kursi' => FieldRules::number(0, 10000),
+            'panjang' => FieldRules::number(0, 10000, false, false),
+            'lebar' => FieldRules::number(0, 10000, false, false),
+            'tinggi' => FieldRules::number(0, 10000, false, false),
+            'status' => FieldRules::enum(['Aktif', 'Nonaktif']),
+        ], $messages, [
+            'kode' => 'kode ruangan',
+            'gedung' => 'gedung',
+            'tipe_ruangan' => 'tipe ruangan',
+            'kursi' => 'jumlah kursi',
+            'panjang' => 'panjang',
+            'lebar' => 'lebar',
+            'tinggi' => 'tinggi',
+            'status' => 'status',
+        ]);
 
         if ($validator->fails()) {
             throw new ValidationException($validator);

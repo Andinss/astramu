@@ -8,7 +8,7 @@
             <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="booking-mode-group">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 @error('booking_mode') field-invalid-group @enderror" id="booking-mode-group">
             <!-- Ruangan Saja -->
             <label
                 class="booking-mode-card relative flex flex-col items-center justify-center gap-1.5 h-24 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $bookingMode == 'room' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">

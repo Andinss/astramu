@@ -9,8 +9,8 @@
         </div>
 
         <div class="relative">
-            <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('reference_url') border-red-400 @enderror"
-                id="referenceUrl" name="reference_url" type="url"
+            <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('reference_url') field-invalid @enderror"
+                id="referenceUrl" name="reference_url" type="url" maxlength="500"
                 placeholder="https://contoh.com/produk/barang"
                 value="{{ old('reference_url', $formRequest?->reference_url) }}">
             <i class="ri-global-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>

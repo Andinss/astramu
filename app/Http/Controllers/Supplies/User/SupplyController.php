@@ -5,6 +5,9 @@ namespace App\Http\Controllers\Supplies\User;
 use App\Http\Controllers\Controller;
 use App\Models\Supplie;
 use App\Models\SupplyRequest;
+use App\Notifications\SupplyRequestSubmitted;
+use App\Services\NotificationService;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +42,7 @@ class SupplyController extends Controller
     {
         try {
             $rules = [
-                'quantity' => 'required|integer|min:1',
+                'quantity' => FieldRules::number(1, 100000),
             ];
 
             $validatedData = $request->validate($rules);
@@ -60,7 +63,7 @@ class SupplyController extends Controller
             $priceAtRequest = (float) $supply->price;
             $totalPrice = $priceAtRequest * $requestedQty;
 
-            SupplyRequest::create([
+            $supplyRequest = SupplyRequest::create([
                 'user_id' => $request->user()->id,
                 'supply_id' => $supply->id,
                 'code' => SupplyRequest::generateCode(),
@@ -71,16 +74,29 @@ class SupplyController extends Controller
                 'status' => 'Pending',
             ]);
 
+            NotificationService::notifyByPermissions(['supplies.edit'], new SupplyRequestSubmitted([
+                'category' => 'supply_request',
+                'title' => 'Permintaan persediaan baru',
+                'message' => ($request->user()->name ?? 'Pengguna').' meminta '.$requestedQty.' '.$supply->unit.' "'.$supply->name.'" ('.$supplyRequest->code.').',
+                'url' => route('supply-request.show', $supplyRequest),
+                'reference_code' => $supplyRequest->code,
+                'status' => $supplyRequest->statusLabel(),
+                'actor_name' => $request->user()->name,
+                'icon' => 'ri-archive-2-line',
+                'icon_bg' => 'bg-orange-50 text-orange-700 border-orange-200',
+            ]), $request->user()->id);
+
             ToastMagic::success('Berhasil', 'Permintaan "' . $supply->name . '" berhasil diajukan.');
 
     return redirect()->route('data-my-supply-request');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal mengajukan permintaan! ' . $e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal mengajukan permintaan. Coba lagi.');
 
             return back()->withInput();
         }

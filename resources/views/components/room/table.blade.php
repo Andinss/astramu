@@ -4,8 +4,6 @@
         <thead>
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">CODE</th>
-                <th class="py-3.5 px-5">TIPE RUANGAN</th>
-
                 <th class="py-3.5 px-5">INVENTARIS</th>
                 <th class="py-3.5 px-5">KURSI</th>
                 <th class="py-3.5 px-5">UKURAN</th>
@@ -19,11 +17,6 @@
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
                             class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $room->code }}</span>
-                    </td>
-                    <td class="py-3.5 px-5">
-                        <div class="flex flex-col">
-                            <span class="font-semibold text-slate-900 leading-snug">{{ $room->type_label }}</span>
-                        </div>
                     </td>
 
                     <td class="py-3.5 px-5 whitespace-nowrap">

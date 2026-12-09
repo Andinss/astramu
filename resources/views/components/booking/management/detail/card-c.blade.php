@@ -42,15 +42,10 @@
                                                     class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                     Barang Sudah Dikembalikan
                                                 </span>
-                                            @elseif ($bookingItem->isHandedOver())
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                                   Barang Diserahkan
-                                                </span>
                                             @else
                                                 <span
                                                     class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                    Barang Belum Diserahkan
+                                                    Barang Belum Dikembalikan
                                                 </span>
                                             @endif
                                         </td>
@@ -60,13 +55,8 @@
                                                     class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700">
                                                     <i class="ri-checkbox-circle-line text-sm"></i>Pengembalian tersimpan
                                                 </span>
-                                            @elseif ($bookingItem->handover_image)
-                                                <span
-                                                    class="inline-flex items-center gap-1.5 text-xs font-medium text-blue-700">
-                                                    <i class="ri-image-line text-sm"></i>Bukti serah terima tersimpan
-                                                </span>
                                             @else
-                                                <span class="text-xs text-slate-400">Belum ada bukti serah terima</span>
+                                                <span class="text-xs text-slate-400">Belum ada bukti pengembalian</span>
                                             @endif
                                         </td>
                                     </tr>

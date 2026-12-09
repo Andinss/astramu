@@ -22,9 +22,6 @@ class BookingInventory extends Model
         'time_end',
         'notes',
         'quantity',
-        'handed_by',
-        'handed_at',
-        'handover_image',
         'returned_at',
         'returned_by',
         'return_image',
@@ -32,7 +29,6 @@ class BookingInventory extends Model
 
     protected $casts = [
         'date'      => 'date',
-        'handed_at' => 'datetime',
         'returned_at' => 'datetime',
         'quantity'  => 'integer',
     ];
@@ -45,14 +41,6 @@ class BookingInventory extends Model
     public function inventory()
     {
         return $this->belongsTo(Inventory::class);
-    }
-
-    /**
-     * Apakah baris ini sudah diserahkan ke peminjam?
-     */
-    public function isHandedOver(): bool
-    {
-        return $this->handed_at !== null;
     }
 
     /**

@@ -2,10 +2,9 @@
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <h3 class="text-sm font-bold text-slate-900">Kode QR Inventaris</h3>
-                    <span class="text-xs text-slate-400 font-mono">{{ $inventory->code }}</span>
-                </div>
+                        </div>
                 <div class="p-5 flex flex-col items-center justify-center gap-4">
-                    {{-- Preview QR: tampil permanen setelah pernah digenerate --}}
+
                     <div class="relative w-40 h-40 bg-white rounded-xl border border-slate-200 p-2 flex items-center justify-center shadow-sm"
                         id="qr-container">
                         @if ($inventory->hasQrFile())

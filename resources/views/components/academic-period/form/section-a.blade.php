@@ -16,8 +16,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                        id="name" name="name" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                        id="name" name="name" type="text" required minlength="2" maxlength="100"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Ganjil 2024/2025"
                         value="{{ old('name', $formAcademicPeriod?->name) }}">
                     <i class="ri-bookmark-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -34,7 +35,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('academic_year') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('academic_year') field-invalid @enderror"
                         id="academicYear" name="academic_year" type="number" min="2000" max="2100" required
                         placeholder="Contoh: 2025"
                         value="{{ old('academic_year', $formAcademicPeriod?->academic_year) }}">
@@ -52,7 +53,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester_type') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('semester_type') field-invalid @enderror"
                         id="semesterType" name="semester_type" required>
                         <option value="" disabled @selected(!old('semester_type', $formAcademicPeriod?->semester_type))>Pilih Semester</option>
                         <option value="odd" @selected(old('semester_type', $formAcademicPeriod?->semester_type) === 'odd')>Ganjil (Odd)</option>
@@ -73,7 +74,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_date') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_date') field-invalid @enderror"
                         id="startDate" name="start_date" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('start_date', $formAcademicPeriod?->start_date?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -90,7 +91,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_date') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_date') field-invalid @enderror"
                         id="endDate" name="end_date" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('end_date', $formAcademicPeriod?->end_date?->format('Y-m-d')) }}">
                     <i class="ri-calendar-check-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -108,7 +109,7 @@
                 @php
                     $statusValue = old('is_active', $formAcademicPeriod?->is_active ?? true);
                 @endphp
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                <div class="grid grid-cols-2 gap-2.5 pt-0.5 @error('is_active') field-invalid-group @enderror">
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 1 ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="1"

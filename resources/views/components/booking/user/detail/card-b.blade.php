@@ -37,9 +37,8 @@
                                         <td class="py-3.5 px-5">
                                             <div class="flex flex-col">
                                                 <span
-                                                    class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name ?? '-' }}</span>
-                                                <span class="text-xs text-slate-500 font-normal">Kode:
-                                                    {{ $bookingRoom->room?->code ?? '-' }}</span>
+                                                    class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->code ?? '-' }}</span>
+
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
@@ -52,18 +51,13 @@
                                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                                             @if ($bookingRoom->isReturned())
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white">
                                                     Dikembalikan
-                                                </span>
-                                            @elseif ($bookingRoom->isHandedOver())
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                                    Diserahkan
                                                 </span>
                                             @else
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                    Belum Diserahkan
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500 text-white">
+                                                    Belum Dikembalikan
                                                 </span>
                                             @endif
                                         </td>
@@ -77,8 +71,10 @@
                                                     {{ $bookingRoom->returned_by ?? '-' }} &middot;
                                                     {{ $bookingRoom->returned_at?->format('d M Y, H:i') ?? '-' }}
                                                 </span>
-                                            @elseif ($bookingRoom->isHandedOver())
+                                            @elseif ($booking->status === 'approved' && $bookingRoom->date && $bookingRoom->date->copy()->startOfDay()->lessThanOrEqualTo(now()->startOfDay()))
                                                 <span class="text-[12px] text-amber-700">Menunggu unggah bukti</span>
+                                            @elseif ($booking->status === 'approved')
+                                                <span class="text-[12px] text-slate-500">Menunggu tanggal peminjaman</span>
                                             @else
                                                 <span class="text-xs text-slate-400">-</span>
                                             @endif

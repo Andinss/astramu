@@ -1,10 +1,10 @@
 <aside id="app-sidebar"
     class="fixed left-0 top-0 h-full w-64 bg-white border-r border-slate-200 z-[45] flex flex-col justify-between shadow-[1px_0_4px_rgba(0,0,0,0.02)]">
     <div class="flex flex-col min-h-0 flex-1">
-      
+
         <div class="h-16 px-5 flex items-center justify-between gap-2 border-b border-slate-100 shrink-0">
             <a class="flex items-center gap-3 min-w-0 h-full" href="{{ route('dashboard') }}">
-                <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-10" 
+                <img alt="ASTRA Universitas Ma'soem" class="h-10 w-auto object-contain shrink-0 ms-10"
                     src="{{ asset('logo/logo.png') }}">
             </a>
         </div>
@@ -47,7 +47,7 @@
                             ],
                             [
                                 'module' => 'supplies',
-                                'label' => 'Permintaan Persediaan',
+                                'label' => 'Permintaan',
                                 'icon' => 'ri-file-list-3-line',
                                 'route' => 'data-supply-request',
                                 'match' => ['data-supply-request', 'supply-request.show'],
@@ -195,12 +195,12 @@
                 // Filter item menu berdasarkan akses user
                 foreach ($menuGroups as $gKey => $group) {
                     if (!isset($group['items'])) continue;
-                    
+
                     $filteredItems = array_values(array_filter($group['items'], function(array $item) use ($authUser) {
                         if (!$authUser) return false;
                         return $authUser->hasModule($item['module']);
                     }));
-                    
+
                     $menuGroups[$gKey]['items'] = $filteredItems;
                 }
 
@@ -244,7 +244,7 @@
                             </div>
                             <i class="ri-arrow-down-s-line text-[18px] text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
                         </summary>
-                        
+
                         <div class="mt-1 mb-2 ml-4 pl-3 border-l border-slate-100 flex flex-col space-y-1">
                             @foreach ($group['items'] as $item)
                                 @php

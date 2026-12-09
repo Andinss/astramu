@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\AcademicPeriod;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -41,12 +42,12 @@ class AcademicPeriodController extends Controller
     {
         try {
             $rules = [
-                'name'          => 'required|string|max:255',
-                'academic_year' => 'required|integer|min:2000|max:2100',
-                'start_date'    => 'required|date',
-                'semester_type' => 'required|string|max:255',
-                'end_date'      => 'required|date|after_or_equal:start_date',
-                'is_active'     => 'required|boolean',
+                'name'          => FieldRules::personName(100),
+                'academic_year' => ['required', 'integer', 'min:2000', 'max:2100'],
+                'start_date'    => FieldRules::date(),
+                'semester_type' => FieldRules::label(50),
+                'end_date'      => ['required', 'date', 'after_or_equal:start_date'],
+                'is_active'     => ['required', 'boolean'],
             ];
 
             $validatedData = $request->validate($rules);
@@ -64,12 +65,13 @@ class AcademicPeriodController extends Controller
 
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
 
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal membuat data! ' . $e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Terjadi kesalahan saat menyimpan data. Coba lagi!');
 
             return back()->withInput();
         }
@@ -93,12 +95,12 @@ class AcademicPeriodController extends Controller
     {
         try {
             $rules = [
-                'name'          => 'required|string|max:255',
-                'academic_year' => 'required|integer|min:2000|max:2100',
-                'semester_type' => 'required|string|max:255',
-                'start_date'    => 'required|date',
-                'end_date'      => 'required|date|after_or_equal:start_date',
-                'is_active'     => 'required|boolean',
+                'name'          => FieldRules::personName(100),
+                'academic_year' => ['required', 'integer', 'min:2000', 'max:2100'],
+                'semester_type' => FieldRules::label(50),
+                'start_date'    => FieldRules::date(),
+                'end_date'      => ['required', 'date', 'after_or_equal:start_date'],
+                'is_active'     => ['required', 'boolean'],
             ];
 
             $validatedData = $request->validate($rules);
@@ -118,7 +120,7 @@ class AcademicPeriodController extends Controller
 
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
 

@@ -8,11 +8,13 @@ use App\Imports\UsersImport;
 use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -47,13 +49,13 @@ class UserController extends Controller
         try {
             // dd($request->all());
             $data = $request->validate([
-                'role_id' => 'required',
-                'unit_id' => 'required',
-                'name' => 'required|string|max:255',
-                'code_user' => 'required|string|max:255|unique:users,code_user',
-                'username' => 'required|string|max:255|unique:users,username',
-                'email' => 'required|email|unique:users,email',
-                'is_active' => 'required',
+                'role_id' => ['required', 'integer', 'exists:roles,id'],
+                'unit_id' => ['required', 'uuid', 'exists:units,id'],
+                'name' => FieldRules::personName(100),
+                'code_user' => FieldRules::code('users', 'code_user', null, 50),
+                'username' => array_merge(FieldRules::username(), [Rule::unique('users', 'username')]),
+                'email' => array_merge(FieldRules::email(), [Rule::unique('users', 'email')]),
+                'is_active' => ['required', 'boolean'],
             ]);
             $data['is_reset_password'] = true;
             $data['password'] = Hash::make($data['username']);
@@ -63,11 +65,10 @@ class UserController extends Controller
 
             return redirect()->route('data-user');
         } catch (ValidationException $e) {
-            $errors = $e->validator->errors()->all();
-            $message = implode("\n", $errors);
-            ToastMagic::error('Error', 'Gagal Membuat Data Pengguna !'.$message);
+            $message = implode("\n", $e->validator->errors()->all());
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
-            return back()->withInput();
+            return back()->withErrors($e->validator)->withInput();
         }
     }
 
@@ -91,13 +92,13 @@ class UserController extends Controller
     {
         try {
             $rules = [
-                'role_id' => 'required',
-                'unit_id' => 'required',
-                'name' => 'required|string|max:255',
-                'code_user' => 'required|string|max:255|unique:users,code_user,'.$user->id,
-                'username' => 'required|string|max:255|unique:users,username,'.$user->id,
-                'email' => 'required|email|unique:users,email,'.$user->id,
-                'is_active' => 'required',
+                'role_id' => ['required', 'integer', 'exists:roles,id'],
+                'unit_id' => ['required', 'uuid', 'exists:units,id'],
+                'name' => FieldRules::personName(100),
+                'code_user' => FieldRules::code('users', 'code_user', $user->id, 50),
+                'username' => array_merge(FieldRules::username(), [Rule::unique('users', 'username')->ignore($user->id)]),
+                'email' => array_merge(FieldRules::email(), [Rule::unique('users', 'email')->ignore($user->id)]),
+                'is_active' => ['required', 'boolean'],
             ];
 
             $validatedData = $request->validate($rules);
@@ -109,23 +110,29 @@ class UserController extends Controller
         } catch (ValidationException $e) {
             $errors = $e->validator->errors()->all();
             $message = implode("\n", $errors);
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
-        } catch (ValidationException $e) {
-            $errors = $e->validator->errors()->all();
-            $message = implode("\n", $errors);
-            ToastMagic::error('Validasi Gagal', $message);
+        } catch (\Exception $e) {
+            report($e);
             ToastMagic::error('Error', 'Terjadi kesalahan saat memperbarui data. Coba lagi!');
 
             return back()->withInput();
         }
     }
 
-    public function destroy(User $user)
+    public function destroy(Request $request, User $user)
     {
+        $wantsJson = $request->expectsJson();
+
         if ($user->name === 'Administrator') {
-            ToastMagic::error('Gagal Menghapus', 'Akun Administrator dilindungi dan tidak boleh dihapus.');
+            $message = 'Akun Administrator dilindungi dan tidak boleh dihapus.';
+
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
 
             return redirect()->route('data-user');
         }
@@ -136,9 +143,16 @@ class UserController extends Controller
         //     return redirect()->route('data-role');
         // }
 
+        $name = $user->name;
         $user->delete();
 
-        ToastMagic::success('Berhasil', 'Unit "'.$user->name.'" Berhasil Dihapus.');
+        $message = 'Pengguna "'.$name.'" berhasil dihapus.';
+
+        if ($wantsJson) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-user');
     }
@@ -205,7 +219,7 @@ class UserController extends Controller
      */
     public function import(Request $request)
     {
-        $request->validate(['import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048']]);
+        $request->validate(['import_file' => FieldRules::importFile()]);
 
         $import = new UsersImport;
         Excel::import($import, $request->file('import_file'));

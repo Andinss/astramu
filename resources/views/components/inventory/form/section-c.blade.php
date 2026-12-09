@@ -23,8 +23,8 @@
                 </div>
             @endif
 
-            <label class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_inventory') border-red-400 @enderror" data-image-dropzone>
-                <input accept="image/*" class="hidden" id="imageInventory" name="image_inventory" type="file" data-image-input/>
+            <label class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_inventory') field-invalid @enderror" data-image-dropzone>
+                <input accept="image/png,image/jpeg,image/webp" class="hidden" id="imageInventory" name="image_inventory" type="file" data-image-input/>
                 <i class="ri-upload-cloud-2-line text-[32px] text-slate-500 group-hover:text-blue-700 transition-colors mb-1.5"></i>
                 <p class="text-[13px] font-semibold text-slate-900">
                     Tarik file foto aset ke sini, atau <span class="text-blue-700 hover:underline">pilih berkas</span>

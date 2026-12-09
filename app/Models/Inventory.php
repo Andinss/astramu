@@ -34,6 +34,10 @@ class Inventory extends Model
         'condition',
         'acquired_at',
         'price',
+        'other_expenses',
+        'acquisition_cost',
+        'book_value',
+        'use_life_months',
         'image_inventory',
     ];
 
@@ -41,6 +45,17 @@ class Inventory extends Model
         'quantity' => 'integer',
         'acquired_at' => 'date',
         'price' => 'decimal:2',
+        'other_expenses' => 'decimal:2',
+        'acquisition_cost' => 'decimal:2',
+        'book_value' => 'decimal:2',
+        'use_life_months' => 'integer',
+    ];
+
+    /** Opsi masa manfaat ekonomis (bulan => label). */
+    public const USE_LIFE_OPTIONS = [
+        48 => '4 Tahun (48 bulan)',
+        60 => '5 Tahun (60 bulan)',
+        240 => '20 Tahun (240 bulan)',
     ];
 
     public function user()
@@ -51,6 +66,11 @@ class Inventory extends Model
     public function room()
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function depreciations()
+    {
+        return $this->hasMany(Depreciation::class)->orderBy('depreciation_date');
     }
 
     /**

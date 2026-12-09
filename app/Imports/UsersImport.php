@@ -6,10 +6,12 @@ use App\Imports\Concerns\PreviewsImportRows;
 use App\Models\Role;
 use App\Models\Unit;
 use App\Models\User;
+use App\Support\Validation\FieldRules;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -63,7 +65,8 @@ class UsersImport implements ToCollection, WithHeadingRow
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             } catch (Throwable $e) {
-                $message = $e->getMessage();
+                report($e);
+                $message = 'Data tidak dapat diproses. Periksa format dan isi baris.';
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             }
@@ -84,13 +87,35 @@ class UsersImport implements ToCollection, WithHeadingRow
         $data = $this->toData($row);
 
         $validator = Validator::make($data, [
-            'kode_pengguna' => ['nullable', 'string', 'max:255', 'unique:users,code_user'],
-            'nama' => ['required', 'string', 'max:255'],
-            'username' => ['required', 'string', 'max:255', 'unique:users,username'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'role' => ['required', 'string', 'exists:roles,slug'],
-            'unit' => ['required', 'string', 'exists:units,code_unit'],
-            'status' => ['required', 'in:Aktif,Nonaktif'],
+            'kode_pengguna' => FieldRules::code('users', 'code_user', null, 50, false),
+            'nama' => FieldRules::personName(100),
+            'username' => array_merge(FieldRules::username(), [Rule::unique('users', 'username')]),
+            'email' => array_merge(FieldRules::email(), [Rule::unique('users', 'email')]),
+            'role' => [
+                'required',
+                'string',
+                'min:2',
+                'max:100',
+                'regex:/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/',
+                'exists:roles,slug',
+            ],
+            'unit' => [
+                'required',
+                'string',
+                'min:2',
+                'max:50',
+                'regex:/^[A-Za-z0-9._\/-]+$/',
+                'exists:units,code_unit',
+            ],
+            'status' => FieldRules::enum(['Aktif', 'Nonaktif']),
+        ], [], [
+            'kode_pengguna' => 'kode pengguna',
+            'nama' => 'nama',
+            'username' => 'username',
+            'email' => 'email',
+            'role' => 'role',
+            'unit' => 'unit',
+            'status' => 'status',
         ]);
 
         if ($validator->fails()) {
@@ -217,12 +242,13 @@ class UsersImport implements ToCollection, WithHeadingRow
     private function toData($row): array
     {
         $normalized = $this->normalizeKeys($row);
+        $email = $this->clean($normalized['email'] ?? null);
 
         return [
             'kode_pengguna' => $this->clean($normalized['kode_pengguna'] ?? null),
             'nama' => $this->clean($normalized['nama'] ?? null),
             'username' => $this->clean($normalized['username'] ?? null),
-            'email' => $this->clean($normalized['email'] ?? null),
+            'email' => $email === null ? null : mb_strtolower($email),
             'role' => $this->clean($normalized['role'] ?? null),
             'unit' => $this->clean($normalized['unit'] ?? null),
             'status' => $this->clean($normalized['status'] ?? null),

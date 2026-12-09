@@ -31,6 +31,8 @@
         </main>
     </div>
 
+    <script type="application/json" id="server-error-keys">@json(isset($errors) ? $errors->keys() : [])</script>
+
     {!! ToastMagic::scripts() !!}
 
 

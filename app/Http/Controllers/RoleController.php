@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -195,16 +196,17 @@ class RoleController extends Controller
     private function makeRoleValidator(Request $request, ?Role $role = null): \Illuminate\Validation\Validator
     {
         $rules = [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => FieldRules::personName(100),
             'slug' => [
                 'required',
                 'string',
+                'min:2',
                 'max:100',
                 'regex:/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/',
             ],
-            'description' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
-            'permissions' => ['required', 'array', 'min:1'],
+            'description' => FieldRules::freeText(255, 2, false),
+            'status' => FieldRules::enum(['aktif', 'nonaktif']),
+            'permissions' => ['required', 'array', 'min:1', 'max:500'],
             'permissions.*' => [
                 'required',
                 'string',

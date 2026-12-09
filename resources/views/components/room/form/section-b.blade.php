@@ -25,7 +25,11 @@
             }
         @endphp
 
-        <div class="flex flex-col gap-4" data-room-upload data-room-id="{{ $formRoom?->id ?? '' }}"
+        @php
+            $hasNewImageError = collect($errors->keys())->contains(fn ($key) => str_starts_with($key, 'new_images'));
+        @endphp
+
+        <div class="flex flex-col gap-4 {{ $hasNewImageError ? 'field-invalid-group' : '' }}" data-room-upload data-room-id="{{ $formRoom?->id ?? '' }}"
             data-room-code="{{ $formRoom?->code ?? '' }}" data-room-name="{{ $formRoom?->name ?? '' }}">
 
             <!-- Upload slots -->
@@ -45,7 +49,7 @@
                                                 alt="Foto ruangan {{ $formRoom?->name }}"
                                                 class="w-full h-32 object-cover rounded-lg mb-2">
                                             <span class="text-[12px] text-slate-600">Klik untuk ganti</span>
-                                            <input type="file" class="hidden room-image-input" accept="image/*"
+                                            <input type="file" class="hidden room-image-input" accept="image/png,image/jpeg,image/webp"
                                                 data-index="{{ $index }}" data-existing="1"
                                                 data-existing-path="{{ $image }}">
                                         </div>
@@ -62,7 +66,7 @@
                                         <div class="flex flex-col items-center justify-center gap-2">
                                             <i class="ri-add-line text-[32px] text-slate-400"></i>
                                             <span class="text-[12px] text-slate-600">Tambah foto</span>
-                                            <input type="file" class="hidden room-image-input" accept="image/*"
+                                            <input type="file" class="hidden room-image-input" accept="image/png,image/jpeg,image/webp"
                                                 data-index="{{ $i }}" data-existing="0">
                                         </div>
                                     </div>
@@ -80,7 +84,7 @@
             <div class="text-[11px] text-slate-500 mt-1">
                 <p>Maksimal 7 foto. Disimpan dalam folder berdasarkan kode ruangan ({{ $formRoom?->code ?? 'KODE' }}).
                 </p>
-                <p class="mt-1">Nama file: <code class="bg-slate-100 px-1 rounded">kode_index.extensi</code></p>
+                <p class="mt-1">Nama file dibuat otomatis oleh sistem (tidak memakai nama asli upload).</p>
             </div>
         </div>
     </section>

@@ -28,9 +28,8 @@
                                         <td class="py-3.5 px-5">
                                             <div class="flex flex-col">
                                                 <span
-                                                    class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->name ?? '-' }}</span>
-                                                <span class="text-xs text-slate-500 font-normal">Kode:
-                                                    {{ $bookingRoom->room?->code ?? '-' }}</span>
+                                                    class="font-semibold text-slate-900 leading-snug">{{ $bookingRoom->room?->code ?? '-' }}</span>
+
                                             </div>
                                         </td>
                                         <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
@@ -41,18 +40,13 @@
                                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                                             @if ($bookingRoom->isReturned())
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white">
                                                   Kunci Dikembalikan
-                                                </span>
-                                            @elseif ($bookingRoom->isHandedOver())
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                                   Kunci Diserahkan
                                                 </span>
                                             @else
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                    Kunci Belum Diserahkan
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500 text-white ">
+                                                    Kunci Belum Dikembalikan
                                                 </span>
                                             @endif
                                         </td>

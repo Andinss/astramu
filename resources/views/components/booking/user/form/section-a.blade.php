@@ -22,7 +22,7 @@
                 <div class="relative">
                     @if ($canChooseUnit)
                         <select id="unitName" name="unit_id" required data-slim
-                            class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') border-red-400 @enderror">
+                            class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit_id') field-invalid @enderror">
                             <option value="" disabled @selected(!$selectedUnitId)>Pilih Unit / Lembaga</option>
                             @foreach ($units as $unit)
                                 <option value="{{ $unit->id }}" @selected($selectedUnitId == $unit->id)>
@@ -34,7 +34,7 @@
                             class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     @else
                         <input
-                            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
+                            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') field-invalid @enderror"
                             id="unitName" type="text" disabled
                             value="{{ auth()->user()?->unit?->name ?? '-' }}">
                         <i
@@ -62,8 +62,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('activity_name') border-red-400 @enderror"
-                        id="activityName" name="activity_name" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('activity_name') field-invalid @enderror"
+                        id="activityName" name="activity_name" type="text" required minlength="3" maxlength="255"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Rapat Kerja BEM FEB"
                         value="{{ old('activity_name', $formBooking?->activity_name) }}">
                     <i
@@ -83,7 +84,7 @@
                 <div class="relative">
                     <button type="button" id="multiDateInput"
                         data-initial='{{ json_encode(old('dates', $formBooking?->dates ?? [])) }}'
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 flex items-center justify-between gap-3 cursor-pointer focus:outline-none transition-all @error('dates') border-red-400 @enderror">
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 flex items-center justify-between gap-3 cursor-pointer focus:outline-none transition-all @error('dates') field-invalid @enderror">
                         <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                         <span id="multiDateSummary"
                             class="truncate flex-1 text-left text-[13px] text-slate-500">Pilih Tanggal</span>
@@ -114,8 +115,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('participants') border-red-400 @enderror"
-                        id="participants" name="participants" type="number" min="1" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('participants') field-invalid @enderror"
+                        id="participants" name="participants" type="number" min="1" max="1000" step="1" required
                         placeholder="Contoh: 50" value="{{ old('participants', $formBooking?->participants) }}">
                     <i class="ri-group-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -131,7 +132,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') field-invalid @enderror"
                         id="startTime" name="start_time" type="text" data-timepicker required autocomplete="off" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30"
                         value="{{ substr((string) old('start_time', $formBooking?->start_time), 0, 5) }}">
                     <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -148,7 +149,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') field-invalid @enderror"
                         id="endTime" name="end_time" type="text" data-timepicker required autocomplete="off" placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]" title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30"
                         value="{{ substr((string) old('end_time', $formBooking?->end_time), 0, 5) }}">
                     <i class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
@@ -157,5 +158,9 @@
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>
+
+            <p class="md:col-span-2 text-[11px] text-slate-500 -mt-2">
+                Antar peminjaman ruangan yang sama diberi jeda minimal 1 jam untuk persiapan.
+            </p>
         </div>
     </section>

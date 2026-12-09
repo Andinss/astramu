@@ -16,7 +16,7 @@
                 </label>
                 <div class="relative">
                     <select id="academic_period_id" name="academic_period_id" required
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('academic_period_id') border-red-400 @enderror">
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('academic_period_id') field-invalid @enderror">
                         <option value="" disabled @selected(!$selectedPeriod)>Pilih Tahun Ajaran
                         </option>
                         @foreach ($academicPeriods as $periodOption)
@@ -43,7 +43,7 @@
                 </label>
                 <div class="relative">
                     <input id="code" name="code" type="text" readonly
-                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all"
+                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none transition-all @error('code') field-invalid @enderror"
                         placeholder="Otomatis dibuat oleh sistem"
                         value="{{ old('code', $formSchedule?->code ?? ($generatedCode ?? '')) }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -60,7 +60,7 @@
                 </label>
                 <div class="relative">
                     <select id="prodiName"
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('study_program_id') border-red-400 @enderror">
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('study_program_id') field-invalid @enderror">
                         <option value="" @selected(!$selectedProdiName)>Pilih Program Studi</option>
                         @foreach ($prodiGroups as $prodiName => $prodiOptions)
                             <option value="{{ $prodiName }}" @selected($selectedProdiName === $prodiName)>

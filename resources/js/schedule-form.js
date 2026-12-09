@@ -109,7 +109,7 @@ export const initScheduleForm = () => {
             ? `Jumlah mahasiswa (${students}) melebihi kapasitas ruangan ${room.code} (${capacity} kursi).`
             : "";
 
-        studentInput.classList.toggle("border-red-400", exceeds);
+        studentInput.classList.toggle("field-invalid", exceeds);
         studentInput.setCustomValidity(message);
 
         if (capacityWarning) {

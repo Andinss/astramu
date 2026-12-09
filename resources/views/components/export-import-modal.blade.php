@@ -76,7 +76,7 @@
                                 <p class="text-[13px] font-semibold text-slate-900">
                                     Tarik file Excel/CSV ke sini, atau <span class="text-blue-700 hover:underline">pilih berkas</span>
                                 </p>
-                                <span class="text-[11px] text-slate-500 mt-1">File Excel/CSV akan tampil setelah dipilih</span>
+                                <span class="text-[11px] text-slate-500 mt-1">Mendukung XLSX, XLS, atau CSV (Maksimal 2 MB)</span>
                             </label>
                         </div>
 
@@ -89,8 +89,8 @@
                                     <span class="text-[12px] font-semibold text-slate-700">Hasil Validasi</span>
                                     <span data-preview-summary class="text-[12px] text-slate-500"></span>
                                 </div>
-                                <div class="max-h-72 overflow-auto rounded-xl border border-slate-200">
-                                    <table class="min-w-full text-[11px]">
+                                <div class="table-scroll max-h-72 overflow-auto rounded-xl border border-slate-200">
+                                    <table class="min-w-max w-full text-[11px]">
                                         <thead class="sticky top-0 z-10 bg-slate-50 text-slate-600" data-preview-head></thead>
                                         <tbody class="divide-y divide-slate-100 bg-white" data-preview-body></tbody>
                                     </table>
@@ -291,7 +291,7 @@ span.textContent = safe ? 'Aman' : 'Error';
 
                 columns.forEach((_, index) => {
                     const td = document.createElement('td');
-                    td.className = 'px-3 py-2 text-slate-700 whitespace-nowrap max-w-[220px] truncate';
+                    td.className = 'px-3 py-2 text-slate-700 whitespace-nowrap';
                     td.textContent = row.cells?.[index] ?? '-';
                     td.title = row.cells?.[index] ?? '-';
                     tr.appendChild(td);

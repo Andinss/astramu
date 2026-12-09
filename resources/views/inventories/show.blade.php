@@ -16,6 +16,9 @@
 
             <!-- Card Section B: Penempatan & Kondisi -->
             @include('components.inventory.detail.card-b')
+
+            <!-- Card Section E: Depresiasi -->
+            @include('components.inventory.detail.card-e')
         </div>
 
         <!-- Right Column (4 cols): Media -->

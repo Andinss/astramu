@@ -7,7 +7,6 @@
                 <th class="py-3.5 px-5">KODE</th>
                 <th class="py-3.5 px-5">PEMINJAM</th>
                 <th class="py-3.5 px-5">UNIT</th>
-                <th class="py-3.5 px-5">FASILITAS</th>
                 <th class="py-3.5 px-5">TANGGAL</th>
                 <th class="py-3.5 px-5">WAKTU</th>
                 <th class="py-3.5 px-5 text-center">STATUS</th>
@@ -31,26 +30,7 @@
                         <span
                             class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">{{ $booking->unit?->name ?? '-' }}</span>
                     </td>
-                    <td class="py-3.5 px-5">
-                        @php
-                            $roomCodes = $booking->rooms->pluck('room.code')->filter();
-                            $itemNames = $booking->items->pluck('inventory.name')->filter();
-                        @endphp
-                        <div class="flex flex-col">
-                            <span class="font-medium text-slate-800 leading-snug">
-                                @if ($roomCodes->isNotEmpty())
-                                    {{ $roomCodes->take(2)->implode(', ') }}{{ $roomCodes->count() > 2 ? ' +' . ($roomCodes->count() - 2) : '' }}
-                                @endif
-                            </span>
-                            <span class="text-xs text-slate-500 font-normal">
-                                @if ($itemNames->isNotEmpty())
-                                    + {{ $itemNames->take(2)->implode(', ') }}{{ $itemNames->count() > 2 ? ' +' . ($itemNames->count() - 2) : '' }}
-                                @elseif ($roomCodes->isEmpty())
-                                    -
-                                @endif
-                            </span>
-                        </div>
-                    </td>
+
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
                         {{ $booking->datesLabel() }}
                     </td>
@@ -80,16 +60,13 @@
                             @endif
 
                             @if ($booking->status === 'pending' && auth()->user()?->hasPermission('bookings.delete'))
-                                <form action="{{ route('booking.destroy', $booking) }}" method="POST"
-                                    onsubmit="return confirm('Yakin ingin menghapus peminjaman #{{ $booking->booking_code }}?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                        class="p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                        title="Hapus">
-                                        <i class="ri-delete-bin-line text-[18px]"></i>
-                                    </button>
-                                </form>
+                                <button type="button"
+                                    class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                    title="Hapus"
+                                    data-url="{{ route('booking.destroy', $booking) }}"
+                                    data-confirm-message="Yakin ingin menghapus peminjaman #{{ $booking->booking_code }}?">
+                                    <i class="ri-delete-bin-line text-[18px]"></i>
+                                </button>
                             @endif
                         </div>
                     </td>

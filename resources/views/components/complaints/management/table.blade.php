@@ -25,7 +25,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">{{ $complaint->room?->name ?? '-' }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">{{ $complaint->room?->code ?? '-' }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <span class="line-clamp-2 text-slate-600">{{ $complaint->message_user }}</span>

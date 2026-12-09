@@ -16,7 +16,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('building') border-red-400 @enderror"
+                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('building') field-invalid @enderror"
                         id="building" name="building" required>
                         <option value="" disabled @selected(!old('building', $formRoom?->building))>Pilih Gedung</option>
                         @foreach ($buildingOptions as $value => $label)
@@ -40,7 +40,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('type_code') border-red-400 @enderror"
+                        class="w-full h-10 pl-12 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('type_code') field-invalid @enderror"
                         id="typeCode" name="type_code" required>
                         <option value="" disabled @selected(!old('type_code', $formRoom?->type_code))>Pilih Tipe</option>
                         @foreach ($typeCodeOptions as $value => $label)
@@ -63,7 +63,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px]  font-semibold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none transition-all @error('code') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px]  font-semibold text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:text-slate-400 focus:outline-none transition-all @error('code') field-invalid @enderror"
                         id="code-preview" name="code_preview" type="text" readonly
                         placeholder="Pilih gedung dan tipe ruangan" data-endpoint="{{ route('rooms.preview-code') }}"
                         value="{{ old('code_preview', $formRoom?->code) }}">
@@ -81,8 +81,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('length') border-red-400 @enderror"
-                        id="length" name="length" type="number" step="0.01" min="0"
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('length') field-invalid @enderror"
+                        id="length" name="length" type="number" step="0.01" min="0" max="10000"
                         placeholder="Contoh: 8.50" value="{{ old('length', $formRoom?->length) }}">
                     <i class="ri-ruler-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                     <span
@@ -100,8 +100,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('width') border-red-400 @enderror"
-                        id="width" name="width" type="number" step="0.01" min="0"
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('width') field-invalid @enderror"
+                        id="width" name="width" type="number" step="0.01" min="0" max="10000"
                         placeholder="Contoh: 12.50" value="{{ old('width', $formRoom?->width) }}">
                     <i
                         class="ri-arrow-left-right-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -120,8 +120,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('height') border-red-400 @enderror"
-                        id="height" name="height" type="number" step="0.01" min="0"
+                        class="w-full h-10 pl-9 pr-12 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('height') field-invalid @enderror"
+                        id="height" name="height" type="number" step="0.01" min="0" max="10000"
                         placeholder="Contoh: 3.75" value="{{ old('height', $formRoom?->height) }}">
                     <i
                         class="ri-arrow-up-down-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -140,8 +140,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('chair_total') border-red-400 @enderror"
-                        id="chairTotal" name="chair_total" type="number" step="1" min="0" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('chair_total') field-invalid @enderror"
+                        id="chairTotal" name="chair_total" type="number" step="1" min="0" max="10000" required
                         placeholder="Contoh: 40" value="{{ old('chair_total', $formRoom?->chair_total ?? 0) }}">
                     <i
                         class="ri-armchair-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -156,7 +156,7 @@
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
                     Status Ruangan <span class="text-red-600">*</span>
                 </label>
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                <div class="grid grid-cols-2 gap-2.5 pt-0.5 @error('is_active') field-invalid-group @enderror">
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue == 1 ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="1"

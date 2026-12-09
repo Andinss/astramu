@@ -145,7 +145,7 @@ class Booking extends Model
         }
 
         if (count($dates) === 1) {
-            return $dates[0]->format('d F Y');
+            return $dates[0]->format('d M Y');
         }
 
         $count = count($dates);
@@ -154,13 +154,13 @@ class Booking extends Model
         $isContiguous = (int) $first->diffInDays($last) === $count - 1;
 
         if (! $isContiguous) {
-            return implode(', ', array_map(fn ($d) => $d->format('d F'), $dates)) . ' (' . $count . ' hari)';
+            return implode(', ', array_map(fn ($d) => $d->format('d M Y'), $dates)) . ' (' . $count . ' hari)';
         }
 
         if ($first->format('Ym') === $last->format('Ym')) {
-            return $first->format('d') . ' – ' . $last->format('d F Y') . ' (' . $count . ' hari)';
+            return $first->format('d') . ' – ' . $last->format('d M Y') . ' (' . $count . ' hari)';
         }
 
-        return $first->format('d F Y') . ' – ' . $last->format('d F Y') . ' (' . $count . ' hari)';
+        return $first->format('d M Y') . ' – ' . $last->format('d M Y') . ' (' . $count . ' hari)';
     }
 }

@@ -137,7 +137,7 @@
                 <!-- Category + Code -->
                 <div class="flex items-center justify-between gap-2 mb-1">
                     <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wider truncate">{{ $supply->category }}</span>
-                    <span class="font-mono text-slate-400 text-[11px] shrink-0">{{ $supply->code }}</span>
+                    <span class=" text-slate-400 text-[11px] shrink-0">{{ $supply->code }}</span>
                 </div>
 
                 <!-- Name -->
@@ -246,7 +246,7 @@
                 <div class="relative">
                     <input
                         class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all"
-                        id="modalQuantity" name="quantity" type="number" min="1" required
+                        id="modalQuantity" name="quantity" type="number" min="1" max="100000" step="1" required
                         placeholder="Masukkan jumlah">
                     <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>

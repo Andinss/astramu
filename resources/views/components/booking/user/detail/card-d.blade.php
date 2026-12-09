@@ -1,15 +1,15 @@
     <!-- Right Column (4 cols) -->
         <div class="lg:col-span-4 flex flex-col gap-6">
 
-            <!-- Card: Serah Terima & Pengembalian -->
+            <!-- Card: Pengembalian -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="pb-3 border-b border-slate-100 mb-4">
                     <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-slate-900">Serah Terima &amp; Pengembalian</h3>
+                        <h3 class="text-sm font-bold text-slate-900">Pengembalian</h3>
                         <i class="ri-camera-line text-blue-600"></i>
                     </div>
                     <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                        Serah terima dicatat admin — bukti pengembalian diunggah oleh Anda di sini, per tanggal.
+                        Unggah bukti pengembalian per tanggal peminjaman di sini setelah pengajuan disetujui.
                     </p>
                 </div>
 
@@ -64,12 +64,12 @@
                                     <div class="flex items-center gap-2">
                                         @if ($allCompleted)
                                             <span
-                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500 text-white">
                                                 Selesai
                                             </span>
                                         @else
                                             <span
-                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                                                class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-slate-500 text-white ">
                                                 Belum Selesai
                                             </span>
                                         @endif
@@ -98,7 +98,7 @@
                     </div>
                 @endif
             </div>
-            
+
             <!-- Card: Aksi -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex flex-col gap-2.5">
@@ -109,16 +109,14 @@
                             <span>Ubah Pengajuan</span>
                         </a>
 
-                        <form action="{{ route('my-booking.destroy', $booking) }}" method="POST"
-                            onsubmit="return confirm('Yakin ingin menghapus pengajuan #{{ $booking->booking_code }}?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
-                                <i class="ri-delete-bin-line text-[18px]"></i>
-                                <span>Hapus Pengajuan</span>
-                            </button>
-                        </form>
+                        <button type="button"
+                            class="btn-ajax-delete w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors"
+                            data-url="{{ route('my-booking.destroy', $booking) }}"
+                            data-redirect="{{ route('data-my-booking') }}"
+                            data-confirm-message="Yakin ingin menghapus pengajuan #{{ $booking->booking_code }}?">
+                            <i class="ri-delete-bin-line text-[18px]"></i>
+                            <span>Hapus Pengajuan</span>
+                        </button>
                     @endif
 
                     <a href="{{ route('data-my-booking') }}"

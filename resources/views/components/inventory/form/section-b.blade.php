@@ -34,12 +34,12 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('room_id') field-invalid @enderror"
                         id="room_id" name="room_id" @disabled(!$selectedBuilding)>
                         <option value="">{{ $selectedBuilding ? 'Tanpa Ruangan' : 'Pilih gedung terlebih dahulu' }}</option>
                         @foreach ($rooms->where('building', $selectedBuilding) as $room)
                             <option value="{{ $room->id }}" @selected((string) $selectedRoomId === (string) $room->id)>
-                                {{ $room->code }} | {{ $room->type_label }}
+                                {{ $room->code }}
                             </option>
                         @endforeach
                     </select>
@@ -61,8 +61,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('pic_name') border-red-400 @enderror"
-                        id="pic_name" name="pic_name" type="text"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('pic_name') field-invalid @enderror"
+                        id="pic_name" name="pic_name" type="text" minlength="2" maxlength="100"
                         placeholder="Nama PIC atau unit penanggung jawab"
                         value="{{ old('pic_name', $formInventory?->pic_name) }}">
                     <i class="ri-user-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -77,7 +77,7 @@
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
                     Kondisi Aset <span class="text-red-600">*</span>
                 </label>
-                <div class="grid grid-cols-3 gap-2.5 pt-0.5">
+                <div class="grid grid-cols-3 gap-2.5 pt-0.5 @error('condition') field-invalid-group @enderror">
                     <label class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $conditionValue == 'baik' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="condition" type="radio" value="baik"
                             @checked($conditionValue == 'baik') />

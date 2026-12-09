@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -51,8 +52,8 @@ class AuthController extends Controller
             return $fail('Error', 'Verifikasi keamanan gagal.');
         }
         $credentials = $request->validate([
-            'username' => ['required', 'string', 'max:50', 'regex:/^[a-zA-Z0-9_.\s-]+$/'],
-            'password' => ['required', 'string', 'min:8'],
+            'username' => FieldRules::loginUsername(),
+            'password' => FieldRules::loginPassword(),
         ]);
 
         if (Auth::attempt($credentials)) {
@@ -115,7 +116,7 @@ class AuthController extends Controller
     public function forgotPassword(Request $request)
     {
         $request->validate([
-            'email' => ['required', 'email'],
+            'email' => FieldRules::email(),
         ]);
 
         try {
@@ -178,8 +179,8 @@ class AuthController extends Controller
     public function resetPassword(Request $request, string $token)
     {
         $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'email' => FieldRules::email(),
+            'password' => FieldRules::password(true),
         ]);
 
         $status = Password::reset(
