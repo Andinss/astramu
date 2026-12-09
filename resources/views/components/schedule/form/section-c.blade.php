@@ -15,9 +15,10 @@
                     Mata Kuliah / Kegiatan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input id="course" name="course" type="text" required maxlength="255"
+                    <input id="course" name="course" type="text" required minlength="1" maxlength="150"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         value="{{ old('course', $formSchedule?->course) }}" placeholder="Contoh: Basis Data"
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('course') border-red-400 @enderror" />
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('course') field-invalid @enderror" />
                     <i
                         class="ri-book-open-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
@@ -32,10 +33,11 @@
                     Dosen Pengampu <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input id="lecturer" name="lecturer" type="text" required maxlength="255"
+                    <input id="lecturer" name="lecturer" type="text" required minlength="2" maxlength="150"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         value="{{ old('lecturer', $formSchedule?->lecturer) }}"
                         placeholder="Contoh: Dr. Andi Nugroho, S.Kom., M.T."
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('lecturer') border-red-400 @enderror" />
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('lecturer') field-invalid @enderror" />
                     <i
                         class="ri-user-star-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
@@ -51,7 +53,7 @@
                 </label>
                 <div class="relative">
                     <select id="day_of_week" name="day_of_week" required
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('day_of_week') border-red-400 @enderror">
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('day_of_week') field-invalid @enderror">
                         <option value="" disabled @selected(!$selectedDay)>Pilih Hari</option>
                         @foreach (\App\Models\Schedule::DAYS as $dayOption)
                             <option value="{{ $dayOption }}" @selected($selectedDay === $dayOption)>
@@ -75,10 +77,10 @@
                     Jumlah Mahasiswa <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input id="number_of_students" name="number_of_students" type="number" min="1" required
+                    <input id="number_of_students" name="number_of_students" type="number" min="1" max="10000" step="1" required
                         placeholder="Contoh: 40"
                         value="{{ old('number_of_students', $formSchedule?->number_of_students) }}"
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('number_of_students') border-red-400 @enderror" />
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('number_of_students') field-invalid @enderror" />
                     <i
                         class="ri-group-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
@@ -97,7 +99,7 @@
                     <input id="start_time" name="start_time" type="text" data-timepicker required autocomplete="off"
                         placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
                         title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30" value="{{ $startTime }}"
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') border-red-400 @enderror" />
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('start_time') field-invalid @enderror" />
                     <i
                         class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>
@@ -115,7 +117,7 @@
                     <input id="end_time" name="end_time" type="text" data-timepicker required autocomplete="off"
                         placeholder="HH:MM" pattern="([01][0-9]|2[0-3]):[0-5][0-9]"
                         title="Gunakan format jam 24 jam (HH:MM), misalnya 14:30" value="{{ $endTime }}"
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') border-red-400 @enderror" />
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('end_time') field-invalid @enderror" />
                     <i
                         class="ri-time-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 </div>

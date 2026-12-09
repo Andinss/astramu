@@ -5,11 +5,7 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Informasi Peminjaman</h2>
                     </div>
-                    <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
-                        <span
-                            class="w-1.5 h-1.5 rounded-full bg-current mr-1.5 opacity-70"></span>{{ $booking->statusLabel() }}
-                    </span>
+
                 </div>
 
                 <div class="p-6">
@@ -88,6 +84,16 @@
                                 <i class="ri-calendar-line text-slate-500 text-sm"></i>{{ $booking->created_at }}
                             </dd>
                         </div>
+                        <div>
+                            <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                                Status Peminjaman</dt>
+                           <span
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
+{{ $booking->statusLabel() }} </span>
+
+                        </div>
+
+
                     </dl>
 
                     @if ($booking->notes)

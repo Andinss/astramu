@@ -9,7 +9,7 @@
             <span class="text-[12px] text-slate-500 font-medium">* Wajib diisi</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 @error('inventory_ids') field-invalid-group @enderror">
             @forelse ($inventories as $inventory)
                 @php
                     $selectedInventoryIds = old(
@@ -32,7 +32,7 @@
                     </label>
                     <div class="flex flex-col gap-1 shrink-0">
                         <label class="text-[10px] text-slate-500 font-medium">Qty</label>
-                        <input type="number" min="1" name="inventory_quantities[{{ $inventory->id }}]"
+                        <input type="number" min="1" max="1000" step="1" name="inventory_quantities[{{ $inventory->id }}]"
                             value="{{ old('inventory_quantities.' . $inventory->id, 1) }}"
                             class="w-16 h-7 px-2 bg-white border border-slate-200 rounded-md text-[11px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all">
                     </div>

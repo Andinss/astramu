@@ -2,7 +2,7 @@
 
 @section('content')
     <x-page-header title="Review Peminjaman"
-        description="Periksa pengajuan, setujui, dan catat serah terima beserta pengembalian." :breadcrumbs="[
+        description="Periksa pengajuan, setujui, dan verifikasi bukti pengembalian." :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('dashboard')],
             ['label' => 'Peminjaman', 'url' => route('data-booking')],
             ['label' => 'Review'],

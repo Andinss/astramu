@@ -15,7 +15,7 @@
                     Tanggal Pengajuan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_request') border-red-400 @enderror"
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_request') field-invalid @enderror"
                         id="dateRequest" name="date_request" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('date_request', $formRequest?->date_request?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -31,7 +31,7 @@
                     Tingkat Urgensi <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('urgency_level') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('urgency_level') field-invalid @enderror"
                         id="urgencyLevel" name="urgency_level" required>
                         <option value="" disabled @selected(!old('urgency_level', $formRequest?->urgency_level))>Pilih Tingkat Urgensi</option>
                         @foreach ($urgencyOptions as $key => $label)

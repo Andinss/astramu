@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -41,7 +42,7 @@ class ResetController extends Controller
         }
 
         $request->validate([
-            'password' => 'required|string|min:8|confirmed',
+            'password' => FieldRules::password(true),
         ]);
 
         /** @var \App\Models\User $user */

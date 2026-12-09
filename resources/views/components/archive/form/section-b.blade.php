@@ -31,7 +31,7 @@
 
             <!-- Upload Dropzone -->
             <label
-                class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('letter_file') border-red-400 @enderror"
+                class="p-6 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('letter_file') field-invalid @enderror"
                 data-file-dropzone>
                 <input accept=".pdf,.doc,.docx" class="hidden" id="letterFile" name="letter_file" type="file"
                     data-file-input />

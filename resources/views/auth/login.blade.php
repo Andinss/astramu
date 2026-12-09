@@ -25,10 +25,14 @@
                 <div class="relative flex items-center">
                     <i class="ri-id-card-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
                     <input
-                        class="w-full h-11 pl-11 pr-4 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
+                        class="w-full h-11 pl-11 pr-4 bg-white border text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all @error('username') field-invalid @else border-slate-200 @enderror"
                         id="identity-input" placeholder="Masukkan Code Unit" required type="text" name="username"
+                        minlength="3" maxlength="50" autocomplete="username"
                         value="{{ old('username') }}">
                 </div>
+                @error('username')
+                    <span class="text-[12px] text-red-600">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="flex flex-col gap-1.5">
@@ -40,15 +44,18 @@
                 <div class="relative flex items-center">
                     <i class="ri-lock-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
                     <input
-                        class="w-full h-11 pl-11 pr-11 bg-white border border-slate-200 text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all"
+                        class="w-full h-11 pl-11 pr-11 bg-white border text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all @error('password') field-invalid @else border-slate-200 @enderror"
                         id="password-input" placeholder="Masukkan kata sandi" required type="password" name="password"
-                        value="{{ old('password') }}">
+                        maxlength="72" autocomplete="current-password">
                     <button aria-label="Tampilkan atau sembunyikan kata sandi"
                         class="absolute right-3 text-slate-400 hover:text-slate-900 flex items-center justify-center p-1 rounded transition-colors"
                         id="toggle-password-btn" type="button">
                         <i class="ri-eye-line text-[20px]" id="password-toggle-icon"></i>
                     </button>
                 </div>
+                @error('password')
+                    <span class="text-[12px] text-red-600">{{ $message }}</span>
+                @enderror
             </div>
 
             <div class="flex justify-center">

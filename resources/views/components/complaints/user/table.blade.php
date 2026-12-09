@@ -2,7 +2,7 @@
             <tr class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
                 <th class="py-3.5 px-5">KODE</th>
                 <th class="py-3.5 px-5">RUANGAN</th>
-                <th class="py-3.5 px-5">PESAN ANDA</th>
+                <th class="py-3.5 px-5">PESAN</th>
                 <th class="py-3.5 px-5">TANGGAL</th>
                 <th class="py-3.5 px-5 text-center">STATUS</th>
                 <th class="py-3.5 px-5 text-right w-20">AKSI</th>
@@ -17,8 +17,8 @@
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
-                            <span class="font-semibold text-slate-900 leading-snug">{{ $complaint->room?->name ?? '-' }}</span>
-                            <span class="text-xs text-slate-500 font-normal">{{ $complaint->unit?->name ?? '-' }}</span>
+                            <span class="font-semibold text-slate-900 leading-snug">{{ $complaint->room?->code ?? '-' }}</span>
+
                         </div>
                     </td>
                     <td class="py-3.5 px-5"><span class="line-clamp-2 text-slate-600">{{ $complaint->message_user }}</span></td>
@@ -38,10 +38,10 @@
 
                             <!-- Tombol Hapus (Hanya jika Pending / Rejected) -->
                             @if (in_array($complaint->status, ['Pending', 'Rejected']))
-                                <button type="button" 
-                                    class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors" 
-                                    title="Hapus Pengaduan" 
-                                    data-url="{{ route('my-complaint.destroy', $complaint) }}" 
+                                <button type="button"
+                                    class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                    title="Hapus Pengaduan"
+                                    data-url="{{ route('my-complaint.destroy', $complaint) }}"
                                     data-confirm-message="Hapus pengaduan ini beserta seluruh riwayat balasannya?">
                                     <i class="ri-delete-bin-line text-[18px]"></i>
                                 </button>

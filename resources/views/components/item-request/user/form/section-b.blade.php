@@ -17,8 +17,9 @@
         </label>
         <div class="relative flex items-center">
             <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
-            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                id="price" name="price" type="text" required placeholder="0"
+            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') field-invalid @enderror"
+                id="price" name="price" type="text" required placeholder="0" maxlength="30"
+                data-allow="[0-9.]"
                 inputmode="numeric"
                 value="{{ old('price', $formRequest?->price) }}">
         </div>
@@ -34,8 +35,8 @@
         </label>
         <div class="relative flex items-center">
             <span class="absolute left-0 top-0 bottom-0 px-3.5 bg-slate-50 border-r border-slate-200 flex items-center justify-center text-[13px] text-slate-900 font-semibold rounded-l-xl">Rp</span>
-            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('total_price') border-red-400 @enderror"
-                id="totalPrice" name="total_price" type="text" required placeholder="0"
+            <input class="w-full h-10 pl-14 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 font-medium placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('total_price') field-invalid @enderror"
+                id="totalPrice" name="total_price" type="text" required placeholder="0" maxlength="30"
                 inputmode="numeric" readonly
                 value="{{ old('total_price', $formRequest?->total_price) }}">
         </div>
@@ -52,8 +53,9 @@
             Jumlah (Quantity) <span class="text-red-600">*</span>
         </label>
         <div class="relative">
-            <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
-                id="quantity" name="quantity" type="text" required placeholder="Contoh: 10"
+            <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') field-invalid @enderror"
+                id="quantity" name="quantity" type="text" required placeholder="Contoh: 10" maxlength="10"
+                data-allow="[0-9.]"
                 inputmode="numeric"
                 value="{{ old('quantity', $formRequest?->quantity) }}">
             <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -69,7 +71,7 @@
             Satuan (UOM) <span class="text-red-600">*</span>
         </label>
         <div class="relative">
-            <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') border-red-400 @enderror"
+            <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('uom') field-invalid @enderror"
                 id="uom" name="uom" required>
                 <option value="" disabled @selected(!old('uom', $formRequest?->uom))>Pilih Satuan</option>
                 @foreach ($uomOptions as $key => $label)

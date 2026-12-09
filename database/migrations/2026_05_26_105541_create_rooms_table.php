@@ -13,7 +13,6 @@ return new class extends Migration {
         Schema::create('rooms', function (Blueprint $table) {
             $table->uuid('id')->primary()->unique();
             $table->foreignUuid('user_id')->nullable()->constrained('users')->nullOnDelete();
-
             $table->string('code')->unique();
             $table->char('building', 1)->index();
             $table->string('type_code', 2)->index();
@@ -22,7 +21,7 @@ return new class extends Migration {
             $table->decimal('height', 10, 2)->nullable();
             $table->decimal('length', 10, 2)->nullable();
             $table->integer('chair_total')->unsigned()->default(0);
-            $table->string('image_room')->nullable();
+            $table->text('image_room')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->unique(['building', 'type_code', 'number']);

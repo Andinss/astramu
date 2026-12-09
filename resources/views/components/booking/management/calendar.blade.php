@@ -28,7 +28,7 @@
                 <span class="text-xs text-slate-500" id="calendar-summary">
                     <span data-summary="period">{{ $academicPeriod?->name ?? 'Belum ada tahun ajaran' }}</span>
                     <span data-summary="active"
-                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 ms-1"
+                        class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500 text-white  ms-1"
                         @if (!($academicPeriod && $activePeriod && $academicPeriod->id === $activePeriod->id)) hidden @endif>Aktif</span>
                     <span data-summary="prodi-line" @if (!$prodiFilter) hidden @endif>&middot; Program Studi
                         <span data-summary="prodi">{{ $prodiFilter?->name }}</span></span>

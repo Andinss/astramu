@@ -59,7 +59,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') field-invalid @enderror"
                         id="code" name="code" type="text" readonly
                         placeholder="Otomatis dibuat oleh sistem"
                         value="{{ old('code', $formSupply?->code ?? $generatedCode ?? '') }}">
@@ -77,8 +77,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                        id="name" name="name" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                        id="name" name="name" type="text" required minlength="1" maxlength="150"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Kertas HVS A4"
                         value="{{ old('name', $formSupply?->name) }}">
                     <i class="ri-archive-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -95,7 +96,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('category') field-invalid @enderror"
                         id="category" name="category" required>
                         <option value="" disabled @selected(!old('category', $formSupply?->category))>Pilih Kategori</option>
                         @foreach ($spesificationOptions as $key => $label)
@@ -119,8 +120,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') border-red-400 @enderror"
-                        id="brand" name="brand" type="text"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') field-invalid @enderror"
+                        id="brand" name="brand" type="text" maxlength="100"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Sinar Dunia"
                         value="{{ old('brand', $formSupply?->brand) }}">
                     <i class="ri-price-tag-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -137,8 +139,8 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') border-red-400 @enderror"
-                        id="quantity" name="quantity" type="number" step="1" min="0" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('quantity') field-invalid @enderror"
+                        id="quantity" name="quantity" type="number" step="1" min="0" max="100000" required
                         placeholder="Contoh: 100"
                         value="{{ old('quantity', $formSupply ? $formSupply->availableStock() : '') }}">
                     <i class="ri-stack-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -155,7 +157,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('unit') field-invalid @enderror"
                         id="unit" name="unit" required>
                         <option value="" disabled @selected(!old('unit', $formSupply?->unit))>Pilih Satuan</option>
                         @foreach ($unitOptions as $key => $label)
@@ -180,8 +182,9 @@
                 <div class="relative">
                     <span class="absolute left-3 top-1/2 -translate-y-1/2 text-[13px] text-slate-500 font-medium">Rp</span>
                     <input
-                        class="input-rupiah w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') border-red-400 @enderror"
-                        id="price" name="price" type="text" required
+                        class="input-rupiah w-full h-10 pl-10 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('price') field-invalid @enderror"
+                        id="price" name="price" type="text" required maxlength="30"
+                        data-allow="[0-9.]"
                         placeholder="Contoh: 50.000"
                         value="{{ old('price', $formSupply ? number_format($formSupply->price, 0, '', '.') : '') }}">
                 </div>
@@ -197,7 +200,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('acquired_at') field-invalid @enderror"
                         id="acquired_at" name="acquired_at" type="date"
                         value="{{ old('acquired_at', $formSupply?->acquired_at?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -214,8 +217,8 @@
                 </label>
                 <div class="relative">
                     <textarea
-                        class="w-full min-h-[100px] pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('description') border-red-400 @enderror"
-                        id="description" name="description"
+                        class="w-full min-h-[100px] pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('description') field-invalid @enderror"
+                        id="description" name="description" maxlength="255"
                         placeholder="Contoh: Kertas HVS A4 80gr, isi 500 lembar per rim">{{ old('description', $formSupply?->description) }}</textarea>
                     <i class="ri-file-text-line text-[18px] text-slate-500 absolute left-3 top-3"></i>
                 </div>

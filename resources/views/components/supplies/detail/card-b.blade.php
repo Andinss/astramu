@@ -1,15 +1,4 @@
     <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
-                <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
-                        <h2 class="text-base font-bold text-slate-900">Riwayat Permintaan</h2>
-                    </div>
-                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i class="ri-history-line text-slate-500 text-sm"></i>
-                        {{ $supply->supplyRequests->count() }} Permintaan
-                    </span>
-                </div>
-
                 <div class="overflow-x-auto">
                     <table data-table data-search-placeholder="Cari kode permintaan, pemohon..."
                         data-label="riwayat permintaan" data-total-label="Permintaan" data-page-size="5"

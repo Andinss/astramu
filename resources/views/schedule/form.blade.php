@@ -45,9 +45,6 @@
     $matchingSemesters = $selectedProdiName
         ? $prodiGroups->get($selectedProdiName, collect())->filter($matchesPeriod)->values()
         : collect();
-
-    // Pertahankan prodi yang sudah tersimpan walaupun semesternya tidak cocok
-    // dengan tipe periode (mis. data lama), supaya tidak hilang saat edit.
     if ($selectedProdi && $selectedProdi->semester && !$matchingSemesters->contains('id', $selectedProdi->id)) {
         $matchingSemesters->push($selectedProdi);
     }

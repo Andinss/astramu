@@ -55,16 +55,13 @@
                                 <i class="ri-edit-line text-[18px]"></i>
                             </a>
 
-                            <form action="{{ route('study-program.destroy', $prodi) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button
-                                    class="btn-confirm-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                    title="Hapus" type="submit"
-                                    data-confirm-message="Hapus Data Program Studi ini?">
-                                    <i class="ri-delete-bin-line text-[18px]"></i>
-                                </button>
-                            </form>
+                            <button
+                                class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Hapus" type="button"
+                                data-url="{{ route('study-program.destroy', $prodi) }}"
+                                data-confirm-message="Hapus Data Program Studi ini?">
+                                <i class="ri-delete-bin-line text-[18px]"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

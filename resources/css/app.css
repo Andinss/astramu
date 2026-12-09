@@ -72,6 +72,7 @@
   }
   .table-scroll::-webkit-scrollbar {
     display: block;
+    width: 8px;
     height: 8px;
   }
   .table-scroll::-webkit-scrollbar-track {
@@ -86,6 +87,23 @@
   }
 
 @layer components {
+
+    /* Penanda error validasi. Memakai !important karena utility Tailwind v4
+       (mis. border-slate-200) berada di layer setelah components sehingga
+       akan menimpa border-red-400 biasa — akibatnya border tidak pernah merah. */
+    .field-invalid,
+    .field-invalid:focus,
+    .field-invalid:focus-visible {
+        border-color: #f87171 !important;
+        --tw-ring-color: #f87171;
+    }
+
+    /* Untuk field grup (radio/checkbox/dropzone) yang tidak punya satu
+       kotak input: beri garis merah pada wadahnya. */
+    .field-invalid-group {
+        box-shadow: 0 0 0 1px #f87171 !important;
+        border-radius: 0.75rem;
+    }
 
     #app-sidebar {
       transform: translateX(-100%);
@@ -302,11 +320,11 @@ form .ss-main.pl-12 {
   padding-left: 3rem;
 }
 
-/* State gagal validasi: class `border-red-400` dari @error ikut
+/* State gagal validasi: class `field-invalid` dari @error ikut
    disalin SlimSelect ke .ss-main, tapi utility Tailwind kalah
    prioritas terhadap aturan tanpa layer — jadi ditegaskan ulang. */
-.ss-main.border-red-400 {
-  border-color: #f87171;
+.ss-main.field-invalid {
+  border-color: #f87171 !important;
 }
 
 /* ------------------------------------------------------------------
@@ -381,8 +399,8 @@ form .ss-main.pl-12 {
 .ss-content {
   padding: 0;
 }
-.ss-content.border-red-400 {
-  border-color: var(--ss-border-color);
+.ss-content.field-invalid {
+  border-color: var(--ss-border-color) !important;
 }
 
 /* ------------------------------------------------------------------

@@ -98,7 +98,7 @@
                             <p class="text-[13px] font-semibold text-slate-900">
                                 Tarik file ke sini, atau <span class="text-blue-700 hover:underline">pilih berkas</span>
                             </p>
-                            <span class="text-[11px] text-slate-500 mt-1">Mendukung XLSX, XLS, atau CSV (Maksimal 5 MB)</span>
+                            <span class="text-[11px] text-slate-500 mt-1">Mendukung XLSX, XLS, atau CSV (Maksimal 2 MB)</span>
                         </label>
                     </div>
 

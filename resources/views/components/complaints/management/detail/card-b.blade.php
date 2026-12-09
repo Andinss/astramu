@@ -12,7 +12,7 @@
                     <div>
                         <label class="block text-[12px] font-semibold text-slate-700 mb-1.5">Ubah Status</label>
                         <div class="relative">
-                            <select name="status" id="statusSelect" class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
+                            <select name="status" id="statusSelect" required class="w-full h-10 pl-9 pr-3 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600">
                                 <option value="" disabled @selected(!old('status', $complaint->status))>Pilih Status</option>
                                 <option value="Pending" @selected(old('status', $complaint->status) === 'Pending')>Pending</option>
                                 <option value="In Progress" @selected(old('status', $complaint->status) === 'In Progress')>In Progress</option>
@@ -25,7 +25,7 @@
 
                     <div>
                         <label class="block text-[12px] font-semibold text-slate-700 mb-1.5">Pesan Balasan (Admin)</label>
-                        <textarea name="message_admin" class="w-full min-h-[100px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600" placeholder="Tambahkan tanggapan...">{{ old('message_admin', $complaint->message_admin) }}</textarea>
+                        <textarea name="message_admin" maxlength="1000" class="w-full min-h-[100px] px-3 py-2 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600" placeholder="Tambahkan tanggapan...">{{ old('message_admin', $complaint->message_admin) }}</textarea>
                     </div>
 
                     <!-- Dropzone Upload -->
@@ -43,8 +43,8 @@
                                 </div>
                             @endif
 
-                            <label class="p-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_response') border-red-400 @enderror" data-image-dropzone>
-                                <input accept="image/*" class="hidden" id="imageResponse" name="image_response" type="file" data-image-input/>
+                            <label class="p-4 border-2 border-dashed border-slate-200 rounded-xl bg-slate-50/50 hover:bg-slate-50 flex flex-col items-center justify-center text-center cursor-pointer transition-colors group @error('image_response') field-invalid @enderror" data-image-dropzone>
+                                <input accept="image/png,image/jpeg,image/webp" class="hidden" id="imageResponse" name="image_response" type="file" data-image-input/>
                                 <i class="ri-upload-cloud-2-line text-[24px] text-slate-500 group-hover:text-blue-700 transition-colors mb-1"></i>
                                 <p class="text-[12px] font-semibold text-slate-900">
                                     Unggah Bukti Perbaikan <span class="text-red-500">*</span>

@@ -7,6 +7,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
+use App\Support\Validation\FieldRules;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -71,8 +72,13 @@ class SchedulesImport implements ToCollection, WithHeadingRow
                 $message = $this->validationMessage($e);
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
-            } catch (Throwable $e) {
+            } catch (InvalidArgumentException $e) {
                 $message = $e->getMessage();
+                $this->errors[] = 'Baris '.$line.': '.$message;
+                $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
+            } catch (Throwable $e) {
+                report($e);
+                $message = 'Data tidak dapat diproses. Periksa format dan isi baris.';
                 $this->errors[] = 'Baris '.$line.': '.$message;
                 $this->recordInvalidRow($line, $message, $this->rawPreviewCells($row));
             }
@@ -98,20 +104,35 @@ class SchedulesImport implements ToCollection, WithHeadingRow
             'integer' => 'Harus berupa bilangan bulat.',
             'min' => 'Nilai terlalu kecil.',
             'max' => 'Terlalu panjang.',
+            'regex' => 'Format tidak valid.',
+            'date_format' => 'Format jam harus HH:MM.',
+            'exists' => 'Data referensi tidak ditemukan.',
+            'unique' => 'Nilai sudah dipakai.',
         ];
 
         $validator = Validator::make($data, [
-            'kode' => ['nullable', 'string', 'max:255'],
-            'tahun_ajaran' => ['required', 'string', 'max:255'],
-            'program_studi' => ['nullable', 'string', 'max:255'],
-            'ruangan' => ['required', 'string', 'max:255'],
-            'mata_kuliah' => ['required', 'string', 'max:255'],
-            'dosen' => ['required', 'string', 'max:255'],
-            'hari' => ['required', 'in:senin,selasa,rabu,kamis,jumat,sabtu,minggu'],
-            'jam_mulai' => ['required', 'string'],
-            'jam_selesai' => ['required', 'string'],
-            'jumlah_mahasiswa' => ['nullable', 'integer', 'min:0'],
-        ], $messages);
+            'kode' => FieldRules::code('schedules', 'code', null, 50, false),
+            'tahun_ajaran' => FieldRules::label(100),
+            'program_studi' => FieldRules::label(100, false),
+            'ruangan' => FieldRules::label(50),
+            'mata_kuliah' => FieldRules::label(150),
+            'dosen' => FieldRules::personName(150),
+            'hari' => FieldRules::enum(['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu']),
+            'jam_mulai' => ['required', 'date_format:H:i'],
+            'jam_selesai' => ['required', 'date_format:H:i'],
+            'jumlah_mahasiswa' => FieldRules::number(0, 10000, false),
+        ], $messages, [
+            'kode' => 'kode jadwal',
+            'tahun_ajaran' => 'tahun ajaran',
+            'program_studi' => 'program studi',
+            'ruangan' => 'ruangan',
+            'mata_kuliah' => 'mata kuliah',
+            'dosen' => 'dosen',
+            'hari' => 'hari',
+            'jam_mulai' => 'jam mulai',
+            'jam_selesai' => 'jam selesai',
+            'jumlah_mahasiswa' => 'jumlah mahasiswa',
+        ]);
 
         if ($validator->fails()) {
             throw new ValidationException($validator);

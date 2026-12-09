@@ -38,8 +38,8 @@
                 <div class="relative flex items-center">
                     <i class="ri-mail-line absolute left-3.5 text-slate-400 text-[20px] pointer-events-none"></i>
                     <input
-                        class="w-full h-11 pl-11 pr-4 bg-white border text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all @error('email') border-red-400 @else border-slate-200 @enderror"
-                        id="email-input" name="email" type="email" required
+                        class="w-full h-11 pl-11 pr-4 bg-white border text-slate-900 placeholder:text-slate-400 text-[14px] rounded-xl focus:border-blue-600 focus:outline-none focus:ring-1 focus:ring-blue-600 transition-all @error('email') field-invalid @else border-slate-200 @enderror"
+                        id="email-input" name="email" type="email" required maxlength="254"
                         placeholder="nama@masoemuniversity.ac.id"
                         value="{{ old('email') }}"
                         autocomplete="email" autofocus>

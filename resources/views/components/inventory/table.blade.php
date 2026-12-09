@@ -32,7 +32,7 @@
                             {{ $inventory->category }}</span>
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
-                        {{ $inventory->room?->name ?? '-' }}
+                        {{ $inventory->room?->code ?? '-' }}
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap text-slate-700 font-medium">
                         Rp {{ number_format($inventory->price, 0, ',', '.') }}

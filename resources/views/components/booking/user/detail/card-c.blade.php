@@ -54,15 +54,10 @@
                                                     class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
                                                     Dikembalikan
                                                 </span>
-                                            @elseif ($bookingItem->isHandedOver())
-                                                <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200">
-                                                    Diserahkan
-                                                </span>
                                             @else
                                                 <span
                                                     class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
-                                                    Belum Diserahkan
+                                                    Belum Dikembalikan
                                                 </span>
                                             @endif
                                         </td>
@@ -76,8 +71,10 @@
                                                     {{ $bookingItem->returned_by ?? '-' }} &middot;
                                                     {{ $bookingItem->returned_at?->format('d M Y, H:i') ?? '-' }}
                                                 </span>
-                                            @elseif ($bookingItem->isHandedOver())
+                                            @elseif ($booking->status === 'approved' && $bookingItem->date && $bookingItem->date->copy()->startOfDay()->lessThanOrEqualTo(now()->startOfDay()))
                                                 <span class="text-[12px] text-amber-700">Menunggu unggah bukti</span>
+                                            @elseif ($booking->status === 'approved')
+                                                <span class="text-[12px] text-slate-500">Menunggu tanggal peminjaman</span>
                                             @else
                                                 <span class="text-xs text-slate-400">-</span>
                                             @endif

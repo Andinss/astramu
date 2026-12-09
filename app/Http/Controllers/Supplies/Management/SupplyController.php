@@ -4,10 +4,14 @@ namespace App\Http\Controllers\Supplies\Management;
 
 use App\Exports\SuppliesExport;
 use App\Exports\SupplyRequestsExport;
+use App\Http\Controllers\Concerns\StoresSafeUploads;
 use App\Http\Controllers\Controller;
 use App\Models\Supplie;
 use App\Models\SupplyRequest;
 use App\Models\SupplyTransaction;
+use App\Notifications\SupplyRequestStatusUpdated;
+use App\Services\NotificationService;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -19,6 +23,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class SupplyController extends Controller
 {
+    use StoresSafeUploads;
+
     public function index()
     {
         $supplies = Supplie::with('user')->latest()->get();
@@ -52,15 +58,15 @@ class SupplyController extends Controller
     {
         try {
             $rules = [
-                'name' => 'required|string|max:255',
-                'category' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
-                'quantity' => 'required|numeric|min:0',
-                'unit' => 'required|string|max:50',
-                'price' => 'required|string',
-                'acquired_at' => 'nullable|date',
-                'description' => 'nullable|string|max:255',
-                'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'name' => FieldRules::label(150),
+                'category' => FieldRules::label(100),
+                'brand' => FieldRules::label(100, false),
+                'quantity' => FieldRules::number(0, 100000, true, false),
+                'unit' => FieldRules::label(50),
+                'price' => FieldRules::money(),
+                'acquired_at' => FieldRules::date(false),
+                'description' => FieldRules::freeText(255, 2, false),
+                'image_supply' => FieldRules::image(),
             ];
 
             $validatedData = $request->validate($rules);
@@ -68,7 +74,10 @@ class SupplyController extends Controller
             $validatedData['code'] = Supplie::generateCode();
 
             if ($request->hasFile('image_supply')) {
-                $validatedData['image_supply'] = $request->file('image_supply')->store('supply-img');
+                $validatedData['image_supply'] = $this->storeSafeImage(
+                    $request->file('image_supply'),
+                    'supply-img'
+                );
             }
 
             $validatedData['user_id'] = $request->user()->id;
@@ -80,11 +89,12 @@ class SupplyController extends Controller
             return redirect()->route('data-supplie');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal membuat data! '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal membuat data. Coba lagi.');
 
             return back()->withInput();
         }
@@ -103,15 +113,15 @@ class SupplyController extends Controller
     {
         try {
             $rules = [
-                'name' => 'required|string|max:255',
-                'category' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
-                'quantity' => 'required|numeric|min:0',
-                'unit' => 'required|string|max:50',
-                'price' => 'required|string',
-                'acquired_at' => 'nullable|date',
-                'description' => 'nullable|string|max:255',
-                'image_supply' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'name' => FieldRules::label(150),
+                'category' => FieldRules::label(100),
+                'brand' => FieldRules::label(100, false),
+                'quantity' => FieldRules::number(0, 100000, true, false),
+                'unit' => FieldRules::label(50),
+                'price' => FieldRules::money(),
+                'acquired_at' => FieldRules::date(false),
+                'description' => FieldRules::freeText(255, 2, false),
+                'image_supply' => FieldRules::image(),
             ];
 
             $validatedData = $request->validate($rules);
@@ -147,7 +157,10 @@ class SupplyController extends Controller
                     if ($supply->image_supply && ! str_starts_with($supply->image_supply, 'http')) {
                         Storage::delete($supply->image_supply);
                     }
-                    $validatedData['image_supply'] = $request->file('image_supply')->store('supply-img');
+                    $validatedData['image_supply'] = $this->storeSafeImage(
+                        $request->file('image_supply'),
+                        'supply-img'
+                    );
                 }
 
                 $supply->update($validatedData);
@@ -158,17 +171,18 @@ class SupplyController extends Controller
             return redirect()->route('data-supplie');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui data! '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal memperbarui data. Coba lagi.');
 
             return back()->withInput();
         }
     }
 
-    public function destroy(Supplie $supply)
+    public function destroy(Request $request, Supplie $supply)
     {
         $name = $supply->name;
 
@@ -178,7 +192,13 @@ class SupplyController extends Controller
 
         $supply->delete();
 
-        ToastMagic::success('Berhasil', 'Persediaan "'.$name.'" Berhasil Dihapus.');
+        $message = 'Persediaan "'.$name.'" Berhasil Dihapus.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-supplie');
     }
@@ -239,11 +259,25 @@ class SupplyController extends Controller
                 ]);
             });
 
+            $supplyRequest->loadMissing(['user', 'supply']);
+            NotificationService::notifyUser($supplyRequest->user, new SupplyRequestStatusUpdated([
+                'category' => 'supply_request',
+                'title' => 'Permintaan persediaan selesai',
+                'message' => 'Permintaan "'.($supplyRequest->supply?->name ?? $supplyRequest->code).'" ('.$supplyRequest->code.') telah diselesaikan.',
+                'url' => route('my-supply-request.show', $supplyRequest),
+                'reference_code' => $supplyRequest->code,
+                'status' => $supplyRequest->statusLabel(),
+                'actor_name' => $request->user()?->name,
+                'icon' => 'ri-checkbox-circle-line',
+                'icon_bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ]), $request->user()?->id);
+
             ToastMagic::success('Berhasil', 'Permintaan "'.$supplyRequest->code.'" telah diselesaikan & stok diperbarui.');
 
             return redirect()->route('supply-request.show', $supplyRequest);
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyelesaikan permintaan! '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal menyelesaikan permintaan. Coba lagi.');
 
             return back();
         }
@@ -253,10 +287,10 @@ class SupplyController extends Controller
     {
         try {
             $rules = [
-                'quantity' => 'required|integer|min:1',
-                'reserve_price' => 'required|string',
-                'transaction_date' => 'required|date',
-                'description' => 'nullable|string|max:255',
+                'quantity' => FieldRules::number(1, 100000),
+                'reserve_price' => FieldRules::money(),
+                'transaction_date' => FieldRules::date(),
+                'description' => FieldRules::freeText(255, 2, false),
             ];
 
             $validatedData = $request->validate($rules);
@@ -284,11 +318,12 @@ class SupplyController extends Controller
             return redirect()->route('supplie.show', $supply);
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyimpan transaksi! '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal menyimpan transaksi. Coba lagi.');
 
             return back()->withInput();
         }

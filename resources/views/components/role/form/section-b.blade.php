@@ -32,7 +32,7 @@
             </div>
         @endif
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 @error('permissions') field-invalid-group @enderror">
             @foreach ($modules as $module)
                 @php
                     $moduleChecked = count($module['actions']) > 0

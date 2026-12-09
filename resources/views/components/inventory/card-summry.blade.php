@@ -1,5 +1,5 @@
 <!-- Stat Cards -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div data-summary-cards="inventory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Aset -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">

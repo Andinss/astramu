@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Concerns;
 
+use App\Support\Validation\FieldRules;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
@@ -19,7 +20,7 @@ trait ValidatesImportFile
     protected function validateImportFile(Request $request, string $importClass): JsonResponse
     {
         $request->validate([
-            'import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048'],
+            'import_file' => FieldRules::importFile(),
         ], [
             'import_file.required' => 'Pilih file yang akan divalidasi.',
             'import_file.mimes' => 'Format file harus xlsx, xls, atau csv.',
@@ -31,9 +32,11 @@ trait ValidatesImportFile
             $import = new $importClass(dryRun: true);
             Excel::import($import, $request->file('import_file'));
         } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'ok' => false,
-                'message' => 'File tidak dapat dibaca: '.$e->getMessage(),
+                'message' => 'File tidak dapat dibaca. Pastikan format dan isi file sesuai template.',
             ], 422);
         }
 

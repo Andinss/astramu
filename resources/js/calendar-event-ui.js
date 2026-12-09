@@ -129,13 +129,6 @@ function buildTooltipContent(event) {
     header.append(dot, title);
     frag.appendChild(header);
 
-    if (props.booking_code) {
-        const code = document.createElement('div');
-        code.className = 'fc-event-tooltip__code';
-        code.textContent = props.booking_code;
-        frag.appendChild(code);
-    }
-
     rows.forEach(({ label, value }) => {
         const row = document.createElement('div');
         row.className = 'fc-event-tooltip__row';

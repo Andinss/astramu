@@ -97,6 +97,22 @@ function enhanceTable(table) {
 
     const render = () => draw(tbody, table, rows, cfg, state, els, render);
 
+    // Setelah baris dihapus via AJAX, keluarkan dari snapshot supaya
+    // total & pagination langsung ikut berubah tanpa reload halaman.
+    table.addEventListener("data-table:row-removed", (event) => {
+        const removed = event.detail?.row;
+
+        if (!removed) return;
+
+        const index = rows.indexOf(removed);
+
+        if (index !== -1) {
+            rows.splice(index, 1);
+        }
+
+        render();
+    });
+
     // Event wiring setelah `render` tersedia.
     els.input.addEventListener('input', () => {
         state.query = els.input.value;

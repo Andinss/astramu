@@ -178,14 +178,6 @@
   overflow-wrap: anywhere;
 }
 
-.fc-event-tooltip__code {
-  font-size: 11px;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  letter-spacing: 0.02em;
-  color: #94a3b8;
-  margin-bottom: 6px;
-}
-
 .fc-event-tooltip__row {
   display: flex;
   gap: 8px;

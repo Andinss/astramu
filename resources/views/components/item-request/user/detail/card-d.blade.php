@@ -22,16 +22,14 @@
                             <span>Ubah Pengajuan</span>
                         </a>
 
-                        <form action="{{ route('my-item-request.destroy', $itemRequest) }}" method="POST"
-                            onsubmit="return confirm('Yakin ingin menghapus pengajuan ini?')">
-                            @csrf
-                            @method('DELETE')
-                            <button type="submit"
-                                class="w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors">
-                                <i class="ri-delete-bin-line text-[18px]"></i>
-                                <span>Hapus Pengajuan</span>
-                            </button>
-                        </form>
+                        <button type="button"
+                            class="btn-ajax-delete w-full h-10 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors"
+                            data-url="{{ route('my-item-request.destroy', $itemRequest) }}"
+                            data-redirect="{{ route('data-my-item-request') }}"
+                            data-confirm-message="Yakin ingin menghapus pengajuan ini?">
+                            <i class="ri-delete-bin-line text-[18px]"></i>
+                            <span>Hapus Pengajuan</span>
+                        </button>
                     </div>
                 @elseif ($itemRequest->status === 'Rejected')
                     <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 flex items-start gap-3 mb-4">

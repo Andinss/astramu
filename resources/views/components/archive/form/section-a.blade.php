@@ -16,8 +16,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('letter_number') border-red-400 @enderror"
-                        id="letterNumber" name="letter_number" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('letter_number') field-invalid @enderror"
+                        id="letterNumber" name="letter_number" type="text" required minlength="2" maxlength="50"
+                        pattern="[A-Za-z0-9._/-]{2,50}"
                         placeholder="Contoh: 001/ASTRA/2024"
                         value="{{ old('letter_number', $formArchive?->letter_number) }}">
                     <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -34,7 +35,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_archive') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('date_archive') field-invalid @enderror"
                         id="dateArchive" name="date_archive" type="text" data-datepicker required autocomplete="off" placeholder="YYYY-MM-DD"
                         value="{{ old('date_archive', $formArchive?->date_archive?->format('Y-m-d')) }}">
                     <i class="ri-calendar-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -51,7 +52,7 @@
                 </label>
                 <div class="relative">
                     <select
-                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('letter_type') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('letter_type') field-invalid @enderror"
                         id="letterType" name="letter_type" required>
                         <option value="" disabled @selected(!old('letter_type', $formArchive?->letter_type))>Pilih Tipe Surat</option>
                         @foreach ($typeOptions as $value => $label)
@@ -74,8 +75,9 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('letter_title') border-red-400 @enderror"
-                        id="letterTitle" name="letter_title" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('letter_title') field-invalid @enderror"
+                        id="letterTitle" name="letter_title" type="text" required minlength="3" maxlength="150"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Undangan Rapat Koordinasi Sarpras"
                         value="{{ old('letter_title', $formArchive?->letter_title) }}">
                     <i class="ri-file-text-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>

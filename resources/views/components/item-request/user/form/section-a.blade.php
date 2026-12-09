@@ -15,7 +15,7 @@
     </label>
     <div class="relative">
         <input
-            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') border-red-400 @enderror"
+            class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed @error('unit_id') field-invalid @enderror"
             id="unitName" type="text" disabled
             value="{{ $formComplaint?->unit?->name ?? auth()->user()?->unit?->name ?? '-' }}">
         <i class="ri-building-2-line text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -36,7 +36,7 @@
                     Kode Pengajuan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed focus:outline-none @error('code') border-red-400 @enderror"
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] text-slate-900 cursor-not-allowed focus:outline-none @error('code') field-invalid @enderror"
                         id="code" name="code" type="text" readonly
                         value="{{ old('code', $formRequest?->code ?? $suggestedCode ?? '') }}">
                     <i class="ri-hashtag text-[18px] text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
@@ -54,8 +54,9 @@
                     Nama Barang <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                        id="name" name="name" type="text" required placeholder="Contoh: Laptop Lenovo ThinkPad"
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                        id="name" name="name" type="text" required minlength="1" maxlength="150" placeholder="Contoh: Laptop Lenovo ThinkPad"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         value="{{ old('name', $formRequest?->name) }}">
                     <i class="ri-box-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -72,8 +73,9 @@
                     Merk <span class="text-slate-400 font-normal">(opsional)</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') border-red-400 @enderror"
-                        id="brand" name="brand" type="text" placeholder="Contoh: Lenovo"
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('brand') field-invalid @enderror"
+                        id="brand" name="brand" type="text" maxlength="100" placeholder="Contoh: Lenovo"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         value="{{ old('brand', $formRequest?->brand) }}">
                     <i class="ri-award-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
@@ -90,7 +92,7 @@
                     Spesifikasi / Kategori Barang <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('spesification') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('spesification') field-invalid @enderror"
                         id="spesification" name="spesification" required>
                         <option value="" disabled @selected(!old('spesification', $formRequest?->spesification))>Pilih Spesifikasi</option>
                         @foreach ($spesificationOptions as $key => $label)
@@ -115,7 +117,7 @@
                     Jenis Pengajuan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('item_type') border-red-400 @enderror"
+                    <select class="w-full h-10 pl-9 pr-8 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all @error('item_type') field-invalid @enderror"
                         id="itemType" name="item_type" required>
                         <option value="" disabled @selected(!old('item_type', $formRequest?->item_type))>Pilih Jenis Pengajuan</option>
                         @foreach ($itemTypeOptions as $key => $label)
@@ -138,8 +140,8 @@
                     Fungsi / Kegunaan <span class="text-red-600">*</span>
                 </label>
                 <div class="relative">
-                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('functional') border-red-400 @enderror"
-                        id="functional" name="functional" type="text" required placeholder="Contoh: Untuk ruang kelas 201"
+                    <input class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('functional') field-invalid @enderror"
+                        id="functional" name="functional" type="text" required minlength="3" maxlength="255" placeholder="Contoh: Untuk ruang kelas 201"
                         value="{{ old('functional', $formRequest?->functional) }}">
                     <i class="ri-tools-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>

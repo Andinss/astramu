@@ -10,6 +10,7 @@ use App\Models\AcademicPeriod;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -99,11 +100,12 @@ class ScheduleController extends Controller
 
             return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyimpan jadwal. '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal menyimpan jadwal. Coba lagi.');
 
             return back()->withInput();
         }
@@ -126,11 +128,12 @@ class ScheduleController extends Controller
 
             return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui jadwal. '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal memperbarui jadwal. Coba lagi.');
 
             return back()->withInput();
         }
@@ -242,7 +245,7 @@ class ScheduleController extends Controller
      */
     public function import(Request $request)
     {
-        $request->validate(['import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048']]);
+        $request->validate(['import_file' => FieldRules::importFile()]);
 
         $import = new SchedulesImport;
         Excel::import($import, $request->file('import_file'));
@@ -299,12 +302,12 @@ class ScheduleController extends Controller
             'academic_period_id' => ['required', 'exists:academic_periods,id'],
             'study_program_id' => ['nullable', 'exists:study_programs,id'],
             'room_id' => ['required', 'exists:rooms,id'],
-            'course' => ['required', 'string', 'max:255'],
-            'lecturer' => ['required', 'string', 'max:255'],
+            'course' => FieldRules::label(150),
+            'lecturer' => FieldRules::personName(150),
             'day_of_week' => ['required', 'in:'.implode(',', Schedule::DAYS)],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
-            'number_of_students' => ['required', 'integer', 'min:1'],
+            'number_of_students' => FieldRules::number(1, 10000),
         ]);
 
         $room = Room::find($validated['room_id']);
