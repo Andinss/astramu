@@ -10,7 +10,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+                class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-archive-2-line text-[24px]"></i>
             </div>
         </div>
@@ -27,7 +27,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-shield-check-line text-[24px]"></i>
             </div>
         </div>
@@ -44,7 +44,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+                class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-tools-line text-[24px]"></i>
             </div>
         </div>
@@ -61,7 +61,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-red-50 text-red-600 flex items-center justify-center shrink-0 border border-red-200">
+                class="w-12 h-12 rounded-xl bg-red-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-close-circle-line text-[24px]"></i>
             </div>
         </div>

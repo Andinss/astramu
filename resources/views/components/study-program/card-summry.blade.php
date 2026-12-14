@@ -9,7 +9,7 @@
                     <i class="ri-book-open-line text-[14px]"></i>Data terdaftar
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+            <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-book-open-line text-[24px]"></i>
             </div>
         </div>
@@ -23,7 +23,7 @@
                     <i class="ri-checkbox-circle-line text-[14px]"></i>Beroperasi
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 border border-emerald-200">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-check-double-line text-[24px]"></i>
             </div>
         </div>
@@ -37,7 +37,7 @@
                     <i class="ri-pause-circle-line text-[14px]"></i>Tidak aktif
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+            <div class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-bookmark-3-line text-[24px]"></i>
             </div>
         </div>

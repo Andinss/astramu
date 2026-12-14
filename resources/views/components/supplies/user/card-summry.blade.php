@@ -9,7 +9,7 @@
                 <i class="ri-archive-2-line text-[14px]"></i>Item terdaftar
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
             <i class="ri-archive-2-line text-[24px]"></i>
         </div>
     </div>
@@ -23,7 +23,7 @@
                 <i class="ri-stack-line text-[14px]"></i>Unit tersedia
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+        <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-stack-line text-[24px]"></i>
         </div>
     </div>
@@ -37,7 +37,7 @@
                 <i class="ri-checkbox-circle-line text-[14px]"></i>Siap diminta
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-checkbox-circle-line text-[24px]"></i>
         </div>
     </div>
@@ -51,7 +51,7 @@
                 <i class="ri-close-circle-line text-[14px]"></i>Tidak ada stok
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+        <div class="w-12 h-12 rounded-xl bg-red-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-close-circle-line text-[24px]"></i>
         </div>
     </div>

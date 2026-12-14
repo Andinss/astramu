@@ -1,4 +1,4 @@
-  <!-- Table Card Container -->
+<!-- Table Card Container -->
     <div data-summary-cards="booking-management" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Peminjaman -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
@@ -10,7 +10,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+                class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-bookmark-3-line text-[24px]"></i>
             </div>
         </div>
@@ -25,7 +25,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+                class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-hourglass-line text-[24px]"></i>
             </div>
         </div>
@@ -40,7 +40,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-calendar-check-line text-[24px]"></i>
             </div>
         </div>
@@ -55,7 +55,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+                class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-archive-2-line text-[24px]"></i>
             </div>
         </div>
