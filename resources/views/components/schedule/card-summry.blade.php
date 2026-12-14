@@ -1,4 +1,4 @@
-    <!-- Stat Cards -->
+<!-- Stat Cards -->
     @php
         $periodSchedules = $schedules->where('academic_period_id', $academicPeriod?->id);
         $totalJadwal = $periodSchedules->count();
@@ -17,7 +17,7 @@
                     <i class="ri-calendar-todo-line text-[14px]"></i>Jadwal aktif
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+            <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-calendar-todo-line text-[24px]"></i>
             </div>
         </div>
@@ -31,7 +31,7 @@
                     <i class="ri-graduation-cap-line text-[14px]"></i>Prodi terlibat
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-graduation-cap-line text-[24px]"></i>
             </div>
         </div>
@@ -45,7 +45,7 @@
                     <i class="ri-door-line text-[14px]"></i>Kelas digunakan
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+            <div class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-door-line text-[24px]"></i>
             </div>
         </div>
@@ -59,7 +59,7 @@
                     <i class="ri-user-voice-line text-[14px]"></i>Dosen mengajar
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+            <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-user-voice-line text-[24px]"></i>
             </div>
         </div>
