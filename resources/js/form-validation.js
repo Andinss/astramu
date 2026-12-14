@@ -1,13 +1,4 @@
-/**
- * Validasi client-side terpusat (model hybrid).
- *
- * - Aturan dibaca dari atribut HTML field (required, minlength, maxlength,
- *   pattern, type, min, max) agar tidak diduplikasi manual.
- * - Pesan tampil di bawah input pada slot yang sama dengan @error server,
- *   berbahasa Indonesia, dan fokus pindah ke field salah pertama.
- * - Server tetap authoritative: validasi ini hanya untuk UX.
- */
-
+// Konfigurasi validasi
 const MONEY_NAMES = new Set(["price", "total_price", "reserve_price"]);
 
 const FALLBACK_LABELS = {
@@ -44,7 +35,6 @@ const FALLBACK_LABELS = {
     end_date: "Tanggal selesai",
 };
 
-// Pasangan [mulai, selesai] — error ditampilkan pada field selesai.
 const FIELD_PAIRS = [
     ["start_date", "end_date"],
     ["start_time", "end_time"],
@@ -65,12 +55,14 @@ function findFieldContainer(field) {
     let el = field.parentElement;
 
     while (el && el.tagName !== "FORM") {
-        // Input terbungkus <label> (checkbox kartu/radio): wadahnya parent label.
         if (el.tagName === "LABEL") {
             return el.parentElement || el;
         }
 
-        if (el.querySelector(":scope > label")) {
+        if (
+            el.querySelector(":scope > label") ||
+            (field.id && el.querySelector(`label[${attrSelector("for", field.id)}]`))
+        ) {
             return el;
         }
 
@@ -109,14 +101,11 @@ function fieldLabel(field) {
     let labelText = "";
 
     if (labelEl) {
-        // Abaikan isi slot error agar pesan tidak ikut menempel ke teks label
-        // dan teks label tidak membesar setiap kali validasi berjalan.
         const clone = labelEl.cloneNode(true);
         clone.querySelectorAll("[data-field-error-for]").forEach((node) => node.remove());
         labelText = cleanLabelText(clone.textContent);
     }
 
-    // Label dropzone/label panjang tidak cocok untuk kalimat pesan.
     if (labelText && labelText.length <= 50) {
         return labelText;
     }
@@ -154,14 +143,10 @@ function ensureErrorSlot(field) {
                 continue;
             }
 
-            // Jangan pakai elemen di dalam <label> (mis. span asterisk merah
-            // penanda wajib) — error harus tampil di bawah input, bukan di label.
             if (candidate.closest("label") || candidate.textContent.trim() === "*") {
                 continue;
             }
 
-            // Slot custom konfirmasi password & pesan error server (@error)
-            // dipakai ulang agar tidak dobel.
             if (candidate.id === "confirm-error" || candidate.textContent.trim() !== "") {
                 slot = candidate;
                 break;
@@ -262,6 +247,7 @@ function pairStartFor(form, endName) {
     };
 }
 
+// Validasi field
 function validateField(field) {
     if (field.disabled) {
         return "";
@@ -527,12 +513,6 @@ function shouldRevalidateOnInput(field) {
     );
 }
 
-/* =====================================================================
- * Blokir karakter di luar whitelist (field dengan atribut data-allow).
- * Server tetap memeriksa ulang; ini hanya agar karakter terlarang tidak
- * sempat diketik/ditempel.
- * ================================================================== */
-
 function allowRegex(field) {
     if (!field.dataset.allow) {
         return null;
@@ -584,7 +564,6 @@ function notifyBlockedChars(field, chars) {
     field._allowTimer = setTimeout(() => revalidateField(field), 2200);
 }
 
-// Cegah karakter terlarang masuk lewat ketikan biasa.
 document.addEventListener(
     "beforeinput",
     (event) => {
@@ -613,7 +592,6 @@ document.addEventListener(
     true
 );
 
-// Tempel: buang karakter terlarang, sisanya tetap dimasukkan.
 document.addEventListener(
     "paste",
     (event) => {
@@ -653,7 +631,6 @@ document.addEventListener(
     true
 );
 
-// Cadangan: autofill / IME / jalur lain yang lolos sebeluminput.
 document.addEventListener(
     "input",
     (event) => {
@@ -728,8 +705,6 @@ document.addEventListener("change", (event) => {
     }
 });
 
-// Capture di document agar berjalan sebelum handler submit form lain
-// (mis. login AJAX) — submit hanya dihentikan bila ada field tidak valid.
 document.addEventListener(
     "submit",
     (event) => {
@@ -763,6 +738,7 @@ document.addEventListener(
     true
 );
 
+// Error dari server
 function readServerErrorKeys() {
     const holder = document.getElementById("server-error-keys");
 
@@ -784,15 +760,10 @@ function normalizedErrorKey(key) {
         .replace(/\.\*$/, "");
 }
 
-/**
- * Tandai field grup (radio/checkbox/file/hidden) yang tidak punya satu
- * kotak input — memakai daftar key error dari server.
- */
 function markGroupErrors(keys) {
     for (const rawKey of keys) {
         const key = normalizedErrorKey(rawKey);
 
-        // Key khusus yang tidak punya input bernama sama.
         if (key === "dates") {
             document.getElementById("multiDateInput")?.classList.add("field-invalid");
             continue;
@@ -803,7 +774,6 @@ function markGroupErrors(keys) {
             continue;
         }
 
-        // File/dropzone.
         const fileInput = document.querySelector(
             `input[type="file"][${attrSelector("name", key)}], input[type="file"][${attrSelector("name", key + "[]")}]`
         );
@@ -813,7 +783,6 @@ function markGroupErrors(keys) {
             continue;
         }
 
-        // Radio / checkbox group.
         const group = [
             ...document.querySelectorAll(
                 `[${attrSelector("name", key)}], [${attrSelector("name", key + "[]")}]`
@@ -859,6 +828,7 @@ function markGroupErrors(keys) {
     }
 }
 
+// Init validasi
 function initFormValidation() {
     markGroupErrors(readServerErrorKeys());
 
@@ -875,7 +845,6 @@ function initFormValidation() {
             return;
         }
 
-        // Pesan kustom di bawah input menggantikan bubble native browser.
         form.noValidate = true;
 
         for (const field of fields) {

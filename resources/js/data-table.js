@@ -1,19 +1,7 @@
-
-
 const DEFAULT_PAGE_SIZES = [10, 25, 50, 100];
 const DEFAULT_VISIBLE_PAGES = 5;
 
-/* ------------------------------------------------------------------
-   Reusable by-text search helper — satu fungsi "Cari" yang dipakai
-   oleh semua tabel yang adornited oleh data-table.js (users,
-   schedule, ...). Fungsi ini membaca teks dari baris tabel
-   (textContent) lalu pencarian substring case-insensitive.
-
-   Dipasangkan sebagai window.TableTextSearch supaya tabel/script
-   lain juga bisa memakainya (matchesTextQuery, filterRowsByText,
-   normalizeQuery).
------------------------------------------------------------------- */
-
+// Pencarian teks
 function normalizeQuery(value) {
     return String(value == null ? '' : value).trim().toLowerCase();
 }
@@ -41,13 +29,11 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('table[data-table]').forEach(enhanceTable);
 });
 
+// Bangun tabel
 function enhanceTable(table) {
     const tbody = table.querySelector('tbody');
     if (!tbody) return;
 
-    // Snapshot baris data asli (baris <tr> yang punya minimal satu <td>).
-    // Baris pesan/empty-state dari Blade (sel memakai colspan) dikecualikan
-    // supaya tidak ikut dihitung sebagai data — "Total: 1" padahal kosong.
     const rows = Array.from(tbody.querySelectorAll('tr')).filter(
         (tr) => tr.querySelector('td') && !tr.querySelector('td[colspan]')
     );
@@ -85,7 +71,6 @@ function enhanceTable(table) {
         filters: {},
     };
 
-    // Nilai awal filter mengikuti opsi yang sedang terpilih.
     filterSelects.forEach((select) => {
         state.filters[select.dataset.tableFilter] = select.value;
     });
@@ -97,8 +82,6 @@ function enhanceTable(table) {
 
     const render = () => draw(tbody, table, rows, cfg, state, els, render);
 
-    // Setelah baris dihapus via AJAX, keluarkan dari snapshot supaya
-    // total & pagination langsung ikut berubah tanpa reload halaman.
     table.addEventListener("data-table:row-removed", (event) => {
         const removed = event.detail?.row;
 
@@ -113,7 +96,6 @@ function enhanceTable(table) {
         render();
     });
 
-    // Event wiring setelah `render` tersedia.
     els.input.addEventListener('input', () => {
         state.query = els.input.value;
         state.page = 1;
@@ -133,8 +115,6 @@ function enhanceTable(table) {
         render();
     });
 
-    // Filter dropdown bekerja seperti kolom pencarian: langsung menyaring
-    // baris tanpa submit form / reload halaman.
     filterSelects.forEach((select) => {
         select.addEventListener('change', () => {
             state.filters[select.dataset.tableFilter] = select.value;
@@ -143,11 +123,8 @@ function enhanceTable(table) {
         });
     });
 
-    // Rakit UI di sekeliling tabel.
-    const host = table.parentNode; // posisi tabel semula
+    const host = table.parentNode;
 
-    // Biarkan tabel menyesuaikan lebar mengikuti isinya: di layar sempit
-    // muncul scroll horizontal otomatis, di layar lebar tabel tetap penuh.
     table.classList.add('min-w-max');
 
     const scrollWrap = document.createElement('div');
@@ -160,28 +137,21 @@ function enhanceTable(table) {
     card.appendChild(scrollWrap);
     card.appendChild(footer);
 
-    // Letakkan kartu di posisi tabel semula, lalu pindahkan tabel
-    // ke dalam wadah scroll di dalam kartu.
     host.insertBefore(card, table);
     scrollWrap.appendChild(table);
 
     render();
 }
 
-/* ------------------------------------------------------------------
-   UI: Search bar
------------------------------------------------------------------- */
-
+// Search bar
 function createSearchBar(cfg, state, els, filters) {
     const bar = document.createElement('div');
     bar.className =
         'p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-100';
 
-    // Input pencarian
     const wrap = document.createElement('div');
     wrap.className = 'relative flex-1 min-w-[280px] max-w-md';
 
-    // Ikon kiri — pakai <i> Remix langsung
     const icon = document.createElement('i');
     icon.className =
         'ri-search-2-line absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 text-[19px]';
@@ -195,7 +165,6 @@ function createSearchBar(cfg, state, els, filters) {
         'w-full h-10 pl-10 pr-10 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all';
     wrap.appendChild(input);
 
-    // Tombol clear — pakai <i> Remix langsung
     const clearBtn = document.createElement('button');
     clearBtn.type = 'button';
     clearBtn.setAttribute('aria-label', 'Bersihkan pencarian');
@@ -204,7 +173,6 @@ function createSearchBar(cfg, state, els, filters) {
     clearBtn.innerHTML = '<i class="ri-close-line text-[16px]"></i>';
     wrap.appendChild(clearBtn);
 
-    // Badge "Total: N label"
     const totalBox = document.createElement('div');
     totalBox.className =
         'text-xs text-slate-500 font-medium flex items-center gap-2 whitespace-nowrap self-start md:self-auto';
@@ -223,8 +191,6 @@ function createSearchBar(cfg, state, els, filters) {
 
     totalBox.appendChild(totalInner);
 
-    // Kelompokkan filter halaman + total di kanan, sejajar dengan
-    // kolom pencarian (bukan baris terpisah di atas tabel).
     const right = document.createElement('div');
     right.className = 'flex flex-wrap items-center gap-3 md:justify-end';
 
@@ -245,16 +211,12 @@ function createSearchBar(cfg, state, els, filters) {
     return bar;
 }
 
-/* ------------------------------------------------------------------
-   UI: Footer pagination
------------------------------------------------------------------- */
-
+// Footer + pagination
 function createFooter(cfg, state, els) {
     const footer = document.createElement('div');
     footer.className =
         'px-5 py-4 bg-slate-50/70 border-t border-slate-200/80 flex flex-col sm:flex-row items-center justify-between gap-4';
 
-    // Info record + dropdown per halaman
     const left = document.createElement('div');
     left.className =
         'flex items-center gap-4 text-xs text-slate-500 font-medium';
@@ -295,8 +257,6 @@ function createFooter(cfg, state, els) {
     perPageWrap.appendChild(perPage);
     perPageWrap.appendChild(chevron);
 
-    // Sesuaikan lebar select agar rapat dengan teks pilihan yang aktif
-    // sehingga panah menempel tepat setelah teks, tidak melayang jauh.
     const fitWidth = () => {
         const probe = document.createElement('span');
         probe.style.cssText =
@@ -315,7 +275,6 @@ function createFooter(cfg, state, els) {
 
     left.appendChild(sizeGroup);
 
-    // Tombol pagination
     const pagination = document.createElement('div');
     pagination.className = 'flex items-center gap-1';
 
@@ -329,21 +288,13 @@ function createFooter(cfg, state, els) {
     return footer;
 }
 
-/* ------------------------------------------------------------------
-   Logic render: filter, pagination, footer, tombol halaman
------------------------------------------------------------------- */
-
+// Render baris
 function draw(tbody, table, rows, cfg, state, els, render) {
     const q = normalizeQuery(state.query);
     const hasActiveFilter = Object.values(state.filters).some(Boolean);
 
-    // Filter dengan membaca teks yang tampil di seluruh baris —
-    // pakai fungsi pencarian by-text yang reusable (satu fungsi
-    // untuk semua tabel).
     let filtered = filterRowsByText(rows, q);
 
-    // Filter dropdown: cocokkan nilai dengan atribut data-filter-<key>
-    // pada setiap baris (mis. data-filter-period / data-filter-unit).
     Object.entries(state.filters).forEach(([key, value]) => {
         if (!value) return;
 
@@ -361,7 +312,6 @@ function draw(tbody, table, rows, cfg, state, els, render) {
     const start = (state.page - 1) * state.pageSize;
     const slice = filtered.slice(start, start + state.pageSize);
 
-    // Tampilkan / sembunyikan baris asli (event di dalam sel tetap hidup).
     rows.forEach((tr) => {
         tr.hidden = true;
     });
@@ -371,9 +321,7 @@ function draw(tbody, table, rows, cfg, state, els, render) {
 
     removeEmptyRow(tbody);
 
-    // Empty state khusus halaman (mis. <tr data-table-empty>) selalu ada di DOM.
     const customEmpty = tbody.querySelector('[data-table-empty]');
-    // Baris empty statis dari Blade @empty (colspan, bukan data row, bukan JS).
     const staticEmptyRows = Array.from(tbody.querySelectorAll('tr')).filter(
         (tr) =>
             tr.querySelector('td[colspan]') &&
@@ -389,8 +337,6 @@ function draw(tbody, table, rows, cfg, state, els, render) {
         });
     } else if (total === 0) {
         if (isSearchOrFilterActive) {
-            // Search/filter aktif: sembunyikan empty statis "Belum ada data"
-            // agar tidak dobel dengan pesan "tidak ditemukan".
             staticEmptyRows.forEach((tr) => {
                 tr.hidden = true;
             });
@@ -434,10 +380,10 @@ function draw(tbody, table, rows, cfg, state, els, render) {
     });
 }
 
+// Tombol halaman
 function renderPagination(container, totalPages, current, onGo) {
     container.innerHTML = '';
 
-    // Tombol "Sebelumnya"
     const prev = document.createElement('button');
     prev.type = 'button';
     prev.setAttribute('aria-label', 'Halaman Sebelumnya');
@@ -455,7 +401,6 @@ function renderPagination(container, totalPages, current, onGo) {
         '<span class="material-symbols-outlined text-[18px]"><i class="ri-arrow-left-s-line"></i></span>';
     container.appendChild(prev);
 
-    // Nomor halaman (dengan elipsis).
     const pages = pageWindow(totalPages, current, DEFAULT_VISIBLE_PAGES);
     pages.forEach((entry) => {
         if (entry === '...') {
@@ -481,7 +426,6 @@ function renderPagination(container, totalPages, current, onGo) {
         container.appendChild(btn);
     });
 
-    // Tombol "Berikutnya"
     const next = document.createElement('button');
     next.type = 'button';
     next.setAttribute('aria-label', 'Halaman Berikutnya');
@@ -500,7 +444,6 @@ function renderPagination(container, totalPages, current, onGo) {
     container.appendChild(next);
 }
 
-/* Buat daftar halaman yang tampil, mis. [1, 2, 3, '...', 21]. */
 function pageWindow(totalPages, current, maxVisible) {
     if (totalPages <= maxVisible) {
         return range(1, totalPages);

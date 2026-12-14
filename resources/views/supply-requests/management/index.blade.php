@@ -5,8 +5,8 @@
 <x-page-header title="Permintaan Persediaan" description="Kelola permintaan barang persediaan dari pengguna."
     :breadcrumbs="[
         ['label' => 'Beranda', 'url' => route('dashboard')],
-        ['label' => 'Persediaan', 'url' => route('data-supplie')],
         ['label' => 'Permintaan'],
+
     ]">
     @if (auth()->user()?->hasPermission('supplies.export'))
     <button type="button" data-modal-open="modal-export-supply-request"

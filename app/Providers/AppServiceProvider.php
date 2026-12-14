@@ -23,7 +23,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //   URL::forceScheme('https');
+        // URL::forceScheme('https');
 
         RateLimiter::for('login', function (Request $request) {
             $key = sha1(

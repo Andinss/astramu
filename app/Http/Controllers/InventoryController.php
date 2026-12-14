@@ -266,7 +266,7 @@ class InventoryController extends Controller
         $kondisi = $request->input('kondisi');
 
         return Inventory::query()
-            ->with('room')
+            ->with(['room', 'depreciations'])
             ->when($kategori, fn ($query) => $query->where('category', $kategori))
             ->when($lokasi, fn ($query) => $query->whereHas('room', fn ($q) => $q->where('code', $lokasi)))
             ->when($kondisi, fn ($query) => $query->where('condition', $kondisi));

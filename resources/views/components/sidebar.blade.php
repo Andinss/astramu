@@ -135,10 +135,17 @@
                             ],
                             [
                                 'module' => 'my-supplies',
-                                'label' => 'Persediaan Saya',
+                                'label' => 'Persediaan',
                                 'icon' => 'ri-inbox-archive-line',
                                 'route' => 'data-my-supply',
                                 'match' => ['data-my-supply', 'my-supply.show'],
+                            ],
+                            [
+                                'module' => 'my-supplies',
+                                'label' => 'Permintaan Saya',
+                                'icon' => 'ri-file-list-3-line',
+                                'route' => 'my-supply-request.index',
+                                'match' => ['my-supply-request.index', 'my-supply-request.show'],
                             ],
                             [
                                 'module' => 'my-item-requests',

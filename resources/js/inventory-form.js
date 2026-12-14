@@ -1,3 +1,4 @@
+// Helper select
 const parseJson = (id) => {
     const el = document.getElementById(id);
     if (!el) return null;
@@ -47,11 +48,7 @@ const setDisabled = (select, disabled) => {
     }
 };
 
-/**
- * Select bertingkat pada form Tambah/Ubah Inventaris:
- * - Gedung -> Lokasi Ruangan
- * room_id tetap opsional ("Tanpa Ruangan").
- */
+// Init form inventaris
 export const initInventoryForm = () => {
     const form = document.getElementById("formInventory");
     if (!form || form.dataset.inventoryFormReady === "1") return;
@@ -81,7 +78,6 @@ export const initInventoryForm = () => {
                 text: `${room.code} | ${room.type_label}`,
             }));
 
-        // "Tanpa Ruangan" selalu tersedia (room_id nullable).
         const selected = options.some((option) => option.value === current)
             ? current
             : "";
@@ -101,10 +97,8 @@ export const initInventoryForm = () => {
         }
     };
 
-    // Inisialisasi dari pilihan yang sudah dirender server.
     rebuildRooms();
 
-    // Jaga-jaga bila gedung belum terisi tetapi ruangan sudah dipilih (edit/old).
     if (!buildingSelect.value && roomSelect.value) {
         const room = rooms.find((item) => item.id === roomSelect.value);
         if (room?.building) {

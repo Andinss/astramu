@@ -49,7 +49,7 @@ class UserController extends Controller
         try {
             // dd($request->all());
             $data = $request->validate([
-                'role_id' => ['required', 'integer', 'exists:roles,id'],
+                'role_id' => ['required', 'uuid', 'exists:roles,id'],
                 'unit_id' => ['required', 'uuid', 'exists:units,id'],
                 'name' => FieldRules::personName(100),
                 'code_user' => FieldRules::code('users', 'code_user', null, 50),
@@ -92,7 +92,7 @@ class UserController extends Controller
     {
         try {
             $rules = [
-                'role_id' => ['required', 'integer', 'exists:roles,id'],
+                'role_id' => ['required', 'uuid', 'exists:roles,id'],
                 'unit_id' => ['required', 'uuid', 'exists:units,id'],
                 'name' => FieldRules::personName(100),
                 'code_user' => FieldRules::code('users', 'code_user', $user->id, 50),

@@ -5,6 +5,7 @@ import "./modal";
 import "./schedule-calendar";
 import { initScheduleForm } from "./schedule-form";
 import { initInventoryForm } from "./inventory-form";
+import { initAppScrollbars } from "./app-scrollbar";
 import Splide from "@splidejs/splide";
 import "@splidejs/splide/css";
 import ApexCharts from "apexcharts";
@@ -15,9 +16,18 @@ import "vanilla-calendar-pro/styles/core.css";
 
 window.ApexCharts = ApexCharts;
 
+// Scrollbar halaman: tampilan disamakan dengan landing.
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initAppScrollbars, {
+        once: true,
+    });
+} else {
+    initAppScrollbars();
+}
 
 const DESKTOP_BREAKPOINT = 1024;
 
+// Sidebar
 const root = document.documentElement;
 const sidebar = document.getElementById("app-sidebar");
 const backdrop = document.getElementById("app-backdrop");
@@ -48,7 +58,6 @@ if (sidebar) {
         backdrop.addEventListener("click", () => setOpen(false));
     }
 
-    // Sembunyikan sidebar otomatis saat layar mengecil.
     window.addEventListener("resize", () => {
         if (window.innerWidth < DESKTOP_BREAKPOINT) {
             if (isOpen()) {
@@ -59,7 +68,6 @@ if (sidebar) {
         }
     });
 
-    // Sinkronkan aria-expanded dengan state yang sudah dipasang inline.
     setOpen(isOpen());
 
     document.addEventListener("keydown", (event) => {
@@ -69,10 +77,7 @@ if (sidebar) {
     });
 }
 
-/* ------------------------------------------------------------------
-   Dropdown profil di topbar
------------------------------------------------------------------- */
-
+// Dropdown profil
 const profileButton = document.getElementById("profile-menu-button");
 const profileMenu = document.getElementById("profile-menu");
 
@@ -105,12 +110,7 @@ if (profileButton && profileMenu) {
     });
 }
 
-/* ------------------------------------------------------------------
-   Dropdown notifikasi (lonceng di topbar)
-   Meniru pola dropdown profil: toggle saat diklik, tutup saat klik
-   di luar panel atau menekan Escape.
------------------------------------------------------------------- */
-
+// Dropdown notifikasi
 const notifButton = document.getElementById("notif-menu-button");
 const notifMenu = document.getElementById("notif-menu");
 
@@ -127,7 +127,6 @@ if (notifButton && notifMenu) {
         notifButton.setAttribute("aria-expanded", String(willOpen));
     });
 
-    // Cegah panel tertutup saat klik di dalamnya.
     notifMenu.addEventListener("click", (event) => {
         event.stopPropagation();
     });
@@ -147,10 +146,6 @@ if (notifButton && notifMenu) {
         }
     });
 
-    /* ------------------------------------------------------------------
-       Notifikasi real-time via Laravel Reverb.
-       Channel private per user: App.Models.User.{id}
-    ------------------------------------------------------------------ */
     const notifBadge = document.getElementById("notif-badge");
     const notifCount = document.getElementById("notif-count");
     const notifReadAllForm = document.getElementById("notif-read-all-form");
@@ -234,7 +229,6 @@ if (notifButton && notifMenu) {
 
             syncNotifCount(currentNotifCount() + 1);
 
-            // Dropdown topbar cukup menampilkan 5 notifikasi terbaru.
             const items = notifList.querySelectorAll("a");
             if (items.length > 5) {
                 items[items.length - 1].remove();
@@ -243,10 +237,7 @@ if (notifButton && notifMenu) {
     }
 }
 
-/* ------------------------------------------------------------------
-   Tombol mata password — tampilkan / sembunyikan kata sandi
------------------------------------------------------------------- */
-
+// Toggle password
 const passwordInput = document.getElementById("password-input");
 const passwordToggleButton = document.getElementById("toggle-password-btn");
 const passwordToggleIcon = document.getElementById("password-toggle-icon");
@@ -260,24 +251,7 @@ if (passwordInput && passwordToggleButton && passwordToggleIcon) {
     });
 }
 
-/* ------------------------------------------------------------------
-   Helper submit AJAX (fetch) — dipakai bersama oleh login, logout,
-   kirim email reset, dan simpan kata sandi baru.
-   • Event `submit` di form (bukan click di tombol) + guard
-     `isSubmitting` di awal handler — mencegah double-fire dari
-     Enter + klik, dan menghormati validasi custom yang memanggil
-     preventDefault sebelumnya (mis. cek konfirmasi password).
-   • Tombol submit diberi attribute `disabled` (bukan cuma class)
-     dengan HTML loading sebagai feedback visual.
-   • Sukses: state TIDAK direset — tombol tetap locked sampai JS
-     mengarahkan browser ke `data.redirect` dari server.
-   • Gagal (password salah / rate limit / error jaringan): state
-     direset, widget Turnstile di-refresh bila diminta (token-nya
-     hanya sekali pakai), dan pesan ditampilkan lewat toast.
-   Form yang memakai helper ini ditandai `data-ajax-submit-ready`,
-   sehingga handler global `btn-loading` di bawah melewatinya.
------------------------------------------------------------------- */
-
+// Submit via AJAX
 const bindAjaxSubmit = (form, options = {}) => {
     if (!form || form.dataset.ajaxSubmitReady) return;
 
@@ -301,13 +275,10 @@ const bindAjaxSubmit = (form, options = {}) => {
 
     const attach = () => {
         form.addEventListener("submit", async (event) => {
-            // Validasi custom lain (mis. mencocokkan konfirmasi kata
-            // sandi) boleh mencegah submit — hormati keputusannya.
             if (event.defaultPrevented) return;
 
             event.preventDefault();
 
-            // Guard — masih ada proses berjalan? return saja.
             if (isSubmitting) return;
 
             isSubmitting = true;
@@ -330,8 +301,6 @@ const bindAjaxSubmit = (form, options = {}) => {
                     body: new FormData(form),
                 });
 
-                // 419 = sesi/CSRF kadaluarsa — muat ulang halaman untuk
-                // mendapat token baru (tombol locked selama reload).
                 if (response.status === 419) {
                     window.location.reload();
                     return;
@@ -347,12 +316,9 @@ const bindAjaxSubmit = (form, options = {}) => {
                     );
                 }
 
-                // Sukses — JANGAN reset `isSubmitting` / enable tombol.
-                // Biarkan locked sampai browser berpindah halaman.
                 window.location.href =
                     data?.redirect || options.fallbackRedirect || "/";
             } catch (error) {
-                // Gagal — reset state, refresh Turnstile bila diminta.
                 resetSubmitState();
 
                 if (options.resetTurnstile && window.turnstile) {
@@ -369,9 +335,6 @@ const bindAjaxSubmit = (form, options = {}) => {
         });
     };
 
-    // Daftarkan lewat DOMContentLoaded supaya listener inline
-    // (validasi custom) yang terdaftar lebih dulu bisa berjalan
-    // sebelum fetch dikirim.
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", attach);
     } else {
@@ -382,7 +345,6 @@ const bindAjaxSubmit = (form, options = {}) => {
 const LOADING_TEMPLATE = (text) =>
     `<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>${text}</span>`;
 
-// Login — refresh Turnstile saat gagal karena token-nya sekali pakai.
 const loginForm = document.getElementById("astramu-login-form");
 
 if (loginForm) {
@@ -393,7 +355,6 @@ if (loginForm) {
     });
 }
 
-// Logout — topbar, sidebar, dan form di halaman wajib ganti kata sandi.
 document.querySelectorAll("form[data-logout-form]").forEach((form) => {
     bindAjaxSubmit(form, {
         loadingHtml: LOADING_TEMPLATE("Logging out..."),
@@ -402,7 +363,6 @@ document.querySelectorAll("form[data-logout-form]").forEach((form) => {
     });
 });
 
-// Kirim tautan reset kata sandi lewat email.
 const forgotForm = document.getElementById("astramu-forgot-form");
 
 if (forgotForm) {
@@ -412,8 +372,6 @@ if (forgotForm) {
     });
 }
 
-// Simpan kata sandi baru — via tautan email maupun wajib ganti
-// setelah login (dua mode memakai form yang sama).
 const resetForm = document.getElementById("astramu-reset-form");
 
 if (resetForm) {
@@ -423,19 +381,8 @@ if (resetForm) {
     });
 }
 
-/* ------------------------------------------------------------------
-    Tombol submit loading state
-   Semua <button type="submit" class="btn-loading"> otomatis
-   disable + tampilkan spinner saat form-nya di-submit, dan
-   submit ganda pada form yang sama diblokir.
------------------------------------------------------------------- */
-
 const submittingForms = new WeakSet();
 
-/**
- * Idempotency key unik per percobaan submit. Dipertimbangkan sisi
- * server lewat middleware PreventDoubleSubmission (Cache::add atomik).
- */
 const newIdempotencyKey = () => {
     if (window.crypto?.randomUUID) return window.crypto.randomUUID();
 
@@ -454,10 +401,8 @@ const newIdempotencyKey = () => {
 document.addEventListener("submit", (event) => {
     const form = event.target;
 
-    // Form yang memakai helper AJAX (fetch) menangani dirinya sendiri.
     if (form.dataset?.ajaxSubmitReady) return;
 
-    // Form boleh membatalkan submit lewat validasi custom sendiri.
     if (event.defaultPrevented) return;
 
     let button = event.submitter;
@@ -472,8 +417,6 @@ document.addEventListener("submit", (event) => {
     }
     submittingForms.add(form);
 
-    // Idempotency: hidden input unik per percobaan submit. Dibaca
-    // PreventDoubleSubmission (header X-Idempotency-Key ATAU field ini).
     let idempotencyInput = form.querySelector('input[name="_idempotency"]');
 
     if (!idempotencyInput) {
@@ -487,20 +430,11 @@ document.addEventListener("submit", (event) => {
     button.disabled = true;
     button.classList.add("opacity-70", "cursor-not-allowed");
 
-    // Label seragam "Menyimpan..." — create/edit memakai form POST biasa
-    // (full reload), jadi state tidak perlu direset manual: sukses maupun
-    // gagal mengarah ke halaman baru yang tombolnya sudah fresh.
     button.innerHTML =
         '<i class="ri-loader-4-line animate-spin text-[20px]"></i><span>Menyimpan...</span>';
 });
 
-/* ------------------------------------------------------------------
-   Toast Magic — ikon Remix
-   Menukar ikon SVG bawaan toast dengan ikon Remix supaya
-   seragam dengan ikon di seluruh aplikasi. Warna tipe info
-   sendiri ditimpa lewat CSS di app.css (biru primer blue-600).
------------------------------------------------------------------- */
-
+// Ikon toast
 const TOAST_MAGIC_ICONS = {
     success: "ri-check-line",
     error: "ri-close-circle-line",
@@ -564,15 +498,7 @@ const initToastMagicIcons = () => {
 
 initToastMagicIcons();
 
-/* ------------------------------------------------------------------
-   Konfirmasi hapus (btn-confirm-delete)
-   Khusus aksi hapus — simpan/update tidak perlu konfirmasi.
-   Tinggal tambahkan class `btn-confirm-delete` pada tombol
-   atau link hapus — klik pertama menampilkan toast
-   konfirmasi, penghapusan baru jalan setelah "Ya, Hapus"
-   ditekan. Pesannya bisa diubah lewat data-confirm-message.
------------------------------------------------------------------- */
-
+// Confirm toast
 const CONFIRM_DEFAULT_MESSAGE = "Yakin menghapus data ini?";
 const CONFIRM_TIMEOUT_MS = 10000;
 
@@ -589,33 +515,11 @@ const dismissConfirmToast = () => {
         const card = confirmCard;
         confirmCard = null;
 
-        // Keluar dengan animasi yang sama seperti toast biasa.
         card.classList.add("hide");
         window.setTimeout(() => card.remove(), 500);
     }
 };
 
-/* ------------------------------------------------------------------
-   Konfirmasi toast umum (window.confirmToast)
-   Versi general dari konfirmasi hapus di atas — judul, pesan, ikon,
-   warna, teks tombol, dan callback bisa diatur dari view mana pun.
-   Warna bawaan sama (oranye #f97316) seperti btn-confirm-delete.
-
-   Contoh pemakaian:
-     confirmToast({
-         title: 'Konfirmasi Tindakan',
-         message: 'Yakin melanjutkan aksi ini?',
-         icon: 'ri-question-line',      // opsional
-         color: '#f97316',              // opsional, default oranye
-         confirmText: 'Ya, Lanjutkan',  // opsional
-         cancelText: 'Batal',           // opsional
-         timeout: 10000,                // opsional, ms
-         onConfirm: () => { doSomething(); },
-         onCancel: () => {},
-     });
------------------------------------------------------------------- */
-
-// Ubah warna hex (#RRGGBB) menjadi triplet rgb "R, G, B" milik CSS var.
 const hexToRgb = (hex) => {
     const clean = String(hex).replace("#", "");
     const full =
@@ -656,8 +560,6 @@ const confirmToast = (options = {}) => {
 
     dismissConfirmToast();
 
-    // Menumpuk ke container toast paket supaya desain,
-    // posisi, dan animasinya persis sama dengan toast lain.
     const container =
         document.querySelector(".toast-container") || document.body;
 
@@ -666,16 +568,11 @@ const confirmToast = (options = {}) => {
     confirmCard.setAttribute("role", "alertdialog");
     confirmCard.setAttribute("aria-live", "assertive");
 
-    // Posisi & lebar diatur dari resources/css/app.css lewat class
-    // `confirm-toast-card` (responsive: menempel kiri-kanan di layar
-    // kecil). Cukup `position: fixed` di sini; inset dikendalikan CSS.
     confirmCard.style.position = "fixed";
     confirmCard.style.setProperty("--toast-magic-info", color);
     confirmCard.style.setProperty("--toast-magic-info-rgb", hexToRgb(color));
     confirmCard.style.setProperty("--tm-toast-duration", timeout + "ms");
 
-    // Kartu dibuat ringkas: padding & jarak antar elemen lebih kecil
-    // dari toast info biasa.
     confirmCard.style.setProperty("--tm-space-container", "0.7rem");
     confirmCard.style.setProperty("--tm-space-icon-gap", "0.5rem");
     confirmCard.style.setProperty("--tm-space-content-gap", "0.2rem");
@@ -736,7 +633,6 @@ const confirmToast = (options = {}) => {
     relative.appendChild(center);
     confirmCard.appendChild(relative);
 
-    // Aksi Batal / Ya, Lanjutkan memakai gaya toast-custom-btn.
     const actions = document.createElement("div");
     actions.className = "mt-2 flex items-center justify-end gap-2";
 
@@ -759,25 +655,16 @@ const confirmToast = (options = {}) => {
 
     container.appendChild(confirmCard);
 
-    // Animasi masuk — jeda 300ms seperti toast biasa.
     window.setTimeout(() => confirmCard.classList.add("show"), 300);
 
     confirmTimer = setTimeout(dismissConfirmToast, timeout);
 
-    // Kembalikan card agar pemanggil bisa menutup manual bila perlu.
     return confirmCard;
 };
 
-// Tersedia global supaya bisa dipanggil langsung dari view mana pun.
 window.confirmToast = confirmToast;
 
-/* ------------------------------------------------------------------
-   Ringkasan halaman (kartu statistik) tanpa reload
-   Setelah aksi hapus AJAX sukses, ambil ulang halaman yang sama lalu
-   tukar HANYA blok yang ditandai `data-summary-cards`. Dengan begitu
-   angka kartu (total, aktif, pending, dll.) ikut berubah tanpa
-   me-reload seluruh halaman.
------------------------------------------------------------------- */
+// Statistik tabel
 const SUMMARY_SELECTOR = "[data-summary-cards]";
 
 const refreshSummaryCards = async () => {
@@ -808,16 +695,9 @@ const refreshSummaryCards = async () => {
             }
         });
     } catch (error) {
-        // Diamkan saja — kartu lama tetap tampil bila gagal.
     }
 };
 
-/* ------------------------------------------------------------------
-   Toast setelah redirect
-   Untuk hapus di halaman detail yang harus kembali ke daftar, pesan
-   sukses dititipkan ke sessionStorage lalu ditampilkan di halaman
-   tujuan.
------------------------------------------------------------------- */
 const QUEUED_TOAST_KEY = "astramu:queued-toast";
 
 const queueToast = (type, title, message) => {
@@ -827,7 +707,6 @@ const queueToast = (type, title, message) => {
             JSON.stringify({ type, title, message }),
         );
     } catch (error) {
-        // sessionStorage tidak tersedia — abaikan.
     }
 };
 
@@ -847,7 +726,6 @@ const flushQueuedToast = () => {
             show(payload.title || "Berhasil", payload.message);
         }
     } catch (error) {
-        // Payload rusak — abaikan.
     }
 };
 
@@ -857,7 +735,6 @@ if (document.readyState === "loading") {
     flushQueuedToast();
 }
 
-// Pertahankan handler btn-confirm-delete (delegasi ke confirmToast).
 const showConfirmToast = (message, onConfirm) => {
     confirmToast({
         title: "Konfirmasi Hapus",
@@ -868,8 +745,6 @@ const showConfirmToast = (message, onConfirm) => {
     });
 };
 
-// Jalankan aksi asli elemen setelah konfirmasi disetujui — dipakai
-// bersama oleh btn-confirm-delete dan btn-confirm-action.
 const runConfirmedTrigger = (trigger) => {
     const form = trigger.form || trigger.closest("form");
 
@@ -887,7 +762,6 @@ const runConfirmedTrigger = (trigger) => {
     }
 };
 
-// Handler btn-confirm-delete (aksi hapus khusus).
 document.addEventListener(
     "click",
     (event) => {
@@ -896,8 +770,6 @@ document.addEventListener(
 
         if (!trigger) return;
 
-        // Klik ulang setelah pengguna menekan "Ya, Lanjutkan" —
-        // biarkan handler asli tombol jalan.
         if (trigger.dataset.confirmed === "1") {
             delete trigger.dataset.confirmed;
             return;
@@ -918,16 +790,6 @@ document.addEventListener(
     true,
 );
 
-/* ------------------------------------------------------------------
-   Konfirmasi umum (btn-confirm-action)
-   Cukup taro class `btn-confirm-action` pada tombol/link — toast
-   konfirmasi oranye (ikon tanda tanya) muncul otomatis saat diklik.
-   Pengaturan lewat attribute:
-     data-confirm-message, data-confirm-title,
-     data-confirm-text (tombol "ya"), data-confirm-cancel.
-   Setelah "Ya, Lanjutkan" — tombol type=submit di-submit, link
-   dinavigasi, atau tombol biasa di-click ulang.
------------------------------------------------------------------- */
 document.addEventListener(
     "click",
     (event) => {
@@ -936,8 +798,6 @@ document.addEventListener(
 
         if (!trigger) return;
 
-        // Klik ulang setelah pengguna menekan "Ya, Lanjutkan" —
-        // biarkan handler asli tombol jalan.
         if (trigger.dataset.confirmed === "1") {
             delete trigger.dataset.confirmed;
             return;
@@ -991,12 +851,11 @@ document.addEventListener(
             icon: "ri-delete-bin-line",
             confirmText: "Ya, Hapus",
             onConfirm: async () => {
-                // Cegah klik ganda selama permintaan berjalan.
                 trigger.disabled = true;
                 trigger.classList.add("opacity-50", "pointer-events-none");
 
                 try {
-              
+
                     const { data } = await window.axios.post(url, {
                         _method: "DELETE",
                     });
@@ -1014,8 +873,6 @@ document.addEventListener(
 
                         row.remove();
 
-                        // Beri tahu data-table.js supaya total & pagination
-                        // ikut menghitung ulang tanpa reload.
                         if (table) {
                             table.dispatchEvent(
                                 new CustomEvent("data-table:row-removed", {
@@ -1025,7 +882,6 @@ document.addEventListener(
                         }
                     }
 
-                    // Halaman detail: tampilkan pesan setelah pindah ke daftar.
                     const redirect = trigger.getAttribute("data-redirect");
 
                     if (redirect) {
@@ -1039,7 +895,6 @@ document.addEventListener(
                         window.toastMagic.success(heading, description);
                     }
 
-                    // Kartu statistik di atas tabel ikut berubah tanpa reload.
                     refreshSummaryCards();
                 } catch (error) {
                     if (window.toastMagic) {
@@ -1063,7 +918,7 @@ document.addEventListener(
     true,
 );
 
-
+// Upload berkas
 const formatFileSize = (bytes) => {
     if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
 
@@ -1079,7 +934,6 @@ const formatFileSize = (bytes) => {
     return `${unit === 0 ? value : value.toFixed(1)} ${units[unit]}`;
 };
 
-// Ikon Remix + warna kotak preview untuk berkas non-gambar, per ekstensi.
 const FILE_ICONS = {
     pdf: "ri-file-pdf-2-line",
     doc: "ri-file-word-2-line",
@@ -1117,7 +971,6 @@ const isImageFile = (file) => {
 };
 
 class FileUploadField {
-    /** Pasang semua wrapper [data-file-upload] / [data-image-upload] yang belum diinisialisasi. */
     static init(root = document) {
         if (!root || !root.querySelectorAll) return 0;
 
@@ -1153,13 +1006,12 @@ class FileUploadField {
 
         this.bindEvents();
         this.wrapper.fileUpload = this;
-        this.wrapper.imageUpload = this; // alias lama
+        this.wrapper.imageUpload = this;
     }
 
     bindEvents() {
         this.input.addEventListener("change", () => this.render());
 
-        // Reset form (tombol "Batal"/"Reset") ikut membersihkan preview.
         const form = this.input.form;
         if (form) {
             form.addEventListener("reset", () => this.clear());
@@ -1176,8 +1028,6 @@ class FileUploadField {
             event.preventDefault();
         });
 
-        // relatedTarget dicek supaya border tidak kedip saat kursor
-        // melewati ikon/teks di dalam dropzone.
         this.dropzone.addEventListener("dragleave", (event) => {
             if (!this.dropzone.contains(event.relatedTarget)) {
                 this.dropzone.style.borderColor = "";
@@ -1191,7 +1041,6 @@ class FileUploadField {
             const file = event.dataTransfer?.files?.[0];
             if (!file) return;
 
-            // Masukkan file hasil drop ke input supaya submit biasa jalan.
             const transfer = new DataTransfer();
             transfer.items.add(file);
             this.input.files = transfer.files;
@@ -1199,7 +1048,6 @@ class FileUploadField {
         });
     }
 
-    /** Isi input dengan file tertentu (mis. dari luar input file). */
     setFile(file) {
         if (!file || !this.input) return;
 
@@ -1209,7 +1057,6 @@ class FileUploadField {
         this.render();
     }
 
-    /** Render preview dari file yang sedang dipilih, atau bersihkan. */
     render() {
         if (!this.input) return;
 
@@ -1236,7 +1083,6 @@ class FileUploadField {
             imageEl.removeAttribute("src");
         }
 
-        // Ikon berkas menyesuaikan ekstensi (pdf merah, doc biru, dll.).
         const extension = getFileExtension(file);
         iconEl.className =
             "w-12 h-12 rounded-lg border flex items-center justify-center shrink-0 " +
@@ -1266,7 +1112,6 @@ class FileUploadField {
         this.emit("image:change", { file });
     }
 
-    /** Buang preview + file yang dipilih, kembalikan dropzone. */
     clear() {
         if (!this.input) return;
 
@@ -1287,7 +1132,6 @@ class FileUploadField {
         }
     }
 
-    /** Dispatch event custom dari wrapper (untuk file:* dan alias image:*). */
     emit(name, detail = {}) {
         this.wrapper.dispatchEvent(
             new CustomEvent(name, { bubbles: true, detail }),
@@ -1312,7 +1156,6 @@ class FileUploadField {
             "w-12 h-12 rounded-lg object-cover border border-slate-200 shrink-0";
         image.setAttribute("data-preview-image", "");
 
-        // Kotak ikon untuk berkas non-gambar (pdf, doc, docx, ...).
         const icon = document.createElement("div");
         icon.className =
             "w-12 h-12 rounded-lg border flex items-center justify-center shrink-0 " +
@@ -1355,7 +1198,6 @@ class FileUploadField {
             this.clear();
             this.emit("file:remove", {});
             this.emit("file:change", { file: null });
-            // Alias lama untuk form yang sudah memakai nama image:*.
             this.emit("image:remove", {});
             this.emit("image:change", { file: null });
         });
@@ -1373,11 +1215,10 @@ if (document.readyState === "loading") {
     FileUploadField.init();
 }
 
-// Global supaya konten yang dimuat dinamis bisa diinisialisasi ulang.
 window.FileUploadField = FileUploadField;
-// Alias lama (form ruangan) — kelas yang sama.
 window.ImageUploadField = FileUploadField;
 
+// SlimSelect
 const initSlimSelects = (root = document) => {
     if (!root || !root.querySelectorAll) return 0;
 
@@ -1390,12 +1231,10 @@ const initSlimSelects = (root = document) => {
     selects.forEach((el) => {
         el.dataset.slimReady = "1";
 
-        // Simpan instance agar select dinamis (mis. form jadwal) bisa
-        // memperbarui opsi lewat setData()/setSelected().
         el.slimSelect = new SlimSelect({
             select: el,
             settings: {
-              
+
                 showSearch:
                     el.hasAttribute("data-slim-search") ||
                     el.options.length >= 8,
@@ -1421,14 +1260,11 @@ if (document.readyState === "loading") {
 
 window.SlimSelectField = { init: initSlimSelects, SlimSelect };
 
-
 if (typeof Splide !== "undefined") {
     class RoomImageUploader {
         constructor(wrapper) {
             this.wrapper = wrapper;
             this.form = wrapper.closest("form");
-            // Binding rute memakai kolom `code` (Room::getRouteKeyName),
-            // jadi URL aksi harus memakai kode ruangan, bukan UUID.
             this.roomId =
                 wrapper.dataset.roomCode || wrapper.dataset.roomId || "";
             this.isCreate = !this.roomId;
@@ -1444,14 +1280,13 @@ if (typeof Splide !== "undefined") {
             );
 
             this.existingImages = [];
-            this.pendingFiles = []; // hanya dipakai di mode create
+            this.pendingFiles = [];
             this.objectUrls = [];
 
             this.init();
         }
 
         init() {
-            // Ambil gambar lama dari preview slider (jika ada)
             if (this.previewSlider) {
                 this.previewSlider
                     .querySelectorAll(".splide__slide img")
@@ -1470,14 +1305,12 @@ if (typeof Splide !== "undefined") {
             if (this.existingImages.length > 0)
                 this.mountSlider("#room-images-preview");
 
-            // Handler input file
             this.imageInputs.forEach((input) => {
                 input.addEventListener("change", (e) =>
                     this.handleImageUpload(e),
                 );
             });
 
-            // Klik slot → buka file picker
             this.uploadSlots.forEach((slot) => {
                 slot.addEventListener("click", (e) => {
                     if (e.target.closest(".remove-existing-image")) return;
@@ -1486,7 +1319,6 @@ if (typeof Splide !== "undefined") {
                 });
             });
 
-            // Tombol hapus di preview (jika ada)
             this.wrapper
                 .querySelectorAll(".remove-existing-image")
                 .forEach((btn) => {
@@ -1512,9 +1344,6 @@ if (typeof Splide !== "undefined") {
                     });
                 });
 
-            // Saat submit: semua foto yang dipilih (create maupun edit) baru
-            // dikirim ke server di sini. Sebelum submit server belum menerima
-            // apa pun, jadi tombol "Batal" tidak mengubah gambar.
             this.buildMultipartInput();
             this.form?.addEventListener("submit", () => {
                 this.syncMultipartInput();
@@ -1556,10 +1385,6 @@ if (typeof Splide !== "undefined") {
             this.multipartInput.files = dt.files;
         }
 
-        /**
-         * Path lama yang diganti, urutannya sejajar dengan `new_images[]`.
-         * String kosong = foto baru (ditambahkan, bukan menggantikan).
-         */
         syncReplacePaths() {
             if (!this.form) return;
 
@@ -1595,13 +1420,7 @@ if (typeof Splide !== "undefined") {
                 return;
             }
 
-            // Foto hanya ditahan di browser sampai form disubmit. Path lama
-            // (dari server) diambil sekali saja, karena setelah preview lokal
-            // dipasang dataset slot berisi object URL.
             const staged = this.pendingFiles.find((item) => item.slot === slot);
-            // Path lama dibaca dari input file (di blade hanya input yang punya
-            // `data-existing-path`), supaya server tahu gambar mana yang
-            // diganti — bukan ditambahkan.
             const oldPath = staged
                 ? staged.oldPath
                 : input.dataset.existingPath ||
@@ -1612,7 +1431,6 @@ if (typeof Splide !== "undefined") {
             this.objectUrls.push(localUrl);
 
             if (staged) {
-                // Pilih ulang pada slot yang sama = ganti berkas.
                 URL.revokeObjectURL(staged.path);
                 staged.file = file;
                 staged.path = localUrl;
@@ -1668,7 +1486,6 @@ if (typeof Splide !== "undefined") {
             );
         }
 
-        /** URL publik untuk path relatif di disk `public`. */
         buildImageUrl(path) {
             if (!path) return "";
             if (/^(blob:|data:|https?:)/i.test(path)) return path;
@@ -1680,7 +1497,6 @@ if (typeof Splide !== "undefined") {
             );
         }
 
-        /** Tampilkan gambar pada slot, termasuk slot yang masih kosong. */
         renderSlotPreview(slot, src) {
             if (!slot || !src) return;
 
@@ -1869,6 +1685,7 @@ if (typeof Splide !== "undefined") {
     window.RoomImageUploader = RoomImageUploader;
 }
 
+// Pilih banyak tanggal
 const BOOKING_MONTHS = [
     "Januari", "Februari", "Maret", "April", "Mei", "Juni",
     "Juli", "Agustus", "September", "Oktober", "November", "Desember",
@@ -1925,7 +1742,6 @@ function initBookingDatePicker() {
     let calendar = null;
     const isOpen = () => popover.style.display !== "none";
 
-
     const POPOVER_WIDTH = 320;
     const GAP = 8;
 
@@ -1954,10 +1770,8 @@ function initBookingDatePicker() {
     };
 
     const open = () => {
-        // display:flex wajib — layout internal kalender memakai flex column.
         popover.style.display = "flex";
         input.classList.add("is-open");
-        // Angka tanggal terpilih — background biru (theme sistem dari kalender).
         popover.style.setProperty("--vc-date-selected-bg", "#2563eb");
         popover.style.setProperty("--vc-date-selected-color", "#ffffff");
         if (!calendar) {
@@ -2027,21 +1841,13 @@ function initBookingDatePicker() {
 
 initBookingDatePicker();
 
-/* ------------------------------------------------------------------
-   Input date/time native: klik di mana saja dalam field langsung
-   membuka picker. Secara default browser hanya membuka picker kalau
-   indikator (kalender/jam) bawaan yang diklik, bukan area teksnya.
-   Atribut data-picker-skip disediakan untuk input yang perlu dikecualikan.
-   Pemilih tanggal di halaman peminjaman ruangan memakai tombol + popover
-   sendiri (bukan input date), jadi tidak terkena handler ini. */
+// Date/time picker bawaan
 const NATIVE_PICKER_SELECTOR =
     'input[type="date"]:not([data-picker-skip]), input[type="time"]:not([data-picker-skip])';
 
 document.addEventListener("click", (event) => {
     let input = event.target.closest?.(NATIVE_PICKER_SELECTOR);
 
-    // Ikon dekoratif di kiri bukan bagian dari <input>, jadi kalau yang
-    // diklik ikonnya, ambil input date/time tunggal di wrapper terdekat.
     if (!input) {
         const wrapper = event.target.closest?.(".relative");
         const candidates = wrapper?.querySelectorAll(NATIVE_PICKER_SELECTOR);
@@ -2054,22 +1860,16 @@ document.addEventListener("click", (event) => {
         return;
     }
     if (typeof input.showPicker !== "function") {
-        return; // browser lama → perilaku native tetap berlaku
+        return;
     }
 
     try {
-        input.showPicker(); // no-op bila picker sudah terbuka
+        input.showPicker();
     } catch (_) {
-        // Bisa gagal tanpa user gesture / pada browser tertentu: abaikan.
     }
 }, true);
 
-/* ------------------------------------------------------------------
-   Semua input jam memakai timepicker-ui. Picker native diganti supaya
-   tampilannya bisa mengikuti tema AstraMU (kuning, rounded-xl) dan jam
-   langsung muncul saat field diklik. Nilai yang ditulis tetap "HH:MM"
-   sehingga validasi backend `date_format:H:i` tidak berubah.
------------------------------------------------------------------- */
+// Time picker
 const timePickerInstances = new WeakMap();
 const TIME_24_FORMAT = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -2107,8 +1907,6 @@ const initTimePickers = (root = document) => {
             behavior: { returnFocus: true },
         });
 
-        // Terima hanya jam 24 jam (00:00–23:59). Tolak format range
-        // ("02:00 – 04:00") maupun 12 jam ("02:00 PM").
         const applyValidity = () => {
             const value = input.value.trim();
             if (value && !TIME_24_FORMAT.test(value)) {
@@ -2118,7 +1916,6 @@ const initTimePickers = (root = document) => {
                 return;
             }
             input.setCustomValidity("");
-            // Bersihkan pesan error bawaan library bila nilai sudah valid.
             input.classList.remove("tp-ui-invalid-format");
             input.parentElement
                 ?.querySelector(".tp-ui-invalid-text")
@@ -2129,11 +1926,8 @@ const initTimePickers = (root = document) => {
         picker.create();
         timePickerInstances.set(input, picker);
 
-        // Library menulis nilai ke input tanpa event input/change, jadi
-        // validitas ikut disinkronkan setiap kali jam dipilih.
         picker.on("confirm", applyValidity);
 
-        // Nilai old()/database sudah terisi → sinkron ke jam & jarum.
         const initialValue = input.value.trim();
         if (/^\d{1,2}:\d{2}$/.test(initialValue)) {
             picker.setValue(initialValue);
@@ -2152,13 +1946,7 @@ if (document.readyState === "loading") {
 
 window.TimePickerField = { init: initTimePickers };
 
-/* ------------------------------------------------------------------
-   Date picker satu tanggal untuk <input data-datepicker> di form.
-   Memakai Vanilla Calendar Pro yang sama dengan halaman booking, tapi
-   selectionDatesMode: "single" dan popover-nya dibuat otomatis supaya
-   Blade cukup mengganti type="date" menjadi type="text".
-   Calendar multi-tanggal booking (initBookingDatePicker) tidak diubah.
------------------------------------------------------------------- */
+// Single date picker
 const singleDatePickers = new WeakMap();
 const DATE_FORMAT = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -2181,7 +1969,6 @@ const initSingleDatePickers = (root = document) => {
         popover.style.border = "1px solid #e2e8f0";
         popover.style.borderRadius = "0.75rem";
         popover.style.boxShadow = "0 20px 25px -5px rgb(15 23 42 / 0.2)";
-        // Tema AstraMU — variabel CSS Vanilla Calendar Pro.
         popover.style.setProperty("--vc-date-selected-bg", "#f59e0b");
         popover.style.setProperty("--vc-date-selected-color", "#0f172a");
         popover.style.setProperty("--vc-date-weekend-selected-bg", "#f59e0b");
@@ -2228,7 +2015,6 @@ const initSingleDatePickers = (root = document) => {
         };
 
         const open = () => {
-            // display:flex wajib — layout internal kalender memakai flex column.
             popover.style.display = "flex";
             input.classList.add("is-open");
             const initial = DATE_FORMAT.test(input.value.trim())
@@ -2257,7 +2043,6 @@ const initSingleDatePickers = (root = document) => {
             positionPopover();
         };
 
-        // Klik ikon kalender ikut membuka picker (ikon bukan bagian input).
         const trigger = input.closest(".relative") || input;
         trigger.addEventListener("click", (event) => {
             if (popover.contains(event.target)) {

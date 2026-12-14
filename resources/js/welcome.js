@@ -4,20 +4,15 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-
+// Lenis + ScrollTrigger
 const lenis = new Lenis({
-    // Biarkan Lenis menangani klik anchor (#hero, #calendar, dll) dua arah,
-    // termasuk saat scroll dari bawah kembali ke section atas.
     anchors: { offset: -80 },
 });
 lenis.on("scroll", ScrollTrigger.update);
 gsap.ticker.add((time) => lenis.raf(time * 1000));
 gsap.ticker.lagSmoothing(0);
 
-/* ------------------------------------------------------------------
-   Menu navbar aktif: saat URL punya hash (bookmark, mis. #calendar)
-   atau section bersalin di viewport, link akan aktif/highlighted.
------------------------------------------------------------------- */
+// Navbar aktif
 function updateNavActive() {
     document.querySelectorAll("#navbar a[href^='#']").forEach((link) => {
         const href = link.getAttribute("href");
@@ -42,16 +37,12 @@ window.addEventListener("hashchange", updateNavActive);
 window.addEventListener("scroll", updateNavActive, { passive: true });
 lenis.on("scroll", updateNavActive);
 
-/* ------------------------------------------------------------------
-   Float button kembali ke hero (muncul saat hero sudah kita lewati).
------------------------------------------------------------------- */
+// Tombol ke atas
 const floatToHeroBtn = document.getElementById("floatToHeroBtn");
 const heroEl = document.getElementById("hero");
 
 if (floatToHeroBtn && heroEl) {
     const updateFloatBtn = () => {
-        // Button tetap tampil (muncul bawah kanan, tetap visible bila scroll ke bawah)
-        // — kita sengaja jangan toggle hidden.
     };
 
     updateFloatBtn();
@@ -68,6 +59,7 @@ if (floatToHeroBtn && heroEl) {
     });
 }
 
+// Stacking section
 document.querySelectorAll(".stack-section").forEach((section) => {
     gsap.to(section, {
         scale: 0.85,

@@ -8,7 +8,7 @@
             ['label' => 'Edit Persediaan'],
         ]" />
 
-    @include('supplies.management.form', [
+    @include('supplies.form', [
         'action' => $action,
         'method' => $method,
         'supply' => $supply,

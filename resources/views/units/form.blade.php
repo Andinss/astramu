@@ -4,7 +4,10 @@
 
     $rawStatus = old('is_active', $formUnit?->is_active);
 
-    $statusValue = ($rawStatus === 1 || $rawStatus === true || $rawStatus === '1' || $rawStatus === 'true') ? 'true' : 'false';
+    // Default form tambah = Aktif (mengikuti default kolom is_active di DB).
+    $statusValue = $rawStatus === null
+        ? 'true'
+        : (($rawStatus === 1 || $rawStatus === true || $rawStatus === '1' || $rawStatus === 'true') ? 'true' : 'false');
 @endphp
 
 <form action="{{ $action }}" method="POST"

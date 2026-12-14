@@ -61,28 +61,84 @@
       cursor: not-allowed;
     }
   }
+  /* Scrollbar seragam untuk halaman, sidebar, tabel, dan area scroll
+     lain: tipis 6px, track transparan, thumb abu muda — sama seperti
+     landing. Dulu semua disembunyikan; sekarang ditampilkan agar
+     scroll vertikal halaman dan sidebar terlihat. */
   ::-webkit-scrollbar {
-    display: none;
+    width: 6px;
+    height: 6px;
   }
-  /* Scrollbar hanya tampil di area tabel (data-table), mengikuti
-     gaya halus restu desain. Area lain tetap tersembunyi. */
-  .table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-  }
-  .table-scroll::-webkit-scrollbar {
-    display: block;
-    width: 8px;
-    height: 8px;
-  }
-  .table-scroll::-webkit-scrollbar-track {
+  ::-webkit-scrollbar-track {
     background: transparent;
   }
-  .table-scroll::-webkit-scrollbar-thumb {
+  ::-webkit-scrollbar-thumb {
     background-color: #cbd5e1;
     border-radius: 9999px;
   }
-  .table-scroll::-webkit-scrollbar-thumb:hover {
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+  }
+
+  /* Firefox memakai properti standar (tidak mendukung ::-webkit-scrollbar). */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    body,
+    .custom-scrollbar,
+    .table-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+  }
+
+  /* Scrollbar halaman versi app: tampilan sama dengan landing.
+     JS (resources/js/app-scrollbar.js) menambahkan class ini ke <html>
+     lalu menggambar scrollbar sendiri, sehingga native html/body
+     disembunyikan. Kalau JS gagal dimuat, aturan native 6px di atas
+     tetap menjadi fallback. */
+  html.app-custom-scrollbars {
+    scrollbar-width: none;
+  }
+
+  html.app-custom-scrollbars::-webkit-scrollbar,
+  html.app-custom-scrollbars body::-webkit-scrollbar {
+    display: none;
+  }
+
+  #app-scrollbars {
+    position: fixed;
+    inset: 0;
+    z-index: 46; /* di atas topbar (40) & sidebar (45), di bawah modal */
+    pointer-events: none;
+  }
+
+  .app-sb-track {
+    position: fixed;
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 0.18s ease;
+    touch-action: none;
+  }
+
+  .app-sb-track.is-visible {
+    opacity: 1;
+  }
+
+  .app-sb-thumb {
+    position: absolute;
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+
+  .app-sb-track-y .app-sb-thumb {
+    width: 6px;
+    left: 2px;
+    top: 0;
+  }
+
+  .app-sb-track:hover .app-sb-thumb,
+  .app-sb-track.is-dragging .app-sb-thumb {
     background-color: #94a3b8;
   }
 

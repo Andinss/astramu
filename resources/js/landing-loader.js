@@ -1,4 +1,4 @@
-
+// Lazy-load kalender
 const target = document.getElementById('landing-calendar');
 
 let requested = false;
@@ -25,7 +25,6 @@ if (target) {
 
         observer.observe(target);
     } else {
-   
         window.addEventListener('load', loadCalendar, { once: true });
     }
 }

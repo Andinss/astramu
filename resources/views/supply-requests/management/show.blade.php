@@ -4,7 +4,6 @@
     <x-page-header title="Detail Permintaan" description="Kelola permintaan barang persediaan."
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('dashboard')],
-            ['label' => 'Persediaan', 'url' => route('data-supplie')],
             ['label' => 'Permintaan', 'url' => route('supply-request.index')],
             ['label' => 'Detail'],
         ]" />
