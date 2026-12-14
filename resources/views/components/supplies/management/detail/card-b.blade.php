@@ -1,4 +1,4 @@
-    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="overflow-x-auto">
                     <table data-table data-search-placeholder="Cari kode permintaan, pemohon..."
                         data-label="riwayat permintaan" data-total-label="Permintaan" data-page-size="5"
