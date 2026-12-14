@@ -5,8 +5,8 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Informasi Surat</h2>
                     </div>
-                    <span class="font-mono text-xs text-slate-500 bg-white px-2 py-1 border border-slate-200 rounded">
-                        ARSIP-SURAT
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
+                        Arsip-Surat
                     </span>
                 </div>
 
@@ -17,12 +17,12 @@
                             <div class="flex items-center gap-3">
                                 <span class="font-mono text-lg font-bold text-slate-900 tracking-tight">#{{ $archive->letter_number }}</span>
                                 @if ($archive->letter_file)
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5"></span>Berkas Tersedia
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
+                                        Berkas Tersedia
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5"></span>Tanpa Berkas
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
+                                        Tanpa Berkas
                                     </span>
                                 @endif
                             </div>
