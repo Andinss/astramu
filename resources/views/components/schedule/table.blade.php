@@ -1,4 +1,4 @@
- <div data-table-filters class="flex flex-wrap items-center gap-3">
+<div data-table-filters class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
             <div class="relative">
                 <select id="period" name="period" data-slim data-table-filter="period"
@@ -55,7 +55,7 @@
                     @if ($academicPeriod && $schedule->academic_period_id !== $academicPeriod->id) hidden @endif>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ \App\Models\Schedule::dayColor($schedule->day_of_week) }}">
                             {{ ucfirst($schedule->day_of_week) }}
                         </span>
                     </td>
