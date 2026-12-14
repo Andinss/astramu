@@ -5,7 +5,6 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Informasi Peminjaman</h2>
                     </div>
-
                 </div>
 
                 <div class="p-6">
@@ -88,12 +87,9 @@
                             <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                                 Status Peminjaman</dt>
                            <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
-{{ $booking->statusLabel() }} </span>
-
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $booking->statusBadgeStyle() }}">
+                        {{ $booking->statusLabel() }} </span>
                         </div>
-
-
                     </dl>
 
                     @if ($booking->notes)

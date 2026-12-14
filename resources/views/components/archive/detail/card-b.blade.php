@@ -5,8 +5,7 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
                         <h2 class="text-base font-bold text-slate-900">Berkas Dokumen</h2>
                     </div>
-                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i class="ri-attachment-2 text-slate-500 text-sm"></i>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
                         {{ $archive->letter_file ? '1 Berkas' : '0 Berkas' }}
                     </span>
                 </div>

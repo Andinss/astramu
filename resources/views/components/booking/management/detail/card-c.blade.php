@@ -5,7 +5,9 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
                         <h2 class="text-base font-bold text-slate-900">Barang</h2>
                     </div>
-                    <span class="text-xs text-slate-500">{{ $booking->items->count() }} barang</span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
+                        {{ $booking->items->count() }} barang
+                    </span>
                 </div>
 
                 @if ($booking->items->isEmpty())
@@ -39,12 +41,12 @@
                                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                                             @if ($bookingItem->isReturned())
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white">
                                                     Barang Sudah Dikembalikan
                                                 </span>
                                             @else
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500 text-white">
                                                     Barang Belum Dikembalikan
                                                 </span>
                                             @endif

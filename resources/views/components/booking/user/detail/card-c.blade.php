@@ -1,12 +1,11 @@
-        <!-- Card C: Barang yang Dipesan -->
+<!-- Card C: Barang yang Dipesan -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>
                         <h2 class="text-base font-bold text-slate-900">Barang yang Dipesan</h2>
                     </div>
-                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i class="ri-archive-2-line text-slate-500 text-sm"></i>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
                         {{ $booking->items->count() }} Barang
                     </span>
                 </div>
@@ -51,12 +50,12 @@
                                         <td class="py-3.5 px-5 text-center whitespace-nowrap">
                                             @if ($bookingItem->isReturned())
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500 text-white">
                                                     Dikembalikan
                                                 </span>
                                             @else
                                                 <span
-                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                                    class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-500 text-white">
                                                     Belum Dikembalikan
                                                 </span>
                                             @endif

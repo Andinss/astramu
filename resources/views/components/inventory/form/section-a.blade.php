@@ -9,24 +9,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-            <!-- Kode Aset (Readonly) -->
-            <div>
-                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
-                    Kode Aset
-                </label>
-                <div class="relative">
-                    <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') field-invalid @enderror"
-                        id="code" name="code" type="text" readonly
-                        placeholder="Otomatis dibuat oleh sistem"
-                        value="{{ old('code', $formInventory?->code ?? $generatedCode ?? '') }}">
-                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                </div>
-                @error('code')
-                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @enderror
-            </div>
-
             <!-- Nama Barang -->
             <div>
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="name">
@@ -42,6 +24,24 @@
                     <i class="ri-archive-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('name')
+                    <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <!-- Kode Aset -->
+            <div>
+                <label class="block text-[13px] font-semibold text-slate-900 mb-1.5" for="code">
+                    Kode Aset
+                </label>
+                <div class="relative">
+                    <input
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code') field-invalid @enderror"
+                        id="code" name="code" type="text" readonly
+                        placeholder="Otomatis dibuat oleh sistem"
+                        value="{{ old('code', $formInventory?->code ?? $generatedCode ?? '') }}">
+                    <i class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                </div>
+                @error('code')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
                 @enderror
             </div>

@@ -30,17 +30,18 @@ class Schedule extends Model
     ];
 
     /**
-     * Warna lencana hari di tabel jadwal (halaman Jadwal) — selang-seling biru & kuning.
-     * 'bg' = latar lembut, 'fg' = teks, 'border' = warna aksen.
+     * Warna lencana hari di tabel jadwal (halaman Jadwal) — satu warna per hari.
+     * 'bg' = class latar Tailwind solid, 'fg' = class teks, 'border' = aksen.
+     * Dipakai lewat `dayColor()`.
      */
     public const DAY_COLORS = [
-        'senin' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
-        'selasa' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
-        'rabu' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
-        'kamis' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
-        'jumat' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
-        'sabtu' => ['bg' => '#fefce8', 'fg' => '#854d0e', 'border' => '#eab308'],
-        'minggu' => ['bg' => '#eff6ff', 'fg' => '#1e40af', 'border' => '#2563eb'],
+        'senin' => ['bg' => 'bg-amber-500', 'fg' => 'text-white', 'border' => 'bg-amber-500'],
+        'selasa' => ['bg' => 'bg-lime-500', 'fg' => 'text-white', 'border' => 'bg-lime-500'],
+        'rabu' => ['bg' => 'bg-emerald-500', 'fg' => 'text-white', 'border' => 'bg-emerald-500'],
+        'kamis' => ['bg' => 'bg-teal-500', 'fg' => 'text-white', 'border' => 'bg-teal-500'],
+        'jumat' => ['bg' => 'bg-sky-500', 'fg' => 'text-white', 'border' => 'bg-sky-500'],
+        'sabtu' => ['bg' => 'bg-orange-500', 'fg' => 'text-white', 'border' => 'bg-orange-500'],
+        'minggu' => ['bg' => 'bg-rose-500', 'fg' => 'text-white', 'border' => 'bg-rose-500'],
     ];
 
     /**
@@ -110,6 +111,16 @@ class Schedule extends Model
         'end_time' => 'datetime:H:i',
         'number_of_students' => 'integer',
     ];
+
+    /**
+     * Class warna badge untuk satu hari (pill solid).
+     */
+    public static function dayColor(string $day): string
+    {
+        $color = self::DAY_COLORS[strtolower($day)] ?? null;
+
+        return $color ? $color['bg'].' '.$color['fg'] : 'bg-slate-400 text-white';
+    }
 
     /**
      * Warna program studi untuk satu jadwal — deterministik dan dibagikan

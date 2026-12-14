@@ -1,4 +1,4 @@
-<table data-table data-search-placeholder="Cari kode barang, nama, atau kategori..."
+    <table data-table data-search-placeholder="Cari kode barang, nama, atau kategori..."
         data-label="data persediaan" data-total-label="Persediaan" data-page-size="10" data-page-sizes="10,25,50,100"
         class="w-full text-left border-collapse">
         <thead>

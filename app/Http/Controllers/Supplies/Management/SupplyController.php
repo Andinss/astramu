@@ -3,14 +3,10 @@
 namespace App\Http\Controllers\Supplies\Management;
 
 use App\Exports\SuppliesExport;
-use App\Exports\SupplyRequestsExport;
 use App\Http\Controllers\Concerns\StoresSafeUploads;
 use App\Http\Controllers\Controller;
 use App\Models\Supplie;
-use App\Models\SupplyRequest;
 use App\Models\SupplyTransaction;
-use App\Notifications\SupplyRequestStatusUpdated;
-use App\Services\NotificationService;
 use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
@@ -203,86 +199,6 @@ class SupplyController extends Controller
         return redirect()->route('data-supplie');
     }
 
-    /* ========================================================
-     * SUPPLY REQUEST MANAGEMENT
-     * ===================================================== */
-
-    public function requestIndex()
-    {
-        $requests = SupplyRequest::with(['user', 'supply', 'approvedBy'])
-            ->latest()
-            ->get();
-
-        return view('supplies.management.requests', compact('requests'));
-    }
-
-    public function requestShow(SupplyRequest $supplyRequest)
-    {
-        $supplyRequest->load(['user', 'supply', 'approvedBy']);
-
-        return view('supplies.management.request-show', compact('supplyRequest'));
-    }
-
-    public function requestComplete(Request $request, SupplyRequest $supplyRequest)
-    {
-        try {
-            if ($supplyRequest->status !== 'Pending') {
-                ToastMagic::error('Gagal', 'Hanya permintaan berstatus Menunggu yang dapat diselesaikan.');
-
-                return back();
-            }
-
-            $supply = $supplyRequest->supply;
-
-            if (! $supply) {
-                ToastMagic::error('Gagal', 'Barang persediaan tidak ditemukan.');
-
-                return back();
-            }
-
-            $stockNow = $supply->availableStock();
-
-            if ($stockNow < $supplyRequest->quantity) {
-                ToastMagic::error('Stok Tidak Cukup', 'Stok tersedia hanya '.$stockNow.' '.$supply->unit.'.');
-
-                return back();
-            }
-
-            DB::transaction(function () use ($supplyRequest, $supply, $request) {
-                $supply->applyOutgoingStock($supplyRequest->quantity);
-
-                $supplyRequest->update([
-                    'status' => 'Completed',
-                    'approved_by' => $request->user()->id,
-                    'processed_at' => now(),
-                    'completed_at' => now(),
-                ]);
-            });
-
-            $supplyRequest->loadMissing(['user', 'supply']);
-            NotificationService::notifyUser($supplyRequest->user, new SupplyRequestStatusUpdated([
-                'category' => 'supply_request',
-                'title' => 'Permintaan persediaan selesai',
-                'message' => 'Permintaan "'.($supplyRequest->supply?->name ?? $supplyRequest->code).'" ('.$supplyRequest->code.') telah diselesaikan.',
-                'url' => route('my-supply-request.show', $supplyRequest),
-                'reference_code' => $supplyRequest->code,
-                'status' => $supplyRequest->statusLabel(),
-                'actor_name' => $request->user()?->name,
-                'icon' => 'ri-checkbox-circle-line',
-                'icon_bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
-            ]), $request->user()?->id);
-
-            ToastMagic::success('Berhasil', 'Permintaan "'.$supplyRequest->code.'" telah diselesaikan & stok diperbarui.');
-
-            return redirect()->route('supply-request.show', $supplyRequest);
-        } catch (\Exception $e) {
-            report($e);
-            ToastMagic::error('Error', 'Gagal menyelesaikan permintaan. Coba lagi.');
-
-            return back();
-        }
-    }
-
     public function transactionStore(Request $request, Supplie $supply)
     {
         try {
@@ -329,13 +245,6 @@ class SupplyController extends Controller
         }
     }
 
-    /* ========================================================
-     * EXPORT (Excel / PDF) — Persediaan & Permintaan
-     * ===================================================== */
-
-    /**
-     * Export persediaan — Excel (Unduh) atau halaman cetak/PDF.
-     */
     public function exportSupplies(Request $request)
     {
         $request->validate(['export_format' => ['nullable', 'in:pdf,excel']]);
@@ -349,40 +258,11 @@ class SupplyController extends Controller
         return Excel::download(new SuppliesExport($supplies), 'persediaan-'.date('Ymd-His').'.xlsx');
     }
 
-    /**
-     * Halaman cetak persediaan (dipakai Export PDF).
-     */
     public function printSupplies(Request $request)
     {
         $supplies = $this->baseSupplyQuery($request)->get()->sortBy('code')->values();
 
         return response()->view('supplies.management.print', $this->supplyPrintContext($request, $supplies));
-    }
-
-    /**
-     * Export permintaan persediaan — Excel (Unduh) atau halaman cetak/PDF.
-     */
-    public function exportRequests(Request $request)
-    {
-        $request->validate(['export_format' => ['nullable', 'in:pdf,excel']]);
-
-        $requests = $this->baseRequestQuery($request)->get()->sortByDesc('created_at')->values();
-
-        if (($request->export_format ?? 'pdf') === 'pdf') {
-            return response()->view('supplies.management.requests-print', $this->requestPrintContext($request, $requests));
-        }
-
-        return Excel::download(new SupplyRequestsExport($requests), 'permintaan-'.date('Ymd-His').'.xlsx');
-    }
-
-    /**
-     * Halaman cetak permintaan (dipakai Export PDF).
-     */
-    public function printRequests(Request $request)
-    {
-        $requests = $this->baseRequestQuery($request)->get()->sortByDesc('created_at')->values();
-
-        return response()->view('supplies.management.requests-print', $this->requestPrintContext($request, $requests));
     }
 
     private function baseSupplyQuery(Request $request): Builder
@@ -398,22 +278,6 @@ class SupplyController extends Controller
             ->when($to, fn ($query) => $query->whereDate('acquired_at', '<=', $to));
     }
 
-    private function baseRequestQuery(Request $request): Builder
-    {
-        $status = $request->input('status');
-        $unit = $request->input('unit');
-        $from = $request->input('tanggal_awal');
-        $to = $request->input('tanggal_akhir');
-
-        return SupplyRequest::query()
-            ->with(['user', 'supply'])
-            ->when($status, fn ($query) => $query->where('status', $status))
-            ->when($unit, fn ($query) => $query->whereHas('user', fn ($q) => $q
-                ->whereHas('unit', fn ($q2) => $q2->where('name', $unit))))
-            ->when($from, fn ($query) => $query->whereDate('created_at', '>=', $from))
-            ->when($to, fn ($query) => $query->whereDate('created_at', '<=', $to));
-    }
-
     private function supplyPrintContext(Request $request, Collection $supplies): array
     {
         $from = $request->input('tanggal_awal');
@@ -422,19 +286,6 @@ class SupplyController extends Controller
         return [
             'supplies' => $supplies,
             'kategoriFilter' => $request->input('kategori'),
-            'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
-        ];
-    }
-
-    private function requestPrintContext(Request $request, Collection $requests): array
-    {
-        $from = $request->input('tanggal_awal');
-        $to = $request->input('tanggal_akhir');
-
-        return [
-            'requests' => $requests,
-            'statusLabel' => $request->input('status'),
-            'unitFilter' => $request->input('unit'),
             'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
         ];
     }

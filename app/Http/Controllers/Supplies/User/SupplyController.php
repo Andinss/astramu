@@ -88,7 +88,7 @@ class SupplyController extends Controller
 
             ToastMagic::success('Berhasil', 'Permintaan "' . $supply->name . '" berhasil diajukan.');
 
-    return redirect()->route('data-my-supply-request');
+            return redirect()->route('my-supply-request.index');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
             ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
@@ -100,23 +100,5 @@ class SupplyController extends Controller
 
             return back()->withInput();
         }
-    }
-
-    public function requestIndex(Request $request)
-    {
-        $requests = SupplyRequest::with(['supply', 'approvedBy'])
-            ->where('user_id', $request->user()->id)
-            ->latest()
-            ->get();
-
-        return view('supplies.user.requests', compact('requests'));
-    }
-
-    public function requestShow(SupplyRequest $supplyRequest)
-    {
-        abort_if($supplyRequest->user_id !== request()->user()->id, 403);
-        $supplyRequest->load(['supply', 'approvedBy', 'user']);
-
-        return view('supplies.user.request-show', compact('supplyRequest'));
     }
 }
