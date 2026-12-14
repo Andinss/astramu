@@ -1,12 +1,11 @@
-        <!-- Card B: Ruangan yang Dipesan -->
+<!-- Card B: Ruangan yang Dipesan -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Ruangan yang Dipesan</h2>
                     </div>
-                    <span class="text-xs text-slate-500 flex items-center gap-1">
-                        <i class="ri-door-open-line text-slate-500 text-sm"></i>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
                         {{ $booking->rooms->count() }} Ruangan
                     </span>
                 </div>

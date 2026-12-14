@@ -1,4 +1,4 @@
-        <!-- Card A: Informasi Booking -->
+<!-- Card A: Informasi Booking -->
         <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
             <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
@@ -80,7 +80,7 @@
                         <dt class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
                             Status Peminjaman</dt>
                         <span
-                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium border {{ $booking->statusBadgeStyle() }}">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $booking->statusBadgeStyle() }}">
                             {{ $booking->statusLabel() }} </span>
                     </div>
                 </dl>

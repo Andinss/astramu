@@ -5,7 +5,9 @@
                         <span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>
                         <h2 class="text-base font-bold text-slate-900">Ruangan</h2>
                     </div>
-                    <span class="text-xs text-slate-500">{{ $booking->rooms->count() }} ruangan</span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">
+                        {{ $booking->rooms->count() }} ruangan
+                    </span>
                 </div>
 
                 @if ($booking->rooms->isEmpty())

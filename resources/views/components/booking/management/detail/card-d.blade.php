@@ -53,7 +53,7 @@
                     @endphp
 
                     <!-- Kotak Informasi menggunakan style dari Model -->
-                    <div class="{{ $badgeStyle }} border rounded-xl p-4 flex items-start gap-3">
+                    <div class="{{ $badgeStyle }} rounded-xl p-4 flex items-start gap-3">
                         <i class="{{ $statusConfig['icon'] }} mt-0.5 text-[18px]"></i>
                         <div class="text-[13px] leading-relaxed">
                             <strong class="font-semibold block mb-0.5">{{ $statusConfig['title'] }}</strong>
