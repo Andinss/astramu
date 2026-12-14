@@ -20,9 +20,9 @@
         </div>
 
         <div class="hidden md:flex items-center gap-2">
-            <a href="{{ route('login.view') }}"
+            <a href="{{ auth()->check() ? route('dashboard') : route('login.view') }}"
                 class="inline-flex items-center gap-1.5 text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 px-4 py-2 rounded-full transition shadow-sm shadow-brand-600/25">
-                Masuk
+                {{ auth()->check() ? 'Dashboard' : 'Masuk' }}
             </a>
         </div>
 
@@ -47,9 +47,9 @@
                 class="mobile-link px-4 py-2.5 rounded-xl text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition">Penggunaan</a>
 
             <hr class="border-slate-100 my-1">
-            <a href="{{ route('login.view') }}"
+            <a href="{{ auth()->check() ? route('dashboard') : route('login.view') }}"
                 class="bg-brand-600 text-white px-4 py-2.5 rounded-xl text-center font-semibold">
-                Masuk
+                {{ auth()->check() ? 'Dashboard' : 'Masuk' }}
             </a>
         </div>
     </div>

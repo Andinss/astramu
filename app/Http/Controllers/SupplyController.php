@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Supplies\Management;
+namespace App\Http\Controllers;
 
 use App\Exports\SuppliesExport;
 use App\Http\Controllers\Concerns\StoresSafeUploads;
@@ -25,12 +25,12 @@ class SupplyController extends Controller
     {
         $supplies = Supplie::with('user')->latest()->get();
 
-        return view('supplies.management.index', compact('supplies'));
+        return view('supplies.index', compact('supplies'));
     }
 
     public function create()
     {
-        return view('supplies.management.create', [
+        return view('supplies.create', [
             'action' => route('supplie.store'),
             'method' => 'POST',
             'supply' => null,
@@ -47,7 +47,7 @@ class SupplyController extends Controller
             'transactions',
         ]);
 
-        return view('supplies.management.show', compact('supply'));
+        return view('supplies.show', compact('supply'));
     }
 
     public function store(Request $request)
@@ -98,7 +98,7 @@ class SupplyController extends Controller
 
     public function edit(Supplie $supply)
     {
-        return view('supplies.management.edit', [
+        return view('supplies.edit', [
             'action' => route('supplie.update', $supply),
             'method' => 'PUT',
             'supply' => $supply,
@@ -252,7 +252,7 @@ class SupplyController extends Controller
         $supplies = $this->baseSupplyQuery($request)->get()->sortBy('code')->values();
 
         if (($request->export_format ?? 'pdf') === 'pdf') {
-            return response()->view('supplies.management.print', $this->supplyPrintContext($request, $supplies));
+            return response()->view('supplies.print', $this->supplyPrintContext($request, $supplies));
         }
 
         return Excel::download(new SuppliesExport($supplies), 'persediaan-'.date('Ymd-His').'.xlsx');
@@ -262,7 +262,7 @@ class SupplyController extends Controller
     {
         $supplies = $this->baseSupplyQuery($request)->get()->sortBy('code')->values();
 
-        return response()->view('supplies.management.print', $this->supplyPrintContext($request, $supplies));
+        return response()->view('supplies.print', $this->supplyPrintContext($request, $supplies));
     }
 
     private function baseSupplyQuery(Request $request): Builder

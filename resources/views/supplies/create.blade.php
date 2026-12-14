@@ -8,7 +8,7 @@
             ['label' => 'Tambah Data Persediaan']
         ]" />
 
-    @include('supplies.management.form', [
+    @include('supplies.form', [
         'action' => $action,
         'method' => $method,
         'generatedCode' => $generatedCode,

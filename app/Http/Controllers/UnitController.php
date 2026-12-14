@@ -33,11 +33,11 @@ class UnitController extends Controller
             $data = $request->validate([
                 'name' => array_merge(FieldRules::personName(100), [Rule::unique('units', 'name')]),
                 'description' => FieldRules::freeText(255, 2, false),
-                'is_active' => ['required', 'boolean'],
+                'is_active' => ['required', 'in:true,false,1,0'],
             ]);
-            
+
             $data['code_unit'] = Unit::generateCode();
-            $data['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
+            $data['is_active'] = $request->boolean('is_active');
 
             Unit::create($data);
             ToastMagic::success('Success', 'Berhasil Membuat Data Unit !');
@@ -67,11 +67,11 @@ class UnitController extends Controller
             $rules = [
                 'name' => array_merge(FieldRules::personName(100), [Rule::unique('units', 'name')->ignore($unit->id)]),
                 'description' => FieldRules::freeText(255, 2, false),
-                'is_active' => ['required', 'boolean'],
+                'is_active' => ['required', 'in:true,false,1,0'],
             ];
 
             $validatedData = $request->validate($rules);
-            $validatedData['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
+            $validatedData['is_active'] = $request->boolean('is_active');
 
             $unit->update($validatedData);
 

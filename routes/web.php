@@ -20,8 +20,7 @@ use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\StudyProgramController;
-use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
-use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
+use App\Http\Controllers\SupplyController as ManagementSupplyController;
 use App\Http\Controllers\SupplyRequests\Management\SupplyRequestController as ManagementSupplyRequestController;
 use App\Http\Controllers\SupplyRequests\User\SupplyRequestController as UserSupplyRequestController;
 use App\Http\Controllers\UnitController;
@@ -36,7 +35,7 @@ Route::get('/landing/jadwal', [LandingController::class, 'schedule'])
     ->middleware('throttle:30,1')
     ->name('landing.schedule');
 // Auth
-Route::get('/login', [AuthController::class, 'index'])->name('login.view');
+Route::get('/login', [AuthController::class, 'index'])->middleware('guest')->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -69,6 +68,14 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::prefix('dashboard')
     ->middleware(['auth'])
     ->group(function () {
+
+        // Export rekap dashboard (Excel/PDF) — sebelum route /dashboard/{...}.
+        Route::post('/export', [DashboardController::class, 'export'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard.export');
+        Route::get('/print', [DashboardController::class, 'print'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard.print');
 
         Route::get('/notification', [NotificationController::class, 'index'])
             ->name('data-notification');
@@ -345,23 +352,23 @@ Route::prefix('dashboard')
             ->name('supply-request.complete');
 
         // Supply (User)
-        Route::prefix('my-supply')->group(function () {
-            Route::get('/', [UserSupplyController::class, 'index'])
+        Route::prefix('my-supplies')->group(function () {
+            Route::get('/', [UserSupplyRequestController::class, 'index'])
                 ->middleware('permission:my-supplies.view')
                 ->name('data-my-supply');
-            Route::get('/{supply}', [UserSupplyController::class, 'show'])
+            Route::get('/{supply}', [UserSupplyRequestController::class, 'show'])
                 ->middleware('permission:my-supplies.view')
                 ->name('my-supply.show');
-            Route::post('/{supply}/request', [UserSupplyController::class, 'requestStore'])
+            Route::post('/{supply}/request', [UserSupplyRequestController::class, 'requestStore'])
                 ->middleware('permission:my-supplies.view')
                 ->name('my-supply.request');
         });
 
         // Supply Request (User)
-        Route::get('/my-supply-requests', [UserSupplyRequestController::class, 'index'])
+        Route::get('/my-supply-requests', [UserSupplyRequestController::class, 'requestIndex'])
             ->middleware('permission:my-supplies.view')
             ->name('my-supply-request.index');
-        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyRequestController::class, 'show'])
+        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyRequestController::class, 'requestShow'])
             ->middleware('permission:my-supplies.view')
             ->name('my-supply-request.show');
 

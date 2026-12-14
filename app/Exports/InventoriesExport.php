@@ -3,6 +3,7 @@
 namespace App\Exports;
 
 use App\Models\Inventory;
+use App\Services\DepreciationService;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
@@ -10,10 +11,29 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 
 /**
- * Export inventaris — kolom mengikuti tabel halaman Inventaris.
+ * Export inventaris — 11 kolom aktiva: kode, nama, biaya, umur ekonomis,
+ * depresiasi bulanan/tahunan, akumulasi, nilai buku, lokasi, kondisi, kategori.
+ *
+ * HEADINGS & row() dipakai bersama oleh export Excel dan halaman cetak/PDF
+ * (resources/views/inventories/print.blade.php) agar isinya selalu sama.
  */
 class InventoriesExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping
 {
+    /** Urutan kolom sekaligus label header. */
+    public const HEADINGS = [
+        'kode_aktiva' => 'Kode Aktiva',
+        'nama_aktiva' => 'Nama Aktiva',
+        'harga_perolehan' => 'Harga Perolehan',
+        'umur_ekonomis' => 'Umur Ekonomis',
+        'depresiasi_bulan' => 'Depresiasi/Bulan',
+        'depresiasi_tahun' => 'Depresiasi/Tahun',
+        'akumulasi_depresiasi' => 'Akumulasi Depresiasi',
+        'nilai_buku' => 'Nilai Buku',
+        'lokasi' => 'Lokasi',
+        'kondisi' => 'Kondisi',
+        'kategori' => 'Kategori',
+    ];
+
     public function __construct(private Collection $inventories) {}
 
     public function collection(): Collection
@@ -23,29 +43,50 @@ class InventoriesExport implements FromCollection, ShouldAutoSize, WithHeadings,
 
     public function headings(): array
     {
-        return ['KODE ASET', 'NAMA ASET', 'KATEGORI', 'LOKASI', 'NILAI', 'KONDISI'];
+        return array_values(self::HEADINGS);
     }
 
     public function map(mixed $row): array
     {
-        /** @var Inventory $row */
+        return array_values(self::row($row));
+    }
+
+    /**
+     * Satu baris data aktiva, urut sesuai HEADINGS.
+     *
+     * @return array<string, string>
+     */
+    public static function row(Inventory $inventory): array
+    {
+        $summary = DepreciationService::summary($inventory);
+
         return [
-            $row->code,
-            $row->name,
-            $row->category ?? '',
-            $row->room?->name ?? '',
-            'Rp '.number_format((float) $row->price, 0, ',', '.'),
-            $this->conditionLabel($row->condition),
+            'kode_aktiva' => $inventory->code ?? '-',
+            'nama_aktiva' => $inventory->name ?? '-',
+            'harga_perolehan' => self::rupiah($summary['acquisition_cost']),
+            'umur_ekonomis' => Inventory::USE_LIFE_OPTIONS[$summary['use_life_months']] ?? '-',
+            'depresiasi_bulan' => self::rupiah($summary['monthly']),
+            'depresiasi_tahun' => self::rupiah($summary['yearly']),
+            'akumulasi_depresiasi' => self::rupiah($summary['accumulated']),
+            'nilai_buku' => self::rupiah($summary['book_value']),
+            'lokasi' => $inventory->room?->code ?? '-',
+            'kondisi' => self::conditionLabel($inventory->condition),
+            'kategori' => $inventory->category ?? '-',
         ];
     }
 
-    private function conditionLabel(?string $condition): string
+    public static function rupiah(float $value): string
+    {
+        return 'Rp '.number_format($value, 0, ',', '.');
+    }
+
+    public static function conditionLabel(?string $condition): string
     {
         return match ($condition) {
             'baik' => 'Baik',
-            'rusak_ringan' => 'Rusak Ringan',
-            'rusak_berat' => 'Rusak Berat',
-            default => $condition ?? '',
+            'diperbaiki' => 'Diperbaiki',
+            'rusak' => 'Rusak',
+            default => $condition ?? '-',
         };
     }
 }

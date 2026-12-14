@@ -1,4 +1,3 @@
-
 (function () {
     'use strict';
 
@@ -9,8 +8,6 @@
     var finishProgress = window.__landingProgressDone || function () {};
 
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    // Mouse/trackpad asli. Di layar sentuh (HP & tablet) kontrol mouse dan
-    // listener scroll Vanta tidak berguna, jadi dimatikan.
     var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
     if (reduceMotion) {
@@ -21,7 +18,7 @@
     var p5Url = el.getAttribute('data-p5') || '/asset/vanta/p5.min.js';
     var vantaUrl = el.getAttribute('data-vanta') || '/asset/vanta/vanta.topology.min.js';
 
-
+    // Loader script
     function loadScript(src) {
         return new Promise(function (resolve, reject) {
             var existing = document.querySelector('script[data-hero-src="' + src + '"]');
@@ -49,7 +46,6 @@
         });
     }
 
-    /** Tunggu dua frame supaya elemen hero sudah punya ukuran final. */
     function afterPaint() {
         return new Promise(function (resolve) {
             requestAnimationFrame(function () {
@@ -58,15 +54,7 @@
         });
     }
 
-    /**
-     * Batasi kerapatan piksel kanvas p5.
-     *
-     * Instance p5 baru dibuat Vanta saat setup() berjalan di frame pertama,
-     * jadi effect.p5 belum ada tepat setelah VANTA.TOPOLOGY() dipanggil.
-     * Karena itu tunggu sampai instance-nya siap, baru atur density.
-     * Tanpa ini kanvas memakai devicePixelRatio penuh (3x di HP) — 9x lebih
-     * banyak piksel daripada yang terlihat, dan itu sumber utama frame drop.
-     */
+    // Batasi pixel density
     function capPixelDensity(effect, maxDensity) {
         var tries = 0;
 
@@ -84,7 +72,6 @@
                 try {
                     p5.pixelDensity(maxDensity);
                 } catch (error) {
-                    // Bukan masalah: hanya optimasi tambahan.
                 }
             }
         }
@@ -92,6 +79,7 @@
         apply();
     }
 
+    // Jalankan Vanta
     function start() {
         if (typeof VANTA === 'undefined' || !VANTA.TOPOLOGY) {
             throw new Error('VANTA.TOPOLOGY tidak tersedia');
@@ -99,9 +87,6 @@
 
         var effect = VANTA.TOPOLOGY({
             el: el,
-            // Di layar sentuh tidak ada kursor mouse. Mematikan mouseControls
-            // juga menghapus listener scroll Vanta yang membaca rect kanvas
-            // pada setiap scroll — salah satu sumber patah-patah di mobile.
             mouseControls: finePointer,
             touchControls: true,
             gyroControls: false,
@@ -113,13 +98,11 @@
             backgroundColor: 0xffffff
         });
 
-        // Perangkat sentuh (HP/tablet): 1x. Desktop HiDPI: maksimal 1.5x.
-        // Animasi tetap sama, jumlah piksel yang digambar turun drastis.
         capPixelDensity(effect, finePointer ? 1.5 : 1);
 
         window.__heroVanta = effect;
 
-      
+
         requestAnimationFrame(function () {
             el.classList.add('is-ready');
         });
@@ -143,7 +126,7 @@
         })
         .then(start)
         .catch(function (error) {
-          
+
             if (window.console && console.warn) {
                 console.warn('[AstraMU] Animasi hero dilewati:', error);
             }

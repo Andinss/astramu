@@ -12,17 +12,13 @@ import 'fullcalendar/themes/breezy/theme.css';
 import 'fullcalendar/themes/breezy/palettes/indigo.css';
 import '../css/schedule-calendar.css';
 
-// Konten event & tooltip dipakai bersama dengan kalender dashboard,
-// supaya tampilan landing benar-benar sama (bukan tiruan), tanpa ikut
-// memuat/menjalankan inisialisasi kalender dashboard.
 import {
     renderEventContent,
     attachEventTooltip,
     detachEventTooltip,
 } from './calendar-event-ui';
 
-
-
+// Data & filter
 const eventCache = new Map();
 let calendar = null;
 let slotRangeApplied = false;
@@ -80,6 +76,7 @@ function semesterValues() {
     return list;
 }
 
+// Filter event
 function matchesFilters(event) {
     const props = event.extendedProps || {};
 
@@ -94,7 +91,6 @@ function matchesFilters(event) {
     return true;
 }
 
-
 function prepare(event) {
     return {
         ...event,
@@ -106,7 +102,6 @@ function prodiSelect() {
     return document.getElementById('landing-cal-prodi');
 }
 
-
 function setProdiOptionsState() {
     if (! prodiSlim) return;
 
@@ -116,7 +111,6 @@ function setProdiOptionsState() {
         prodiSlim.disable();
     }
 }
-
 
 function applyFilters() {
     if (! calendar) return;
@@ -132,7 +126,6 @@ function semesterSelect() {
     return document.getElementById('landing-cal-semester');
 }
 
-/** Bangun ulang opsi Semester saat Prodi berubah. */
 function rebuildSemesterOptions() {
     if (! semesterSlim) return;
 
@@ -201,7 +194,6 @@ function initSemesterFilter() {
     rebuildSemesterOptions();
 }
 
-
 function renderSummary(payload) {
     const countEl = document.getElementById('landing-cal-count');
 
@@ -229,6 +221,7 @@ function applySlotRange(payload) {
     });
 }
 
+// Ambil event
 function fetchEvents(fetchInfo, success, failure, listUrl) {
     if (! listUrl) {
         success([]);
@@ -274,6 +267,7 @@ function fetchEvents(fetchInfo, success, failure, listUrl) {
         });
 }
 
+// Init kalender
 function initLandingCalendar() {
     const el = document.getElementById('landing-calendar');
 

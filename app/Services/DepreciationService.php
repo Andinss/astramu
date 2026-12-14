@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Depreciation;
 use App\Models\Inventory;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -117,6 +118,65 @@ class DepreciationService
     }
 
     /**
+     * Ringkasan depresiasi satu aset (tanpa membangun proyeksi penuh).
+     *
+     * Dipakai halaman detail sekaligus export/print agar angkanya selalu
+     * identik. Jika relasi depreciations sudah di-load (export banyak data),
+     * tidak ada query tambahan per baris.
+     *
+     * @return array{
+     *     acquisition_cost: float,
+     *     monthly: float,
+     *     yearly: float,
+     *     accumulated: float,
+     *     book_value: float,
+     *     use_life_months: int,
+     *     posted_count: int,
+     *     remaining_months: int
+     * }
+     */
+    public static function summary(Inventory $inventory): array
+    {
+        $acquisition = (float) $inventory->acquisition_cost;
+        $life = max(0, (int) $inventory->use_life_months);
+
+        $posted = self::postedRows($inventory);
+        $accumulated = round((float) $posted->sum('depreciation_amount'), 2);
+        $postedCount = $posted->count();
+        $remainingMonths = max(0, $life - $postedCount);
+        $remainingBook = max(0.0, round($acquisition - $accumulated, 2));
+
+        $monthly = $remainingMonths > 0
+            ? round($remainingBook / $remainingMonths, 2)
+            : self::monthlyAmount($inventory);
+
+        return [
+            'acquisition_cost' => $acquisition,
+            'monthly' => $monthly,
+            'yearly' => round($monthly * 12, 2),
+            'accumulated' => $accumulated,
+            'book_value' => $remainingBook,
+            'use_life_months' => $life,
+            'posted_count' => $postedCount,
+            'remaining_months' => $remainingMonths,
+        ];
+    }
+
+    /**
+     * Baris depresiasi yang sudah terposting, urut periode.
+     */
+    private static function postedRows(Inventory $inventory): Collection
+    {
+        if ($inventory->relationLoaded('depreciations')) {
+            return $inventory->depreciations
+                ->sortBy(fn ($row) => $row->depreciation_date->timestamp)
+                ->values();
+        }
+
+        return $inventory->depreciations()->orderBy('depreciation_date')->get();
+    }
+
+    /**
      * Data ringkasan + rincian bulanan/tahunan untuk halaman detail.
      *
      * @return array{
@@ -133,14 +193,12 @@ class DepreciationService
      */
     public static function breakdown(Inventory $inventory): array
     {
-        $acquisition = (float) $inventory->acquisition_cost;
-        $life = max(0, (int) $inventory->use_life_months);
+        $summary = self::summary($inventory);
 
-        $posted = $inventory->depreciations()->orderBy('depreciation_date')->get();
-        $accumulatedPosted = round((float) $posted->sum('depreciation_amount'), 2);
-        $postedCount = $posted->count();
-        $remainingMonths = max(0, $life - $postedCount);
-        $remainingBook = max(0.0, round($acquisition - $accumulatedPosted, 2));
+        $acquisition = $summary['acquisition_cost'];
+        $remainingMonths = $summary['remaining_months'];
+        $remainingBook = $summary['book_value'];
+        $posted = self::postedRows($inventory);
 
         $rows = [];
         $accumulated = 0.0;
@@ -207,20 +265,6 @@ class DepreciationService
             ];
         }
 
-        $currentMonthly = $remainingMonths > 0
-            ? round($remainingBook / $remainingMonths, 2)
-            : self::monthlyAmount($inventory);
-
-        return [
-            'acquisition_cost' => $acquisition,
-            'monthly' => $currentMonthly,
-            'yearly' => round($currentMonthly * 12, 2),
-            'accumulated' => $accumulatedPosted,
-            'book_value' => $remainingBook,
-            'use_life_months' => $life,
-            'posted_count' => $postedCount,
-            'remaining_months' => $remainingMonths,
-            'years' => $years,
-        ];
+        return $summary + ['years' => $years];
     }
 }

@@ -1,17 +1,4 @@
-/* ------------------------------------------------------------------
-   Tampilan event kalender yang dipakai bersama oleh kalender dashboard
-   (schedule-calendar.js) dan kalender landing (landing-calendar.js):
-   isi event + tooltip.
-
-   Modul ini SENGAJA tanpa efek samping:
-     • tidak meng-import FullCalendar/CSS;
-     • tidak menyentuh DOM saat di-import;
-     • tidak menjalankan inisialisasi kalender apa pun.
-
-   Jadi aman di-import dari halaman mana pun tanpa ikut memuat logika
-   kalender dashboard.
- ------------------------------------------------------------------ */
-
+// Konten event
 const DEFAULT_EVENT_LABELS = {
     title: 'Mata Kuliah',
     prodi: 'Program Studi',
@@ -22,15 +9,10 @@ const DEFAULT_EVENT_LABELS = {
 
 let activeEventLabels = { ...DEFAULT_EVENT_LABELS };
 
-/**
- * Ganti label bawaan event/tooltip (dipakai dashboard lewat data-labels).
- * Landing cukup memakai label default.
- */
 export function setEventLabels(labels) {
     activeEventLabels = { ...DEFAULT_EVENT_LABELS, ...(labels || {}) };
 }
 
-/** "08:00" atau "08:00 – 09:40" dari waktu mulai/selesai event. */
 function eventTimeRange(event) {
     if (!event.start) return '';
 
@@ -83,6 +65,7 @@ export function renderEventContent(arg) {
     return { domNodes: [wrap] };
 }
 
+// Tooltip event
 let eventTooltipEl = null;
 
 function getEventTooltipEl() {
@@ -97,7 +80,6 @@ function getEventTooltipEl() {
 
     return eventTooltipEl;
 }
-
 
 function buildTooltipContent(event) {
     const props = event.extendedProps || {};
@@ -148,7 +130,6 @@ function buildTooltipContent(event) {
     return frag;
 }
 
-
 function positionEventTooltip(mouseEvent) {
     if (!eventTooltipEl || !mouseEvent) return;
 
@@ -184,13 +165,7 @@ function hideEventTooltip() {
     }
 }
 
-
-/**
- * Mode Bulan punya bar event yang pendek; background prodi yang lembut
- * nyaris tidak terlihat. Terapkan warna aksen langsung sebagai inline
- * style (important) supaya pasti menang atas style bawaan FullCalendar,
- * dan tetap hanya untuk event jadwal (class `prodi-event`).
- */
+// Gaya event bulanan
 function applyMonthEventStyle(el, event, view) {
     if (view?.type !== 'dayGridMonth') {
         return;
@@ -214,14 +189,11 @@ function applyMonthEventStyle(el, event, view) {
     el.style.setProperty('color', foreground, 'important');
     el.style.setProperty('border-left-color', accent, 'important');
 
-    // Beberapa theme memberi background sendiri di elemen dalam event —
-    // buat transparan supaya warna sama persis dengan mode Minggu.
     el.querySelectorAll('.fc-event-main, .fc-event-main-frame, .fc-event-title, .fc-event-time').forEach((child) => {
         child.style.setProperty('background-color', 'transparent', 'important');
         child.style.setProperty('color', foreground, 'important');
     });
 }
-
 
 export function attachEventTooltip(arg) {
     const el = arg.el;
@@ -229,8 +201,6 @@ export function attachEventTooltip(arg) {
 
     applyMonthEventStyle(el, event, arg.view);
 
-    // Warna aksen prodi dipakai CSS mode Bulan untuk memperkuat background
-    // event (lihat .fc-daygrid-event.prodi-event di schedule-calendar.css).
     if (event?.borderColor) {
         el.style.setProperty('--event-accent', event.borderColor);
     }
@@ -250,7 +220,6 @@ export function attachEventTooltip(arg) {
         hideEventTooltip();
     };
 }
-
 
 export function detachEventTooltip(arg) {
     if (typeof arg.el.fcEventTooltipDetach === 'function') {

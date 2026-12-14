@@ -1,3 +1,4 @@
+// Helper select
 const parseJson = (id) => {
     const el = document.getElementById(id);
     if (!el) return null;
@@ -30,7 +31,6 @@ const applyOptions = (select, options, selectedValue, placeholder) => {
         return;
     }
 
-    // Fallback tanpa SlimSelect (mis. JS init gagal).
     select.innerHTML = "";
     items.forEach((item) => {
         const option = document.createElement("option");
@@ -50,11 +50,7 @@ const setDisabled = (select, disabled) => {
     }
 };
 
-/**
- * Select bertingkat pada form Tambah/Ubah Jadwal:
- * - Program Studi -> Semester (mengikuti tipe tahun ajaran ganjil/genap)
- * - Gedung -> Kelas / Ruangan
- */
+// Init form jadwal
 export const initScheduleForm = () => {
     const form = document.getElementById("formSchedule");
     if (!form || form.dataset.scheduleFormReady === "1") return;
@@ -94,10 +90,6 @@ export const initScheduleForm = () => {
     const selectedRoom = () =>
         rooms.find((room) => String(room.id) === String(roomSelect.value)) || null;
 
-    /**
-     * Pastikan jumlah mahasiswa tidak melebihi kapasitas ruangan yang dipilih.
-     * Mengembalikan false bila tidak valid agar submit bisa dibatalkan.
-     */
     const validateCapacity = () => {
         if (!studentInput) return true;
 
@@ -165,8 +157,6 @@ export const initScheduleForm = () => {
 
         let allowed = records.filter((prodi) => matchesPeriod(prodi.semester));
 
-        // Saat halaman pertama kali dibuka (mode edit), pertahankan prodi yang
-        // sudah tersimpan walaupun semesternya tidak cocok dengan tipe periode.
         if (isInitializing) {
             const currentRecord = records.find((prodi) => prodi.id === current);
             if (currentRecord && !allowed.some((prodi) => prodi.id === currentRecord.id)) {
@@ -255,11 +245,9 @@ export const initScheduleForm = () => {
         validateCapacity();
     };
 
-    // Inisialisasi dari pilihan yang sudah dirender server.
     rebuildSemesters();
     rebuildRooms();
 
-    // Jaga-jaga bila gedung belum terisi tetapi ruangan sudah dipilih.
     if (!buildingSelect.value && roomSelect.value) {
         const room = rooms.find((item) => item.id === roomSelect.value);
         if (room?.building) {
