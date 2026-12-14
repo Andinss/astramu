@@ -1,8 +1,8 @@
-        <!-- Card: Dokumen Terkait -->
+<!-- Card: Dokumen Terkait -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
                 <div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">
                     <h3 class="text-sm font-bold text-slate-900">Dokumen Terkait</h3>
-                    <span class="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">2 Berkas</span>
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">2 Berkas</span>
                 </div>
 
                 <div class="flex flex-col gap-2.5">

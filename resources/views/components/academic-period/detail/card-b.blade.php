@@ -1,4 +1,4 @@
-        <!-- Card Section B: Penempatan & Kondisi Terkini -->
+<!-- Card Section B: Penempatan & Kondisi Terkini -->
             <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-200 bg-slate-50/50 flex items-center justify-between">
                     <div class="flex items-center gap-2.5">
@@ -34,9 +34,8 @@
                         <div>
                             <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">Kondisi
                                 Fisik Saat Ini</span>
-                            <span
-                                class="inline-flex items-center px-3 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white">
-                                <i class="ri-checkbox-circle-line text-sm mr-1"></i>Baik (100% Berfungsi)
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
+                                Baik (100% Berfungsi)
                             </span>
                         </div>
                         <div>
