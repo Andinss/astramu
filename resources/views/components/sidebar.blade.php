@@ -49,8 +49,8 @@
                                 'module' => 'supplies',
                                 'label' => 'Permintaan',
                                 'icon' => 'ri-file-list-3-line',
-                                'route' => 'data-supply-request',
-                                'match' => ['data-supply-request', 'supply-request.show'],
+                                'route' => 'supply-request.index',
+                                'match' => ['supply-request.index', 'supply-request.show'],
                             ],
                         ]
                     ],

@@ -1,10 +1,11 @@
 @extends('layouts.layout')
+
 @section('content')
     <x-page-header title="Detail Permintaan" description="Kelola permintaan barang persediaan."
         :breadcrumbs="[
             ['label' => 'Beranda', 'url' => route('dashboard')],
             ['label' => 'Persediaan', 'url' => route('data-supplie')],
-            ['label' => 'Permintaan', 'url' => route('data-supply-request')],
+            ['label' => 'Permintaan', 'url' => route('supply-request.index')],
             ['label' => 'Detail'],
         ]" />
 
@@ -121,7 +122,7 @@
                         </div>
                     @endif
 
-                    <a href="{{ route('data-supply-request') }}"
+                    <a href="{{ route('supply-request.index') }}" 
                         class="w-full h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[13px] font-medium flex items-center justify-center transition-colors">
                         Kembali ke Daftar
                     </a>

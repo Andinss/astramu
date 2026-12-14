@@ -7,7 +7,7 @@
         ['label' => 'Persediaan'],
     ]">
     <a class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition-all active:scale-[0.99]"
-        href="{{ route('data-my-supply-request') }}">
+        href="{{ route('my-supply-request.index') }}">
         <span class="material-symbols-outlined text-[19px] text-[#facc15] font-bold">
             <i class="ri-history-line"></i>
         </span>

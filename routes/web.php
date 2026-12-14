@@ -22,6 +22,8 @@ use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\StudyProgramController;
 use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
 use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
+use App\Http\Controllers\SupplyRequests\Management\SupplyRequestController as ManagementSupplyRequestController;
+use App\Http\Controllers\SupplyRequests\User\SupplyRequestController as UserSupplyRequestController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -301,19 +303,13 @@ Route::prefix('dashboard')
             ->middleware(['permission:supplies.create', 'throttle:uploads'])
             ->name('supplie.store');
 
-        // Supply & Supply Request (Export dari modal) — sebelum route show.
+        // Supply (Export dari modal) — sebelum route show.
         Route::post('/supplies/export', [ManagementSupplyController::class, 'exportSupplies'])
             ->middleware('permission:supplies.export')
             ->name('supplie.export');
         Route::get('/supplies/print', [ManagementSupplyController::class, 'printSupplies'])
             ->middleware('permission:supplies.export')
             ->name('supplie.print');
-        Route::post('/supply-requests/export', [ManagementSupplyController::class, 'exportRequests'])
-            ->middleware('permission:supplies.export')
-            ->name('supply-request.export');
-        Route::get('/supply-requests/print', [ManagementSupplyController::class, 'printRequests'])
-            ->middleware('permission:supplies.export')
-            ->name('supply-request.print');
 
         Route::get('/supplies/{supply}', [ManagementSupplyController::class, 'show'])
             ->middleware('permission:supplies.view')
@@ -332,13 +328,19 @@ Route::prefix('dashboard')
             ->name('supplie.transaction');
 
         // Supply Request (Management)
-        Route::get('/supply-requests', [ManagementSupplyController::class, 'requestIndex'])
+        Route::get('/supply-requests', [ManagementSupplyRequestController::class, 'index'])
             ->middleware('permission:supplies.view')
-            ->name('data-supply-request');
-        Route::get('/supply-requests/{supplyRequest}', [ManagementSupplyController::class, 'requestShow'])
+            ->name('supply-request.index');
+        Route::post('/supply-requests/export', [ManagementSupplyRequestController::class, 'export'])
+            ->middleware('permission:supplies.export')
+            ->name('supply-request.export');
+        Route::get('/supply-requests/print', [ManagementSupplyRequestController::class, 'print'])
+            ->middleware('permission:supplies.export')
+            ->name('supply-request.print');
+        Route::get('/supply-requests/{supplyRequest}', [ManagementSupplyRequestController::class, 'show'])
             ->middleware('permission:supplies.view')
             ->name('supply-request.show');
-        Route::put('/supply-requests/{supplyRequest}/complete', [ManagementSupplyController::class, 'requestComplete'])
+        Route::put('/supply-requests/{supplyRequest}/complete', [ManagementSupplyRequestController::class, 'complete'])
             ->middleware('permission:supplies.edit')
             ->name('supply-request.complete');
 
@@ -356,10 +358,10 @@ Route::prefix('dashboard')
         });
 
         // Supply Request (User)
-        Route::get('/my-supply-requests', [UserSupplyController::class, 'requestIndex'])
+        Route::get('/my-supply-requests', [UserSupplyRequestController::class, 'index'])
             ->middleware('permission:my-supplies.view')
-            ->name('data-my-supply-request');
-        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyController::class, 'requestShow'])
+            ->name('my-supply-request.index');
+        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyRequestController::class, 'show'])
             ->middleware('permission:my-supplies.view')
             ->name('my-supply-request.show');
 
