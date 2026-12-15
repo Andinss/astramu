@@ -98,7 +98,7 @@
                             <p class="text-[13px] font-semibold text-slate-900">
                                 Tarik file ke sini, atau <span class="text-blue-700 hover:underline">pilih berkas</span>
                             </p>
-                            <span class="text-[11px] text-slate-500 mt-1">Mendukung XLSX, XLS, atau CSV (Maksimal 5 MB)</span>
+                            <span class="text-[11px] text-slate-500 mt-1">Mendukung XLSX, XLS, atau CSV (Maksimal 2 MB)</span>
                         </label>
                     </div>
 
@@ -106,7 +106,7 @@
                     <div class="flex flex-col gap-1.5">
                         <label for="import_target" class="text-xs font-semibold text-slate-600">Pilih Tabel Target</label>
                         <select id="import_target" name="import_target" class="w-full">
-                            <option value="" disabled selected>-- Pilih Tabel --</option>
+                            <option value="" disabled selected>Pilih Tabel</option>
                             <option value="peminjaman">Data Peminjaman</option>
                             <option value="inventaris">Data Inventaris</option>
                             <option value="pengaduan">Data Pengaduan</option>

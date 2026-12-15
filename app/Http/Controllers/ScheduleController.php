@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Exports\SchedulesExport;
 use App\Exports\ScheduleTemplateExport;
+use App\Http\Controllers\Concerns\ValidatesImportFile;
 use App\Imports\SchedulesImport;
 use App\Models\AcademicPeriod;
 use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -18,6 +20,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class ScheduleController extends Controller
 {
+    use ValidatesImportFile;
+
     /**
      * Halaman Jadwal: daftar jadwal per tahun ajaran & program studi.
      */
@@ -94,16 +98,14 @@ class ScheduleController extends Controller
 
             ToastMagic::success('Berhasil', 'Jadwal "'.$validated['course'].'" berhasil ditambahkan.');
 
-            return redirect()->route('data-schedule', [
-                'period' => $schedule->academic_period_id,
-                'prodi' => $schedule->studyProgram?->code,
-            ]);
+            return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menyimpan jadwal. '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal menyimpan jadwal. Coba lagi.');
 
             return back()->withInput();
         }
@@ -124,16 +126,14 @@ class ScheduleController extends Controller
 
             ToastMagic::success('Berhasil', 'Jadwal "'.$validated['course'].'" berhasil diperbarui.');
 
-            return redirect()->route('data-schedule', [
-                'period' => $schedule->academic_period_id,
-                'prodi' => $schedule->studyProgram?->code,
-            ]);
+            return redirect()->route('data-schedule');
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui jadwal. '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal memperbarui jadwal. Coba lagi.');
 
             return back()->withInput();
         }
@@ -210,6 +210,7 @@ class ScheduleController extends Controller
         $periods = AcademicPeriod::orderByDesc('academic_year')->get();
         $prodis = StudyProgram::where('is_active', true)->orderBy('code')->get();
         $rooms = Room::where('is_active', true)->orderBy('code')->get();
+        $exampleStudents = min(40, (int) ($rooms->first()?->chair_total ?? 0));
 
         $exampleRow = [
             '',                                             // KODE — sistem generate otomatis
@@ -221,6 +222,7 @@ class ScheduleController extends Controller
             'senin',                                        // HARI
             '08:00',                                        // JAM MULAI
             '09:40',                                        // JAM SELESAI
+            $exampleStudents,                               // JUMLAH MAHASISWA
         ];
 
         return Excel::download(
@@ -230,12 +232,20 @@ class ScheduleController extends Controller
     }
 
     /**
+     * Validasi file import jadwal tanpa menyimpan ke database.
+     */
+    public function validateImport(Request $request)
+    {
+        return $this->validateImportFile($request, SchedulesImport::class);
+    }
+
+    /**
      * Import jadwal dari Excel/CSV — validasi per baris, simpan baris valid,
      * kumpulkan error baris yang gagal.
      */
     public function import(Request $request)
     {
-        $request->validate(['import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048']]);
+        $request->validate(['import_file' => FieldRules::importFile()]);
 
         $import = new SchedulesImport;
         Excel::import($import, $request->file('import_file'));
@@ -288,16 +298,28 @@ class ScheduleController extends Controller
      */
     private function validatedData(Request $request): array
     {
-        return $request->validate([
+        $validated = $request->validate([
             'academic_period_id' => ['required', 'exists:academic_periods,id'],
             'study_program_id' => ['nullable', 'exists:study_programs,id'],
             'room_id' => ['required', 'exists:rooms,id'],
-            'course' => ['required', 'string', 'max:255'],
-            'lecturer' => ['required', 'string', 'max:255'],
+            'course' => FieldRules::label(150),
+            'lecturer' => FieldRules::personName(150),
             'day_of_week' => ['required', 'in:'.implode(',', Schedule::DAYS)],
             'start_time' => ['required', 'date_format:H:i'],
             'end_time' => ['required', 'date_format:H:i', 'after:start_time'],
+            'number_of_students' => FieldRules::number(1, 10000),
         ]);
+
+        $room = Room::find($validated['room_id']);
+
+        if ($room && (int) $validated['number_of_students'] > (int) $room->chair_total) {
+            throw ValidationException::withMessages([
+                'number_of_students' => 'Jumlah mahasiswa ('.$validated['number_of_students']
+                    .') melebihi kapasitas ruangan '.$room->code.' ('.$room->chair_total.' kursi).',
+            ]);
+        }
+
+        return $validated;
     }
 
     /**
@@ -329,8 +351,8 @@ class ScheduleController extends Controller
     {
         return Schedule::query()
             ->with(['academicPeriod', 'studyProgram', 'room'])
-            ->when($request->query('period_id'), fn ($query, $v) => $query->where('academic_period_id', $v))
-            ->when($request->query('prodi'), fn ($query, $v) => $query->whereHas('studyProgram', fn ($q) => $q->where('code', $v)));
+            ->when($request->input('period_id'), fn ($query, $v) => $query->where('academic_period_id', $v))
+            ->when($request->input('prodi'), fn ($query, $v) => $query->whereHas('studyProgram', fn ($q) => $q->where('code', $v)));
     }
 
     /**
@@ -338,8 +360,8 @@ class ScheduleController extends Controller
      */
     private function printContext(Request $request, Collection $schedules): array
     {
-        $periodId = $request->query('period_id');
-        $prodiCode = $request->query('prodi');
+        $periodId = $request->input('period_id');
+        $prodiCode = $request->input('prodi');
 
         return [
             'schedules' => $schedules,

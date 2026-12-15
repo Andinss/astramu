@@ -26,21 +26,21 @@
         </div>
     </x-page-header>
 
+    <!-- Card Summary -->
     @include('components.user.card-summary')
+
+    <!-- Tabel Pengguna -->
     @include('components.user.table')
 
     @if (auth()->user()?->hasPermission('users.export') || auth()->user()?->hasPermission('users.import'))
-    <x-export-import-modal id="modal-user" exportAction="" importAction="" :uiOnly="true">
+    <x-export-import-modal id="modal-user" exportAction="{{ route('user.export') }}" importAction="{{ route('user.import') }}" printAction="{{ route('user.print') }}">
             <x-slot:exportFilters>
-                <div class="flex flex-col gap-1.5 mb-4">
-                    <label class="text-xs font-semibold text-slate-600">Filter Role</label>
-                    <select name="role_id" class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px]">
-                        <option value="all">Semua Role</option>
-                        <option value="admin">Admin</option>
-                        <option value="user">User</option>
-                    </select>
-                </div>
+                @include('components.user.export-filter')
             </x-slot:exportFilters>
+
+            <x-slot:importFilters>
+                @include('components.user.import-filter')
+            </x-slot:importFilters>
         </x-export-import-modal>
     @endif
 @endsection

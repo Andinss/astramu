@@ -1,4 +1,4 @@
-   @extends('layouts.layout')
+@extends('layouts.layout')
    @section('content')
        <x-page-header title="Log Audit" description="Kelola log audit sistem AstraMU." :breadcrumbs="[['label' => 'Beranda', 'url' => route('dashboard')], ['label' => 'Log Audit']]" />
      <!-- Table Card Container -->
@@ -13,7 +13,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+                class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-bookmark-3-line text-[24px]"></i>
             </div>
         </div>
@@ -28,22 +28,22 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+                class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-hourglass-line text-[24px]"></i>
             </div>
         </div>
 
         <!-- Card 3: Disetujui / Aktif -->
-        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-center justify-between">
+        <div class="bg-white rounded-xl border border-emerald-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
                 <span class="text-xs font-medium text-slate-500 mb-1">Disetujui / Aktif</span>
-                <span class="text-2xl font-bold text-slate-900 tracking-tight">89</span>
+                <span class="text-2xl font-bold text-emerald-700 tracking-tight">89</span>
                 <span class="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center gap-1">
                     <i class="ri-check-double-line text-[14px]"></i>Jadwal berjalan
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-calendar-check-line text-[24px]"></i>
             </div>
         </div>
@@ -58,7 +58,7 @@
                 </span>
             </div>
             <div
-                class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+                class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-archive-2-line text-[24px]"></i>
             </div>
         </div>
@@ -86,7 +86,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1024</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1024</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -96,7 +96,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -117,7 +117,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -145,7 +145,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded border border-emerald-100/80">#BK-2024-1023</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1023</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -155,7 +155,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-700">Prodi
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Prodi
                         Informatika</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -172,7 +172,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -201,7 +201,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1022</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1022</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -211,7 +211,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-violet-50 border border-violet-200 rounded text-xs font-medium text-violet-700">HIMA
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">HIMA
                         Teknik Mesin</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -228,7 +228,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -257,7 +257,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1021</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1021</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -267,7 +267,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-cyan-50 border border-cyan-200 rounded text-xs font-medium text-cyan-700">Biro
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Biro
                         Akademik</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -284,7 +284,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -313,7 +313,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1020</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1020</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -323,7 +323,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -340,7 +340,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -369,7 +369,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1019</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1019</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -379,7 +379,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-pink-50 border border-pink-200 rounded text-xs font-medium text-pink-700">UKM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">UKM
                         Seni</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -396,7 +396,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -425,7 +425,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1018</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1018</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -435,7 +435,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-700">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FTI</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -452,7 +452,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -481,7 +481,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1017</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1017</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -491,7 +491,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-cyan-50 border border-cyan-200 rounded text-xs font-medium text-cyan-700">Prodi
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Prodi
                         Akuntansi</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -508,7 +508,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -537,7 +537,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1016</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1016</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -547,7 +547,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -564,7 +564,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -593,7 +593,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1015</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1015</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -603,7 +603,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-green-50 border border-green-200 rounded text-xs font-medium text-green-700">LPM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">LPM
                         Kampus</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -620,7 +620,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -649,7 +649,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1014</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1014</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -659,7 +659,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-700">Prodi
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Prodi
                         Sistem Informasi</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -676,7 +676,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -705,7 +705,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1013</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1013</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -715,7 +715,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-red-50 border border-red-200 rounded text-xs font-medium text-red-700">Sekretariat
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Sekretariat
                         Yayasan</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -732,7 +732,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -761,7 +761,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1012</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1012</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -771,7 +771,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -788,7 +788,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -817,7 +817,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1011</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1011</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -827,7 +827,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-purple-50 border border-purple-200 rounded text-xs font-medium text-purple-700">HIMA
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">HIMA
                         Desain</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -844,7 +844,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -873,7 +873,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1010</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1010</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -883,7 +883,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -900,7 +900,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -929,7 +929,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1009</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1009</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -939,7 +939,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-cyan-50 border border-cyan-200 rounded text-xs font-medium text-cyan-700">Prodi
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Prodi
                         Manajemen</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -956,7 +956,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -985,7 +985,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1008</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1008</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -995,7 +995,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-700">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FTI</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1012,7 +1012,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -1041,7 +1041,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1007</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1007</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1051,7 +1051,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1068,7 +1068,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -1097,7 +1097,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1006</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1006</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1107,7 +1107,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-green-50 border border-green-200 rounded text-xs font-medium text-green-700">Komunitas
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Komunitas
                         PAI</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1124,7 +1124,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -1153,7 +1153,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1005</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1005</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1163,7 +1163,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-cyan-50 border border-cyan-200 rounded text-xs font-medium text-cyan-700">Prodi
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">Prodi
                         Ilmu Komunikasi</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1180,7 +1180,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-amber-500">
                         Pending
                     </span>
                 </td>
@@ -1209,7 +1209,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1004</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1004</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1219,7 +1219,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1236,7 +1236,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>
@@ -1265,7 +1265,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1003</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1003</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1275,7 +1275,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-blue-50 border border-blue-200 rounded text-xs font-medium text-blue-700">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FTI</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1292,7 +1292,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-slate-500">
                         Selesai
                     </span>
                 </td>
@@ -1321,7 +1321,7 @@
             <tr class="hover:bg-slate-50/60 transition-colors">
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">#BK-2024-1002</span>
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#BK-2024-1002</span>
                 </td>
                 <td class="py-3.5 px-5">
                     <div class="flex flex-col">
@@ -1331,7 +1331,7 @@
                 </td>
                 <td class="py-3.5 px-5 whitespace-nowrap">
                     <span
-                        class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">BEM
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">BEM
                         FEB</span>
                 </td>
                 <td class="py-3.5 px-5">
@@ -1348,7 +1348,7 @@
                 </td>
                 <td class="py-3.5 px-5 text-center whitespace-nowrap">
                     <span
-                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-emerald-500">
                         Disetujui
                     </span>
                 </td>

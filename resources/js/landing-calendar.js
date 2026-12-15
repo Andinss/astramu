@@ -12,43 +12,95 @@ import 'fullcalendar/themes/breezy/theme.css';
 import 'fullcalendar/themes/breezy/palettes/indigo.css';
 import '../css/schedule-calendar.css';
 
-// Konten event & tooltip dipakai bersama dengan kalender dashboard,
-// supaya tampilan landing benar-benar sama (bukan tiruan), tanpa ikut
-// memuat/menjalankan inisialisasi kalender dashboard.
 import {
     renderEventContent,
     attachEventTooltip,
     detachEventTooltip,
 } from './calendar-event-ui';
 
-
-
+// Data & filter
 const eventCache = new Map();
 let calendar = null;
 let slotRangeApplied = false;
 let prodiFilter = '';
 let prodiSlim = null;
+let semesterFilter = '';
+let semesterSlim = null;
+let prodiData = [];
 
-function matchesProdi(event) {
-    if (! prodiFilter) {
-        return true;
+function readProdiData() {
+    const el = document.getElementById('landing-cal-prodi-data');
+    if (!el) return [];
+
+    try {
+        const parsed = JSON.parse(el.textContent || '[]');
+
+        return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+        if (window.console && window.console.warn) {
+            console.warn('[AstraMU] Data program studi kalender tidak valid.', error);
+        }
+
+        return [];
     }
-
-    return (event.extendedProps?.prodi_code || '') === prodiFilter;
 }
 
+function semesterType() {
+    return document.getElementById('landing-calendar')?.dataset.semesterType || '';
+}
+
+function semesterValues() {
+    if (! prodiFilter) return [];
+
+    const type = semesterType();
+    const values = new Set();
+
+    prodiData
+        .filter((prodi) => prodi.name === prodiFilter)
+        .forEach((prodi) => {
+            const semester = Number(prodi.semester);
+
+            if (Number.isFinite(semester) && semester > 0) {
+                values.add(semester);
+            }
+        });
+
+    let list = Array.from(values).sort((a, b) => a - b);
+
+    if (type === 'odd') {
+        list = list.filter((semester) => semester % 2 === 1);
+    } else if (type === 'even') {
+        list = list.filter((semester) => semester % 2 === 0);
+    }
+
+    return list;
+}
+
+// Filter event
+function matchesFilters(event) {
+    const props = event.extendedProps || {};
+
+    if (prodiFilter && (props.prodi || '') !== prodiFilter) {
+        return false;
+    }
+
+    if (semesterFilter && String(props.prodi_semester ?? '') !== semesterFilter) {
+        return false;
+    }
+
+    return true;
+}
 
 function prepare(event) {
     return {
         ...event,
-        display: matchesProdi(event) ? 'auto' : 'none',
+        display: matchesFilters(event) ? 'auto' : 'none',
     };
 }
 
 function prodiSelect() {
     return document.getElementById('landing-cal-prodi');
 }
-
 
 function setProdiOptionsState() {
     if (! prodiSlim) return;
@@ -60,17 +112,40 @@ function setProdiOptionsState() {
     }
 }
 
-
-function applyProdiFilter(value) {
-    prodiFilter = value || '';
-
+function applyFilters() {
     if (! calendar) return;
 
     calendar.batchRendering(() => {
         calendar.getEvents().forEach((event) => {
-            event.setProp('display', matchesProdi(event) ? 'auto' : 'none');
+            event.setProp('display', matchesFilters(event) ? 'auto' : 'none');
         });
     });
+}
+
+function semesterSelect() {
+    return document.getElementById('landing-cal-semester');
+}
+
+function rebuildSemesterOptions() {
+    if (! semesterSlim) return;
+
+    const items = [{ text: 'Semua Semester', value: '' }];
+
+    if (prodiFilter) {
+        semesterValues().forEach((semester) => {
+            items.push({ text: `Semester ${semester}`, value: String(semester) });
+        });
+    }
+
+    semesterFilter = '';
+    semesterSlim.setData(items);
+    semesterSlim.setSelected('', false);
+
+    if (prodiFilter) {
+        semesterSlim.enable();
+    } else {
+        semesterSlim.disable();
+    }
 }
 
 function initProdiFilter() {
@@ -87,13 +162,37 @@ function initProdiFilter() {
             searchPlaceholder: 'Cari program studi...',
         },
         events: {
-            afterChange: (selected) => applyProdiFilter(selected?.[0]?.value),
+            afterChange: (selected) => {
+                prodiFilter = selected?.[0]?.value || '';
+                rebuildSemesterOptions();
+                applyFilters();
+            },
         },
     });
 
     setProdiOptionsState();
 }
 
+function initSemesterFilter() {
+    const select = semesterSelect();
+
+    if (! select) return;
+
+    semesterSlim = new SlimSelect({
+        select,
+        settings: {
+            showSearch: false,
+        },
+        events: {
+            afterChange: (selected) => {
+                semesterFilter = selected?.[0]?.value || '';
+                applyFilters();
+            },
+        },
+    });
+
+    rebuildSemesterOptions();
+}
 
 function renderSummary(payload) {
     const countEl = document.getElementById('landing-cal-count');
@@ -122,6 +221,7 @@ function applySlotRange(payload) {
     });
 }
 
+// Ambil event
 function fetchEvents(fetchInfo, success, failure, listUrl) {
     if (! listUrl) {
         success([]);
@@ -167,6 +267,7 @@ function fetchEvents(fetchInfo, success, failure, listUrl) {
         });
 }
 
+// Init kalender
 function initLandingCalendar() {
     const el = document.getElementById('landing-calendar');
 
@@ -174,7 +275,9 @@ function initLandingCalendar() {
 
     const listUrl = el.getAttribute('data-url');
 
+    prodiData = readProdiData();
     initProdiFilter();
+    initSemesterFilter();
 
     calendar = new Calendar(el, {
         plugins: [

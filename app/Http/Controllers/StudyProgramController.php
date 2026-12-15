@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\StudyProgram;
 use App\Models\Unit;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -40,20 +41,10 @@ class StudyProgramController extends Controller
     try {
         // Validasi langsung di sini (tanpa memanggil $this->rules())
         $validatedData = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                
-            ],
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('study_programs', 'code'),
-            ],
+            'name' => FieldRules::personName(150),
+            'code' => FieldRules::code('study_programs', 'code', null, 50),
             'unit_id' => ['required', 'uuid', 'exists:units,id'],
-            'semester' => ['required', 'string', 'max:255'],
+            'semester' => FieldRules::label(50),
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -65,11 +56,12 @@ class StudyProgramController extends Controller
     } catch (ValidationException $e) {
         $message = implode("\n", $e->validator->errors()->all());
 
-        ToastMagic::error('Validasi Gagal', $message);
+        ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
         return back()->withErrors($e->validator)->withInput();
     } catch (\Exception $e) {
-        ToastMagic::error('Error', 'Gagal membuat data program studi! ' . $e->getMessage());
+        report($e);
+        ToastMagic::error('Error', 'Terjadi kesalahan saat menyimpan data. Coba lagi!');
 
         return back()->withInput();
     }
@@ -90,20 +82,10 @@ class StudyProgramController extends Controller
     try {
         // Validasi langsung di sini
         $validatedData = $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-            
-            ],
-            'code' => [
-                'required',
-                'string',
-                'max:50',
-                Rule::unique('study_programs', 'code')->ignore($studyProgram->id),
-            ],
+            'name' => FieldRules::personName(150),
+            'code' => FieldRules::code('study_programs', 'code', $studyProgram->id, 50),
             'unit_id' => ['required', 'uuid', 'exists:units,id'],
-            'semester' => ['required', 'string', 'max:255'],
+            'semester' => FieldRules::label(50),
             'is_active' => ['required', 'boolean'],
         ]);
 
@@ -115,21 +97,29 @@ class StudyProgramController extends Controller
     } catch (ValidationException $e) {
         $message = implode("\n", $e->validator->errors()->all());
 
-        ToastMagic::error('Validasi Gagal', $message);
+        ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
         return back()->withErrors($e->validator)->withInput();
     } catch (\Exception $e) {
+        report($e);
         ToastMagic::error('Error', 'Terjadi kesalahan saat memperbarui data. Coba lagi!');
 
         return back()->withInput();
     }
 }
 
-    public function destroy(StudyProgram $studyProgram)
+    public function destroy(Request $request, StudyProgram $studyProgram)
     {
+        $name = $studyProgram->name;
         $studyProgram->delete();
 
-        ToastMagic::success('Berhasil', 'Program Studi "' . $studyProgram->name . '" Berhasil Dihapus.');
+        $message = 'Program Studi "' . $name . '" Berhasil Dihapus.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-study-program');
     }

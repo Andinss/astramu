@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Exports\RoomsExport;
 use App\Exports\RoomTemplateExport;
+use App\Http\Controllers\Concerns\StoresSafeUploads;
 use App\Imports\RoomsImport;
 use App\Models\Room;
 use App\Models\Unit;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -20,6 +22,8 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class RoomController extends Controller
 {
+    use StoresSafeUploads;
+
     /**
      * Whitelist value yang boleh dikirim dari <select> form.
      * Generator kode tetap memakai nilai dari request, bukan konstanta ini.
@@ -47,19 +51,16 @@ class RoomController extends Controller
     public function store(Request $request)
     {
         try {
-            // code_preview sengaja tidak divalidasi/dipakai: kode & nomor
-            // dibuat oleh event creating pada model Room.
             $validated = $request->validate([
-                'name' => 'required|string|max:255',
                 'building' => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
                 'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
-                'width' => 'nullable|numeric|min:0',
-                'height' => 'nullable|numeric|min:0',
-                'length' => 'nullable|numeric|min:0',
-                'chair_total' => 'required|integer|min:0',
-                'is_active' => 'required|boolean',
-                'new_images' => 'nullable|array|max:7',
-                'new_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
+                'width' => FieldRules::number(0, 10000, false, false),
+                'height' => FieldRules::number(0, 10000, false, false),
+                'length' => FieldRules::number(0, 10000, false, false),
+                'chair_total' => FieldRules::number(0, 10000),
+                'is_active' => ['required', 'boolean'],
+                'new_images' => ['nullable', 'array', 'max:7'],
+                'new_images.*' => FieldRules::image(),
             ]);
 
             $validated['user_id'] = Auth::id();
@@ -72,9 +73,12 @@ class RoomController extends Controller
             if ($request->hasFile('new_images')) {
                 $paths = [];
                 foreach ($request->file('new_images') as $index => $file) {
-                    $ext = $file->getClientOriginalExtension() ?: $file->extension();
-                    $filename = $room->code.'_'.($index + 1).'.'.$ext;
-                    $paths[] = $file->storeAs('room-img/'.$room->code, $filename, 'public');
+                    $paths[] = $this->storeSafeImage(
+                        $file,
+                        'room-img/'.$room->code,
+                        $room->code.'_'.($index + 1),
+                        'public'
+                    );
                 }
 
                 $room->update(['image_room' => count($paths) ? json_encode($paths) : null]);
@@ -104,17 +108,16 @@ class RoomController extends Controller
     {
         try {
             $rules = [
-                'name' => 'required|string|max:255',
                 'building' => ['required', 'string', 'size:1', Rule::in(self::BUILDINGS)],
                 'type_code' => ['required', 'string', 'max:2', Rule::in(self::TYPE_CODES)],
-                'width' => 'nullable|numeric|min:0',
-                'height' => 'nullable|numeric|min:0',
-                'length' => 'nullable|numeric|min:0',
-                'chair_total' => 'required|integer|min:0',
-                'is_active' => 'required|boolean',
-                'new_images' => 'nullable|array|max:7',
-                'new_images.*' => 'image|mimes:jpg,jpeg,png,webp|max:5120',
-                'replace_paths' => 'nullable|string',
+                'width' => FieldRules::number(0, 10000, false, false),
+                'height' => FieldRules::number(0, 10000, false, false),
+                'length' => FieldRules::number(0, 10000, false, false),
+                'chair_total' => FieldRules::number(0, 10000),
+                'is_active' => ['required', 'boolean'],
+                'new_images' => ['nullable', 'array', 'max:7'],
+                'new_images.*' => FieldRules::image(),
+                'replace_paths' => ['nullable', 'string', 'min:1', 'max:2000'],
             ];
 
             $validated = $request->validate($rules);
@@ -139,9 +142,12 @@ class RoomController extends Controller
                         continue;
                     }
 
-                    $ext = $file->getClientOriginalExtension() ?: $file->extension();
-                    $filename = $room->code.'_'.($position + 1).'_'.uniqid().'.'.$ext;
-                    $existing[$position] = $file->storeAs('room-img/'.$room->code, $filename, 'public');
+                    $existing[$position] = $this->storeSafeImage(
+                        $file,
+                        'room-img/'.$room->code,
+                        $room->code.'_'.($position + 1),
+                        'public'
+                    );
 
                     if ($oldPath !== '') {
                         Storage::disk('public')->delete($oldPath);
@@ -160,7 +166,7 @@ class RoomController extends Controller
             return redirect()->route('data-room');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         }
@@ -169,7 +175,7 @@ class RoomController extends Controller
     public function destroy(Request $request, Room $room)
     {
         $wantsJson = $request->expectsJson();
-        $name = $room->name;
+        $name = $room->code;
         $images = json_decode($room->image_room ?? '[]', true) ?: [];
         if (count($images)) {
             Storage::disk('public')->delete($images);
@@ -194,7 +200,7 @@ class RoomController extends Controller
 
         ToastMagic::success(
             'Berhasil',
-            'Ruangan "'.$room->name.'" berhasil '.
+            'Ruangan "'.$room->code.'" berhasil '.
                 ($room->is_active ? 'diaktifkan' : 'dinonaktifkan').'.'
         );
 
@@ -235,15 +241,14 @@ class RoomController extends Controller
     public function template()
     {
         $exampleRow = [
-            '',              // KODE — sistem generate dari GEDUNG + TIPE
-            'Ruang Kelas 1', // NAMA RUANGAN
-            'A',             // GEDUNG
-            '1',             // TIPE RUANGAN
-            40,              // KURSI
-            8,               // PANJANG
-            10,              // LEBAR
-            3,               // TINGGI
-            'Aktif',         // STATUS
+            '',      // KODE — sistem generate dari GEDUNG + TIPE
+            'A',     // GEDUNG
+            '1',     // TIPE RUANGAN
+            40,      // KURSI
+            8,       // PANJANG
+            10,      // LEBAR
+            3,       // TINGGI
+            'Aktif', // STATUS
         ];
 
         return Excel::download(new RoomTemplateExport($exampleRow), 'template-import-ruangan.xlsx');
@@ -255,7 +260,7 @@ class RoomController extends Controller
      */
     public function import(Request $request)
     {
-        $request->validate(['import_file' => ['required', 'file', 'mimes:xlsx,xls,csv', 'max:2048']]);
+        $request->validate(['import_file' => FieldRules::importFile()]);
 
         $import = new RoomsImport;
         Excel::import($import, $request->file('import_file'));
@@ -302,8 +307,8 @@ class RoomController extends Controller
     {
         try {
             $validated = $request->validate([
-                'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-                'old_path' => 'nullable|string',
+                'image' => FieldRules::image(true),
+                'old_path' => ['nullable', 'string', 'min:1', 'max:2000'],
             ]);
 
             if (! $request->hasFile('image')) {
@@ -312,9 +317,7 @@ class RoomController extends Controller
 
             $file = $request->file('image');
             $roomCode = $room->code;
-            $ext = $file->getClientOriginalExtension() ?: $file->extension();
-            $filename = $roomCode.'_'.time().'.'.$ext;
-            $path = $file->storeAs('rooms/'.$roomCode, $filename, 'public');
+            $path = $this->storeSafeImage($file, 'rooms/'.$roomCode, $roomCode, 'public');
 
             $existing = json_decode($room->image_room ?? '[]', true) ?: [];
             $oldPath = $validated['old_path'] ?? null;
@@ -353,9 +356,11 @@ class RoomController extends Controller
                 'message' => implode("\n", $e->validator->errors()->all()),
             ], 422);
         } catch (\Throwable $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat memproses gambar. Coba lagi.',
             ], 500);
         }
     }
@@ -364,7 +369,7 @@ class RoomController extends Controller
     {
         try {
             $request->validate([
-                'path' => 'required|string',
+                'path' => ['required', 'string', 'min:1', 'max:2000'],
             ]);
 
             $path = $request->input('path');
@@ -385,9 +390,11 @@ class RoomController extends Controller
                 'message' => implode("\n", $e->validator->errors()->all()),
             ], 422);
         } catch (\Throwable $e) {
+            report($e);
+
             return response()->json([
                 'success' => false,
-                'message' => 'Terjadi kesalahan: '.$e->getMessage(),
+                'message' => 'Terjadi kesalahan saat memproses gambar. Coba lagi.',
             ], 500);
         }
     }
@@ -398,8 +405,8 @@ class RoomController extends Controller
      */
     private function baseRoomQuery(Request $request): Builder
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
 
         return Room::query()
             ->with(['user.unit'])
@@ -414,8 +421,8 @@ class RoomController extends Controller
      */
     private function printContext(Request $request, Collection $rooms): array
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
 
         return [
             'rooms' => $rooms,

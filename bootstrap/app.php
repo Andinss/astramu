@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\ForceResetPassword;
+use App\Http\Middleware\NormalizeInput;
 use App\Http\Middleware\Permission;
 use App\Http\Middleware\PreventDoubleSubmission;
 use App\Http\Middleware\Role;
@@ -21,9 +22,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'callback',
         ]);
 
+        // NormalizeInput = trim + normalisasi Unicode (password dikecualikan).
         // Force reset password + cek akun aktif berlaku untuk semua route web.
         // PreventDoubleSubmission = idempotency guard untuk form create/edit.
-        $middleware->web(append: [ForceResetPassword::class, PreventDoubleSubmission::class]);
+        $middleware->web(append: [
+            NormalizeInput::class,
+            ForceResetPassword::class,
+            PreventDoubleSubmission::class,
+        ]);
 
         $middleware->alias([
             'role' => Role::class,

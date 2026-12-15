@@ -6,7 +6,7 @@
     $totalRoles = $users->pluck('role_id')->filter()->unique()->count();
 @endphp
 
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div data-summary-cards="user" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <!-- Card 1: Total Pengguna -->
     <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
         <div class="flex flex-col">
@@ -16,7 +16,7 @@
                 <i class="ri-group-line text-[14px]"></i>Akun terdaftar
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+        <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
             <i class="ri-group-line text-[24px]"></i>
         </div>
     </div>
@@ -30,7 +30,7 @@
                 <i class="ri-user-follow-line text-[14px]"></i>Dapat mengakses sistem
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+        <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-user-follow-line text-[24px]"></i>
         </div>
     </div>
@@ -44,7 +44,7 @@
                 <i class="ri-user-forbid-line text-[14px]"></i>Akses ditangguhkan
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+        <div class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-user-forbid-line text-[24px]"></i>
         </div>
     </div>
@@ -58,7 +58,7 @@
                 <i class="ri-shield-user-line text-[14px]"></i>Role digunakan
             </span>
         </div>
-        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+        <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
             <i class="ri-shield-user-line text-[24px]"></i>
         </div>
     </div>

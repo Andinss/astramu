@@ -15,16 +15,15 @@
                        </label>
                        <div class="relative">
                            <input
-                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                               id="namaUser" name="name" type="text" required
+                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                               id="namaUser" name="name" type="text" required minlength="2" maxlength="100"
+                               data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                                placeholder="Contoh: Ahmad Fauzi, S.Kom" value="{{ old('name', $formUser?->name) }}">
                            <i
                                class="ri-user-3-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                        </div>
                        @error('name')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Nama lengkap pengguna.</span>
                        @enderror
                    </div>
 
@@ -35,16 +34,15 @@
                        </label>
                        <div class="relative">
                            <input
-                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code_user') border-red-400 @enderror"
-                               id="kodeUser" name="code_user" type="text" required placeholder="Contoh: 2024001"
+                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code_user') field-invalid @enderror"
+                               id="kodeUser" name="code_user" type="text" required minlength="2" maxlength="50"
+                               pattern="[A-Za-z0-9._/-]{2,50}" placeholder="Contoh: 2024001"
                                value="{{ old('code_user', $formUser?->code_user) }}">
                            <i
                                class="ri-hashtag text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                        </div>
                        @error('code_user')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Kode unik internal pengguna.</span>
                        @enderror
                    </div>
 
@@ -55,16 +53,15 @@
                        </label>
                        <div class="relative">
                            <input
-                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('username') border-red-400 @enderror"
+                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('username') field-invalid @enderror"
                                id="username" name="username" type="text" required readonly
+                               minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]{3,50}"
                                placeholder="Contoh: ahmad.fauzi" value="{{ old('username', $formUser?->username) }}">
                            <i
                                class="ri-id-card-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                        </div>
                        @error('username')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Username untuk login (tanpa spasi).</span>
                        @enderror
                    </div>
 
@@ -75,8 +72,8 @@
                        </label>
                        <div class="relative">
                            <input
-                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('email') border-red-400 @enderror"
-                               id="email" name="email" type="email" required
+                               class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('email') field-invalid @enderror"
+                               id="email" name="email" type="email" required maxlength="254"
                                placeholder="Contoh: ahmad.fauzi@kampus.ac.id"
                                value="{{ old('email', $formUser?->email) }}">
                            <i
@@ -84,8 +81,6 @@
                        </div>
                        @error('email')
                            <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                       @else
-                           <span class="text-[11px] text-slate-500 mt-1 block">Email aktif untuk notifikasi & login.</span>
                        @enderror
                    </div>
                </div>

@@ -1,4 +1,4 @@
-// ===== Navbar Mobile =====
+// Navbar mobile
 const menuBtn = document.getElementById('menuBtn');
 const mobileMenu = document.getElementById('mobileMenu');
 menuBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
@@ -6,11 +6,8 @@ document.querySelectorAll('.mobile-link').forEach(link => {
     link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
 });
 
-// ===== Lenis =====
+// Lenis
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-// Smooth-scroll hanya untuk perangkat dengan kursor presisi (mouse/trackpad).
-// Di layar sentuh, Lenis menambah satu loop rAF + transform tiap frame;
-// scroll native jauh lebih ringan dan tidak terasa "patah-patah".
 const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 let lenis = null;
 
@@ -27,7 +24,7 @@ if (!reduceMotion && finePointer && typeof Lenis !== 'undefined') {
     gsap.ticker.lagSmoothing(0);
 }
 
-// ===== Float button: kembali ke hero =====
+// Tombol kembali ke atas
 const floatToHeroBtn = document.getElementById('floatToHeroBtn');
 if (floatToHeroBtn) {
     floatToHeroBtn.addEventListener('click', () => {
@@ -39,10 +36,7 @@ if (floatToHeroBtn) {
     });
 }
 
-// ===== Anchor navbar: scroll dua arah (atas <-> bawah) =====
-// Posisi dihitung dari layout (offsetTop), bukan getBoundingClientRect,
-// karena section memakai position: sticky — kalau pakai rect, Lenis bisa
-// berhenti di tengah dan butuh klik berkali-kali.
+// Anchor scroll
 const absoluteTop = (element) => {
     let top = 0;
     let node = element;
@@ -55,7 +49,7 @@ const absoluteTop = (element) => {
     return top;
 };
 
-document.querySelectorAll('#navbar a[href^="#"]').forEach((link) => {
+document.querySelectorAll('a[href^="#"]').forEach((link) => {
     link.addEventListener('click', (event) => {
         const href = link.getAttribute('href');
         const target = href && href !== '#' ? document.querySelector(href) : null;
@@ -76,7 +70,7 @@ document.querySelectorAll('#navbar a[href^="#"]').forEach((link) => {
     });
 });
 
-// ===== Navbar scroll effect: dock di atas → pill saat scroll =====
+// Navbar pill saat scroll
 const nav = document.getElementById('navbar');
 const togglePill = (y) => {
     nav.classList.toggle('is-pill', y > 60);
@@ -88,24 +82,27 @@ if (lenis) lenis.on('scroll', onScroll);
 window.addEventListener('scroll', onScrollFallback, { passive: true });
 onScrollFallback();
 
-// ===== Fallback kalau GSAP gagal load =====
+// Fallback tanpa GSAP
 if (typeof gsap === 'undefined') {
     document.querySelectorAll('.reveal').forEach(el => {
         el.style.opacity = 1;
         el.style.transform = 'none';
     });
 } else {
-    // ScrollTrigger harus terdaftar walau Lenis tidak aktif
     if (typeof ScrollTrigger !== 'undefined') {
         gsap.registerPlugin(ScrollTrigger);
+
+        // Sinkronkan scrub setelah refresh
+        ScrollTrigger.addEventListener('refresh', () => {
+            ScrollTrigger.getAll().forEach((st) => {
+                if (st.animation && st.vars && st.vars.scrub) {
+                    st.animation.totalProgress(st.progress, true);
+                }
+            });
+        });
     }
 
-    // ===== Reveal on scroll =====
-    // Langkah timeline punya markup terpisah untuk mobile (lg:hidden) dan
-    // desktop (hidden lg:block). Elemen yang display:none tidak perlu diberi
-    // ScrollTrigger sama sekali — animasinya tidak akan pernah terlihat dan
-    // hanya menambah pengukuran layout. gsap.matchMedia membuat ulang daftar
-    // saat breakpoint berubah, jadi tidak ada elemen yang tertinggal opacity 0.
+    // Reveal saat scroll
     const bindReveal = () => {
         gsap.utils.toArray('.reveal').forEach((el) => {
             if (el.offsetParent === null) return;
@@ -131,12 +128,9 @@ if (typeof gsap === 'undefined') {
     revealMM.add('(min-width: 1024px)', bindReveal);
     revealMM.add('(max-width: 1023px)', bindReveal);
 
-    // ===== HERO: logo Astra mengambang + parallax kursor =====
+    // Hero: logo mengambang + parallax
     const heroLogoWrap = document.getElementById('heroLogoWrap');
 
-    // Animasi mengambang berjalan terus-menerus. Di layar sentuh efek ini
-    // memaksa repaint besar tiap frame tanpa kursor yang mengendalikannya,
-    // jadi cukup dijalankan di perangkat dengan mouse.
     if (heroLogoWrap && !reduceMotion && finePointer) {
         gsap.to(heroLogoWrap, {
             y: -14,
@@ -175,9 +169,8 @@ if (typeof gsap === 'undefined') {
         }
     }
 
-    // ===== TIMELINE: garis progresif mengikuti scroll =====
+    // Garis timeline
     const timelineSection = document.getElementById('cara-kerja');
-    // Hanya garis pada timeline yang tampil (mobile atau desktop).
     const timelineProgress = gsap.utils.toArray('.timeline-progress')
         .filter((line) => line.offsetParent !== null);
 
@@ -198,23 +191,11 @@ if (typeof gsap === 'undefined') {
         });
     }
 
-    // ===== FIT: About / Fitur / Jadwal = satu layar pada semua tinggi viewport =====
-    // CSS mengunci tiap .stack-section ke 100svh. Kalau isi section lebih
-    // tinggi dari layar (laptop pendek, zoom browser, font sistem besar),
-    // sisinya tidak dipotong dan sticky tidak dimatikan — isinya diperkecil
-    // lewat --shell-scale. offsetHeight tidak dipengaruhi transform, jadi yang
-    // terukur selalu tinggi natural isi. Hero & timeline tidak ikut: keduanya
-    // memang mengalir sesuai content sendiri.
-    const NAV_BAND = 64;    // navbar (h-16) menutupi bagian atas layar
-    const MIN_SCALE = 0.72; // di bawah ini teks terlalu kecil untuk dibaca
+    // Sesuaikan section ke satu layar
+    const NAV_BAND = 64;
+    const MIN_SCALE = 0.72;
 
     const fitSections = () => {
-        // Di bawah 1024px semua .stack-section sudah mengalir statis lewat
-        // CSS: tidak ada yang perlu diukur atau diskalakan, dan
-        // ScrollTrigger.refresh() memaksa layout seluruh halaman (mahal saat
-        // scroll). Jadi berhenti lebih awal.
-        if (window.innerWidth < 1024) return;
-
         const sections = Array.from(document.querySelectorAll('.stack-section'));
         const shells = [];
         sections.forEach((section) => {
@@ -227,33 +208,31 @@ if (typeof gsap === 'undefined') {
             shells.forEach((shell) => shell.style.removeProperty('--shell-scale'));
         };
 
+        if (window.innerWidth < 1024) {
+            clear();
+            return;
+        }
+
         clear();
 
-        // Mobile/tablet: section sudah static lewat CSS, biarkan mengalir.
-        if (window.innerWidth >= 1024) {
-            const available = window.innerHeight - NAV_BAND;
-            let worst = 1;
+        const available = window.innerHeight - NAV_BAND;
+        let worst = 1;
 
-            const scales = shells.map((shell) => {
-                const natural = shell.offsetHeight;
-                if (!natural) return 1;
+        const scales = shells.map((shell) => {
+            const natural = shell.offsetHeight;
+            if (!natural) return 1;
 
-                const scale = available / natural;
-                worst = Math.min(worst, scale);
-                return scale;
+            const scale = available / natural;
+            worst = Math.min(worst, scale);
+            return scale;
+        });
+
+        if (worst < MIN_SCALE) {
+            sections.forEach((section) => section.classList.add('is-flow'));
+        } else {
+            shells.forEach((shell, i) => {
+                if (scales[i] < 1) shell.style.setProperty('--shell-scale', scales[i].toFixed(4));
             });
-
-            if (worst < MIN_SCALE) {
-                // Semua section sekaligus: mencampur static + sticky membuat
-                // background saling menimpa, dan isi yang dipaksa menyusut di
-                // bawah batas baca hanya menghasilkan teks kecil yang tetap
-                // meluber. Jadi biarkan section ini mengalir penuh.
-                sections.forEach((section) => section.classList.add('is-flow'));
-            } else {
-                shells.forEach((shell, i) => {
-                    if (scales[i] < 1) shell.style.setProperty('--shell-scale', scales[i].toFixed(4));
-                });
-            }
         }
 
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
@@ -270,9 +249,6 @@ if (typeof gsap === 'undefined') {
     window.addEventListener('load', fitSections);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitSections);
 
-    // Kalender, SlimSelect, dan foto bisa mengubah tinggi isi setelah paint
-    // pertama → ukur ulang (debounce: pergantian is-flow juga memicu observer,
-    // keputusan keduanya idempoten jadi tidak berputar terus).
     if (typeof ResizeObserver !== 'undefined') {
         const fitRO = new ResizeObserver(scheduleFit);
         document.querySelectorAll('.stack-inner, .landing-cal-holder').forEach((el) => fitRO.observe(el));
@@ -280,12 +256,17 @@ if (typeof gsap === 'undefined') {
 
     fitSections();
 
-    // ===== STACKING: background mengecil saat scroll (desktop) =====
     const stackMM = gsap.matchMedia();
 
+    // Stacking section (desktop)
     stackMM.add('(min-width: 1024px)', () => {
         gsap.utils.toArray('.stack-section').forEach((section) => {
-            const next = section.nextElementSibling; // termasuk section non-stack (cara-kerja)
+            // Lewati sibling non-section
+            let next = section.nextElementSibling;
+            while (next && next.tagName !== 'SECTION') {
+                next = next.nextElementSibling;
+            }
+
             const inner = section.querySelector('.stack-inner');
             if (!next || !inner) return;
 
@@ -304,8 +285,259 @@ if (typeof gsap === 'undefined') {
         });
     });
 
-    // Hitung ulang posisi trigger setelah font/gambar selesai dimuat
     if (typeof ScrollTrigger !== 'undefined') {
         window.addEventListener('load', () => ScrollTrigger.refresh());
     }
 }
+
+// Scrollbar custom (halaman + kalender)
+(() => {
+    const doc = document.scrollingElement || document.documentElement;
+    const holder = document.querySelector('.landing-cal-holder');
+    if (!doc || !holder) return;
+
+    let calScroller = null;
+    let ticking = false;
+
+    const layer = document.createElement('div');
+    layer.id = 'landing-scrollbars';
+    document.body.appendChild(layer);
+    document.documentElement.classList.add('landing-custom-scrollbars');
+
+    const makeBar = (axis) => {
+        const track = document.createElement('div');
+        track.className = 'ls-track ls-track-' + axis;
+        const thumb = document.createElement('div');
+        thumb.className = 'ls-thumb';
+        track.appendChild(thumb);
+        layer.appendChild(track);
+        return { track, thumb, axis, scroller: null, trackLen: 0, thumbLen: 0 };
+    };
+
+    const pageBar = makeBar('y');
+    const calVBar = makeBar('y');
+    const calHBar = makeBar('x');
+    pageBar.scroller = doc;
+
+    const setRect = (el, x, y, w, h) => {
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.width = w + 'px';
+        el.style.height = h + 'px';
+    };
+
+    const paint = (bar, trackLen, thumbLen, progress) => {
+        bar.trackLen = trackLen;
+        bar.thumbLen = thumbLen;
+        const span = Math.max(0, trackLen - thumbLen);
+        const offset = Math.min(span, Math.max(0, progress * span));
+        if (bar.axis === 'y') bar.thumb.style.transform = 'translateY(' + offset + 'px)';
+        else bar.thumb.style.transform = 'translateX(' + offset + 'px)';
+        bar.track.classList.add('is-visible');
+    };
+
+    const hide = (bar) => bar.track.classList.remove('is-visible');
+
+    const findCalScroller = () => {
+        for (const el of holder.querySelectorAll('*')) {
+            const cs = getComputedStyle(el);
+            if (cs.overflowY === 'auto' && el.scrollHeight > el.clientHeight + 2) return el;
+        }
+        return null;
+    };
+
+    const bindCalScroller = () => {
+        if (calScroller && calScroller.isConnected && calScroller.scrollHeight > calScroller.clientHeight + 2) return;
+        const next = findCalScroller();
+        if (next && next !== calScroller) {
+            calScroller = next;
+            calVBar.scroller = next;
+            next.addEventListener('scroll', schedule, { passive: true });
+        }
+    };
+
+    const update = () => {
+        bindCalScroller();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+
+        // Halaman (vertikal)
+        const maxPage = doc.scrollHeight - vh;
+        if (maxPage > 0) {
+            const trackTop = 6;
+            const trackH = Math.max(0, vh - 12);
+            const thumbH = Math.min(trackH, Math.max(40, (vh / doc.scrollHeight) * trackH));
+            setRect(pageBar.track, vw - 10, trackTop, 10, trackH);
+            pageBar.thumb.style.height = thumbH + 'px';
+            paint(pageBar, trackH, thumbH, doc.scrollTop / maxPage);
+        } else {
+            hide(pageBar);
+        }
+
+        // Kalender
+        const hr = holder.getBoundingClientRect();
+        const onScreen = hr.bottom > 0 && hr.top < vh;
+        if (!onScreen) {
+            hide(calVBar);
+            hide(calHBar);
+            return;
+        }
+
+        // Section sticky bisa tertimpa section berikutnya (mis. "Penggunaan"
+        // yang naik menutupi kalender). Karena layer scrollbar berada di atas
+        // semua section, scrollbar kalender harus ikut disembunyikan begitu
+        // section berikutnya mulai menimpa kartunya — kalau tidak, bar
+        // vertikal/horizontal kalender ikut tergambar di atas section itu.
+        const calendarSection = holder.closest('.stack-section');
+        let covered = false;
+
+        if (calendarSection) {
+            for (let node = calendarSection.nextElementSibling; node; node = node.nextElementSibling) {
+                const rect = node.getBoundingClientRect();
+                if (rect.width <= 0 && rect.height <= 0) continue; // <script>, dll.
+                if (rect.top < hr.bottom) {
+                    covered = true;
+                }
+                break;
+            }
+        }
+
+        if (covered) {
+            hide(calVBar);
+            hide(calHBar);
+            return;
+        }
+
+        // Kalender (horizontal)
+        const maxH = holder.scrollWidth - holder.clientWidth;
+        if (maxH > 2) {
+            const trackW = hr.width;
+            const thumbW = Math.min(trackW, Math.max(36, (holder.clientWidth / holder.scrollWidth) * trackW));
+            setRect(calHBar.track, hr.left, hr.top + hr.height - 10, trackW, 10);
+            calHBar.thumb.style.width = thumbW + 'px';
+            paint(calHBar, trackW, thumbW, holder.scrollLeft / maxH);
+        } else {
+            hide(calHBar);
+        }
+
+        // Kalender (vertikal)
+        if (calScroller) {
+            const maxV = calScroller.scrollHeight - calScroller.clientHeight;
+            const sr = calScroller.getBoundingClientRect();
+            if (maxV > 2) {
+                const trackH = Math.min(sr.height, hr.height);
+                const top = Math.max(sr.top, hr.top);
+                const x = Math.min(sr.right, hr.right) - 10;
+                const thumbH = Math.min(trackH, Math.max(28, (calScroller.clientHeight / calScroller.scrollHeight) * trackH));
+                setRect(calVBar.track, x, top, 10, trackH);
+                calVBar.thumb.style.height = thumbH + 'px';
+                paint(calVBar, trackH, thumbH, calScroller.scrollTop / maxV);
+            } else {
+                hide(calVBar);
+            }
+        } else {
+            hide(calVBar);
+        }
+    };
+
+    const schedule = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            ticking = false;
+            update();
+        });
+    };
+
+    // Drag thumb
+    const bindDrag = (bar) => {
+        bar.thumb.addEventListener('pointerdown', (event) => {
+            if (!bar.scroller) return;
+            event.preventDefault();
+            const axis = bar.axis;
+            const startPos = axis === 'y' ? event.clientY : event.clientX;
+            const startScroll = axis === 'y' ? bar.scroller.scrollTop : bar.scroller.scrollLeft;
+            const usable = bar.trackLen - bar.thumbLen;
+            const maxScroll = axis === 'y'
+                ? bar.scroller.scrollHeight - bar.scroller.clientHeight
+                : bar.scroller.scrollWidth - bar.scroller.clientWidth;
+            if (usable <= 0 || maxScroll <= 0) return;
+
+            bar.track.classList.add('is-dragging');
+            document.body.style.userSelect = 'none';
+
+            const onMove = (ev) => {
+                const delta = (axis === 'y' ? ev.clientY : ev.clientX) - startPos;
+                const next = startScroll + (delta / usable) * maxScroll;
+                if (axis === 'y') bar.scroller.scrollTop = next;
+                else bar.scroller.scrollLeft = next;
+                schedule();
+            };
+            const onUp = () => {
+                bar.track.classList.remove('is-dragging');
+                document.body.style.userSelect = '';
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+            };
+
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        });
+    };
+
+    calHBar.scroller = holder;
+    bindDrag(pageBar);
+    bindDrag(calHBar);
+    bindDrag(calVBar);
+
+    // Pantau scroller kalender
+    const attachCalScroller = () => {
+        const next = findCalScroller();
+        if (next && next !== calScroller) {
+            calScroller = next;
+            calVBar.scroller = next;
+            next.addEventListener('scroll', schedule, { passive: true });
+        }
+        update();
+    };
+
+    const calendarRoot = document.getElementById('landing-calendar');
+    if (calendarRoot && 'MutationObserver' in window) {
+        new MutationObserver(attachCalScroller)
+            .observe(calendarRoot, { childList: true, subtree: true });
+    }
+
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    holder.addEventListener('scroll', schedule, { passive: true });
+    document.addEventListener('scroll', schedule, { passive: true, capture: true });
+    if (typeof lenis !== 'undefined' && lenis) lenis.on('scroll', schedule);
+
+    attachCalScroller();
+
+    if (calendarRoot && 'ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => {
+            bindCalScroller();
+            schedule();
+        });
+        ro.observe(calendarRoot);
+        ro.observe(holder);
+    }
+
+    let bindPoll = 0;
+    const bindTimer = setInterval(() => {
+        bindCalScroller();
+        schedule();
+        if (calScroller || ++bindPoll > 20) clearInterval(bindTimer);
+    }, 400);
+
+    if (typeof ScrollTrigger !== 'undefined') {
+        window.addEventListener('load', () => {
+            update();
+            ScrollTrigger.refresh();
+        });
+    }
+})();

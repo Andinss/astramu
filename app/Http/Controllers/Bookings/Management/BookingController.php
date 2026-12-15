@@ -6,10 +6,11 @@ use App\Exports\BookingsExport;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
 use App\Models\Booking;
-use App\Models\BookingInventory;
-use App\Models\BookingRoom;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
+use App\Notifications\BookingStatusUpdated;
+use App\Services\NotificationService;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -35,14 +36,31 @@ class BookingController extends Controller
             ?? $academicPeriods->first();
 
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
-        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
+
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? ($studyPrograms->firstWhere('code', $prodiParam) ?? $studyPrograms->firstWhere('name', $prodiParam))
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
 
         $schedulesQuery = $academicPeriod
             ? $academicPeriod->schedules()->with(['room', 'studyProgram'])
             : null;
 
         if ($schedulesQuery && $prodiFilter) {
-            $schedulesQuery->where('study_program_id', $prodiFilter->id);
+            $schedulesQuery->whereHas(
+                'studyProgram',
+                fn ($query) => $query->where('name', $prodiFilter->name)
+            );
+        }
+
+        if ($schedulesQuery && $semesterFilter) {
+            $schedulesQuery->whereHas(
+                'studyProgram',
+                fn ($query) => $query->where('semester', $semesterFilter)
+            );
         }
 
         $schedules = $schedulesQuery ? $schedulesQuery->get() : collect();
@@ -76,6 +94,7 @@ class BookingController extends Controller
             'activePeriod' => $activePeriod,
             'studyPrograms' => $studyPrograms,
             'prodiFilter' => $prodiFilter,
+            'semesterFilter' => $semesterFilter,
             'schedules' => $schedules,
             'initialEvents' => $initialEvents,
             'slotMinTime' => sprintf('%02d:00:00', max(0, ($earliestHour ?? 7) - 1)),
@@ -113,12 +132,31 @@ class BookingController extends Controller
             $until = $maxUntil;
         }
 
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? StudyProgram::query()
+                ->where('code', $prodiParam)
+                ->orWhere('name', $prodiParam)
+                ->first()
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
+
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->where('academic_period_id', $periodId)
-            ->when($request->query('prodi'), fn ($query, $prodiCode) => $query->whereHas(
+            ->when($prodiFilter || $semesterFilter, fn ($query) => $query->whereHas(
                 'studyProgram',
-                fn ($prodiQuery) => $prodiQuery->where('code', $prodiCode)
+                function ($prodiQuery) use ($prodiFilter, $semesterFilter) {
+                    if ($prodiFilter) {
+                        $prodiQuery->where('name', $prodiFilter->name);
+                    }
+
+                    if ($semesterFilter) {
+                        $prodiQuery->where('semester', $semesterFilter);
+                    }
+                }
             ))
             ->get();
 
@@ -156,15 +194,15 @@ class BookingController extends Controller
     public function approve(Request $request, Booking $booking)
     {
         try {
-            if ($booking->status !== 'pending') {
-                ToastMagic::error('Gagal', 'Hanya pengajuan berstatus Pending yang dapat diproses.');
+            if ($booking->status === 'completed') {
+                ToastMagic::error('Gagal', 'Peminjaman yang sudah selesai tidak dapat diubah lagi.');
 
                 return redirect()->route('booking.show', $booking);
             }
 
             $validated = $request->validate([
-                'status' => 'required|in:approved,rejected',
-                'reject_reason' => 'required_if:status,rejected|nullable|string|max:500',
+                'status' => FieldRules::enum(['approved', 'rejected']),
+                'reject_reason' => ['required_if:status,rejected', 'nullable', ...FieldRules::freeText(500, 3, false)],
             ]);
 
             $booking->update([
@@ -172,9 +210,25 @@ class BookingController extends Controller
                 'reject_reason' => $validated['reject_reason'] ?? null,
             ]);
 
+            $booking->loadMissing('user');
+            $isApproved = $validated['status'] === 'approved';
+            NotificationService::notifyUser($booking->user, new BookingStatusUpdated([
+                'category' => 'booking',
+                'title' => $isApproved ? 'Peminjaman disetujui' : 'Peminjaman ditolak',
+                'message' => $isApproved
+                    ? 'Pengajuan peminjaman "'.$booking->activity_name.'" ('.$booking->booking_code.') telah disetujui.'
+                    : 'Pengajuan peminjaman "'.$booking->activity_name.'" ('.$booking->booking_code.') ditolak.'.(!empty($validated['reject_reason']) ? ' Alasan: '.$validated['reject_reason'] : ''),
+                'url' => route('my-booking.show', $booking),
+                'reference_code' => $booking->booking_code,
+                'status' => $booking->statusLabel(),
+                'actor_name' => $request->user()?->name,
+                'icon' => $isApproved ? 'ri-checkbox-circle-line' : 'ri-close-circle-line',
+                'icon_bg' => $isApproved ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-red-50 text-red-600 border-red-200',
+            ]), $request->user()?->id);
+
             ToastMagic::success(
                 'Berhasil',
-                $validated['status'] === 'approved'
+                $isApproved
                     ? 'Pengajuan "'.$booking->booking_code.'" disetujui.'
                     : 'Pengajuan "'.$booking->booking_code.'" ditolak.'
             );
@@ -182,11 +236,12 @@ class BookingController extends Controller
             return redirect()->route('booking.show', $booking);
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui status! '.$e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal memperbarui status. Coba lagi.');
 
             return back();
         }
@@ -214,9 +269,9 @@ class BookingController extends Controller
             $total = $booking->rooms()->count() + $booking->items()->count();
 
             $verified = $booking->rooms()
-                    ->whereNotNull('returned_at')
-                    ->whereNotNull('return_image')
-                    ->count()
+                ->whereNotNull('returned_at')
+                ->whereNotNull('return_image')
+                ->count()
                 + $booking->items()
                     ->whereNotNull('returned_at')
                     ->whereNotNull('return_image')
@@ -235,131 +290,30 @@ class BookingController extends Controller
 
             $booking->update(['status' => 'completed']);
 
+            $booking->loadMissing('user');
+            NotificationService::notifyUser($booking->user, new BookingStatusUpdated([
+                'category' => 'booking',
+                'title' => 'Peminjaman selesai',
+                'message' => 'Peminjaman "'.$booking->activity_name.'" ('.$booking->booking_code.') telah ditandai selesai.',
+                'url' => route('my-booking.show', $booking),
+                'reference_code' => $booking->booking_code,
+                'status' => $booking->statusLabel(),
+                'actor_name' => $request->user()?->name,
+                'icon' => 'ri-check-double-line',
+                'icon_bg' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+            ]), $request->user()?->id);
+
             ToastMagic::success('Berhasil', 'Peminjaman "'.$booking->booking_code.'" ditandai selesai.');
 
             return redirect()->route('booking.show', $booking);
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal menandai selesai! '.$e->getMessage());
-
-            return back();
-        }
-    }
-
-    /**
-     * Serah terima ruangan — unggah foto bukti serah terima.
-     */
-    public function handoverRoom(Request $request, BookingRoom $bookingRoom)
-    {
-        return $this->processHandover(
-            $request,
-            $bookingRoom,
-            route('booking.show', $bookingRoom->booking),
-            'Ruangan "'.$bookingRoom->room?->name.'" diserahkan.'
-        );
-    }
-
-    /**
-     * Serah terima barang — unggah foto bukti serah terima.
-     */
-    public function handoverItem(Request $request, BookingInventory $bookingItem)
-    {
-        return $this->processHandover(
-            $request,
-            $bookingItem,
-            route('booking.show', $bookingItem->booking),
-            'Barang "'.$bookingItem->inventory?->name.'" diserahkan.'
-        );
-    }
-
-    /**
-     * Proses serah terima bersama (ruangan & barang).
-     */
-    private function processHandover(Request $request, BookingRoom|BookingInventory $detail, string $redirect, string $successMessage)
-    {
-        $json = fn (string $message, int $status = 422) => response()->json(['ok' => false, 'message' => $message], $status);
-
-        try {
-            if ($detail->booking->status !== 'approved') {
-                $message = 'Serah terima hanya dapat dilakukan pada pengajuan yang sudah disetujui.';
-                ToastMagic::error('Gagal', $message);
-
-                return $request->expectsJson() ? $json($message) : redirect()->to($redirect);
-            }
-
-            if ($detail->isHandedOver()) {
-                $message = 'Baris ini sudah pernah diserahkan.';
-                ToastMagic::error('Gagal', $message);
-
-                return $request->expectsJson() ? $json($message) : redirect()->to($redirect);
-            }
-
-            $validatedData = $request->validate([
-                'handover_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
-            ], [
-                'handover_image.required' => 'Foto bukti serah terima wajib diunggah.',
-                'handover_image.image' => 'File yang diunggah harus berupa gambar.',
-                'handover_image.mimes' => 'Format gambar harus JPG, JPEG, PNG, atau WEBP.',
-                'handover_image.max' => 'Ukuran gambar maksimal 5 MB.',
-            ]);
-
-            $validatedData['handover_image'] = $request->file('handover_image')->store('booking-img');
-
-            $detail->update([
-                'handed_by' => $request->user()?->name,
-                'handed_at' => now(),
-                'handover_image' => $validatedData['handover_image'],
-            ]);
-
-            ToastMagic::success('Berhasil', $successMessage);
-
-            if ($request->expectsJson()) {
-                $detail->refresh();
-                $isRoom = $detail instanceof BookingRoom;
-                $detail->load($isRoom ? 'room' : 'inventory');
-
-                $label = $isRoom ? ($detail->room?->name ?? 'Ruangan') : ($detail->inventory?->name ?? 'Barang');
-                $sub = $isRoom
-                    ? ($detail->room?->code ?? '-')
-                    : (($detail->inventory?->code ?? '-').' • Qty: '.$detail->quantity);
-
-                return response()->json([
-                    'ok'      => true,
-                    'message' => $successMessage,
-                    'html'    => view('bookings.management.partials.handover-detail', [
-                        'row'    => $detail,
-                        'isRoom' => $isRoom,
-                        'label'  => $label,
-                        'sub'    => $sub,
-                    ])->render(),
-                ]);
-            }
-
-            return redirect()->to($redirect);
-        } catch (ValidationException $e) {
-            $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'ok'      => false,
-                    'message' => $message,
-                    'errors'  => $e->validator->errors(),
-                ], 422);
-            }
-
-            return back()->withErrors($e->validator)->withInput();
-        } catch (\Exception $e) {
-            $message = 'Gagal menyimpan data serah terima! '.$e->getMessage();
-            ToastMagic::error('Error', $message);
-
-            if ($request->expectsJson()) {
-                return $json($message, 500);
-            }
+            report($e);
+            ToastMagic::error('Error', 'Gagal menandai selesai. Coba lagi.');
 
             return back();
         }
@@ -397,11 +351,11 @@ class BookingController extends Controller
      */
     private function baseBookingQuery(Request $request): Builder
     {
-        $status = $request->query('status');
-        $unit = $request->query('unit');
-        $fasilitas = $request->query('fasilitas');
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $status = $request->input('status');
+        $unit = $request->input('unit');
+        $fasilitas = $request->input('fasilitas');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return Booking::query()
             ->with(['user', 'unit', 'rooms.room', 'items.inventory'])
@@ -419,7 +373,7 @@ class BookingController extends Controller
      */
     private function printContext(Request $request, Collection $bookings): array
     {
-        $status = $request->query('status');
+        $status = $request->input('status');
         $statusLabel = match ($status) {
             'pending' => 'Menunggu',
             'approved' => 'Disetujui',
@@ -429,14 +383,14 @@ class BookingController extends Controller
             default => null,
         };
 
-        $from = $request->query('tanggal_awal');
-        $to = $request->query('tanggal_akhir');
+        $from = $request->input('tanggal_awal');
+        $to = $request->input('tanggal_akhir');
 
         return [
             'bookings' => $bookings,
             'statusLabel' => $statusLabel,
-            'unitFilter' => $request->query('unit'),
-            'fasilitasFilter' => $request->query('fasilitas'),
+            'unitFilter' => $request->input('unit'),
+            'fasilitasFilter' => $request->input('fasilitas'),
             'dateRange' => ($from || $to) ? trim(($from ?? '').' s/d '.($to ?? '')) : null,
         ];
     }

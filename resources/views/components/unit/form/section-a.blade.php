@@ -15,7 +15,7 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code_unit') border-red-400 @enderror"
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('code_unit') field-invalid @enderror"
                         id="kodeUnit" name="code_unit" type="text" readonly
                         placeholder="Otomatis dibuat oleh sistem"
                         value="{{ old('code_unit', $formUnit?->code_unit ?? $generatedCode ?? '') }}">
@@ -23,8 +23,6 @@
                 </div>
                 @error('code_unit')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Kode dibuat otomatis oleh sistem.</span>
                 @enderror
             </div>
 
@@ -35,16 +33,15 @@
                 </label>
                 <div class="relative">
                     <input
-                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') border-red-400 @enderror"
-                        id="namaUnit" name="name" type="text" required
+                        class="w-full h-10 pl-9 pr-3.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all @error('name') field-invalid @enderror"
+                        id="namaUnit" name="name" type="text" required minlength="2" maxlength="100"
+                        data-allow="[\p{L}\p{M}\p{N}\s.,'’()&/+\-]"
                         placeholder="Contoh: Fakultas Teknik"
                         value="{{ old('name', $formUnit?->name) }}">
                     <i class="ri-building-2-line text-[18px] text-slate-500 absolute left-3 top-1/2 -translate-y-1/2"></i>
                 </div>
                 @error('name')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Nama unit yang akan ditampilkan di sistem.</span>
                 @enderror
             </div>
 
@@ -55,15 +52,13 @@
                 </label>
                 <div class="relative">
                     <textarea
-                        class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all resize-none @error('description') border-red-400 @enderror"
-                        id="deskripsiUnit" name="description" rows="3"
+                        class="w-full pl-9 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 transition-all resize-none @error('description') field-invalid @enderror"
+                        id="deskripsiUnit" name="description" rows="3" maxlength="255"
                         placeholder="Contoh: Unit pengelola sarana dan prasarana fakultas">{{ old('description', $formUnit?->description) }}</textarea>
                     <i class="ri-file-text-line text-[18px] text-slate-500 absolute left-3 top-3"></i>
                 </div>
                 @error('description')
                     <span class="text-[11px] text-red-600 mt-1 block">{{ $message }}</span>
-                @else
-                    <span class="text-[11px] text-slate-500 mt-1 block">Penjelasan singkat tentang unit ini (opsional).</span>
                 @enderror
             </div>
 
@@ -72,7 +67,7 @@
                 <label class="block text-[13px] font-semibold text-slate-900 mb-1.5">
                     Status Unit <span class="text-red-600">*</span>
                 </label>
-                <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                <div class="grid grid-cols-2 gap-2.5 pt-0.5 @error('is_active') field-invalid-group @enderror">
                     <label
                         class="flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl border cursor-pointer text-[13px] transition-all {{ $statusValue === 'true' ? 'border-blue-600 bg-blue-50 text-blue-700 font-semibold' : 'border-slate-200 bg-white hover:bg-slate-50 text-slate-900 font-medium' }}">
                         <input class="accent-blue-600 w-4 h-4" name="is_active" type="radio" value="true"

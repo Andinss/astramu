@@ -16,6 +16,7 @@ class ExportImportModal extends Component
         public string $importAction,
         public string $id = 'modal-export-import',
         public ?string $printAction = null,
+        public ?string $validateAction = null,
         public bool $uiOnly = false,
         public bool $canExport = true,
         public bool $canImport = true,

@@ -28,62 +28,21 @@
     </x-page-header>
 
     <!-- Stat Cards -->
-    @php
-        $totalRooms = $rooms->count();
-        $activeRooms = $rooms->where('is_active', true)->count();
-        $inactiveRooms = $rooms->where('is_active', false)->count();
-        $totalCapacity = $rooms->sum('chair_total');
-    @endphp
-
-
     @include('components.room.card-summry')
-    @include('components.room.table')
-    <!-- Table -->
 
+    <!-- Table -->
+    @include('components.room.table')
 
     @if ($canExportRoom || $canImportRoom)
         <x-export-import-modal id="modal-room" exportAction="{{ route('room.export') }}"
             importAction="{{ route('room.import') }}" printAction="{{ route('room.print') }}" :canExport="$canExportRoom"
             :canImport="$canImportRoom">
             <x-slot:exportFilters>
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-xs font-semibold text-slate-600">Status</label>
-                    <select name="status" class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                        <option value="">Semua Status</option>
-                        <option value="1">Aktif</option>
-                        <option value="0">Nonaktif</option>
-                    </select>
-                </div>
-                <div class="flex flex-col gap-1.5">
-                    <label class="text-xs font-semibold text-slate-600">Unit Pengelola</label>
-                    <select name="unit" class="w-full h-10 border border-slate-200 rounded-xl px-3 text-[13px] bg-white">
-                        <option value="">Semua Unit</option>
-                        @foreach (\App\Models\Unit::orderBy('name')->pluck('name') as $unitOption)
-                            <option value="{{ $unitOption }}">{{ $unitOption }}</option>
-                        @endforeach
-                    </select>
-                </div>
+                @include('components.room.export-filter')
             </x-slot:exportFilters>
 
             <x-slot:importFilters>
-                <div class="flex flex-col gap-2">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-slate-600">Petunjuk Import</span>
-                        <a href="{{ route('room.template') }}"
-                            class="text-[12px] font-semibold text-blue-600 hover:underline">
-                            Unduh Template Excel
-                        </a>
-                    </div>
-                    <p class="text-[12px] text-slate-500">
-                        Isi kolom <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">KODE</code> kosong agar
-                        sistem
-                        generate otomatis dari <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">GEDUNG</code> +
-                        <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">TIPE_RUANGAN</code>.
-                        <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">STATUS</code> isi
-                        <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">Aktif</code> atau
-                        <code class="font-mono bg-slate-100 px-1 rounded text-[11px]">Nonaktif</code>.
-                    </p>
-                </div>
+                @include('components.room.import-filter')
             </x-slot:importFilters>
         </x-export-import-modal>
     @endif

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\Unit;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UnitController extends Controller
@@ -29,20 +31,20 @@ class UnitController extends Controller
     {
         try {
             $data = $request->validate([
-                'name' => 'required|string|max:255',
-                'description' => 'nullable|string|max:255',
-                'is_active' => 'required',
+                'name' => array_merge(FieldRules::personName(100), [Rule::unique('units', 'name')]),
+                'description' => FieldRules::freeText(255, 2, false),
+                'is_active' => ['required', 'in:true,false,1,0'],
             ]);
-            
+
             $data['code_unit'] = Unit::generateCode();
-            $data['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
+            $data['is_active'] = $request->boolean('is_active');
 
             Unit::create($data);
             ToastMagic::success('Success', 'Berhasil Membuat Data Unit !');
             return redirect()->route('data-unit');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
             ToastMagic::error('Error', 'Gagal membuat data!');
@@ -63,13 +65,13 @@ class UnitController extends Controller
     {
         try {
             $rules = [
-                'name' => 'required|string|max:50|unique:units,name,' . $unit->id,
-                'description' => 'nullable|string|max:150',
-                'is_active' => 'required',
+                'name' => array_merge(FieldRules::personName(100), [Rule::unique('units', 'name')->ignore($unit->id)]),
+                'description' => FieldRules::freeText(255, 2, false),
+                'is_active' => ['required', 'in:true,false,1,0'],
             ];
 
             $validatedData = $request->validate($rules);
-            $validatedData['is_active'] = $request->is_active === 'true' || $request->is_active === '1';
+            $validatedData['is_active'] = $request->boolean('is_active');
 
             $unit->update($validatedData);
 
@@ -79,7 +81,7 @@ class UnitController extends Controller
         } catch (ValidationException $e) {
             $errors = $e->validator->errors()->all();
             $message = implode("\n", $errors);
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
@@ -89,18 +91,33 @@ class UnitController extends Controller
         }
     }
 
-    public function destroy(Unit $unit)
+    public function destroy(Request $request, Unit $unit)
     {
+        $wantsJson = $request->expectsJson();
+
         $userCount = $unit->users()->count();
         if ($userCount > 0) {
-            ToastMagic::error('Gagal Menghapus', 'Unit "' . $unit->name . '" masih digunakan oleh ' . $userCount . ' pengguna.');
+            $message = 'Unit "' . $unit->name . '" masih digunakan oleh ' . $userCount . ' pengguna.';
+
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
 
             return redirect()->route('data-unit');
         }
 
+        $name = $unit->name;
         $unit->delete();
 
-        ToastMagic::success('Berhasil', 'Unit "' . $unit->name . '" Berhasil Dihapus.');
+        $message = 'Unit "' . $name . '" Berhasil Dihapus.';
+
+        if ($wantsJson) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-unit');
     }

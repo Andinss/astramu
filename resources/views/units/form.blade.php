@@ -4,7 +4,10 @@
 
     $rawStatus = old('is_active', $formUnit?->is_active);
 
-    $statusValue = ($rawStatus === 1 || $rawStatus === true || $rawStatus === '1' || $rawStatus === 'true') ? 'true' : 'false';
+    // Default form tambah = Aktif (mengikuti default kolom is_active di DB).
+    $statusValue = $rawStatus === null
+        ? 'true'
+        : (($rawStatus === 1 || $rawStatus === true || $rawStatus === '1' || $rawStatus === 'true') ? 'true' : 'false');
 @endphp
 
 <form action="{{ $action }}" method="POST"
@@ -16,26 +19,10 @@
     @endif
 
     <!-- Section A: Informasi Unit -->
- @include('components.unit.form.section-a')
+    @include('components.unit.form.section-a')
 
     <!-- Footer Action Bar -->
-    <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p class="text-[12px] text-slate-500">
-            Pastikan nama dan kode unit telah diverifikasi sebelum disimpan.
-        </p>
-        <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
-            <a class="px-4 h-10 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[13px] font-medium flex items-center justify-center transition-colors"
-                href="{{ route('data-unit') }}">
-                Batal
-            </a>
-            <button
-                class="btn-loading px-6 h-10 rounded-xl bg-blue-600 text-white hover:bg-blue-700 text-[13px] font-semibold flex items-center justify-center gap-2 shadow-sm transition-colors"
-                type="submit">
-                <i class="ri-save-3-line text-[18px]"></i>
-                <span>{{ $isEdit ? 'Perbarui Unit' : 'Simpan Unit' }}</span>
-            </button>
-        </div>
-    </div>
+    @include('components.unit.form.footer')
 </form>
 
 <script>

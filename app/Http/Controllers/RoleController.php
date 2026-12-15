@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -39,19 +40,23 @@ class RoleController extends Controller
         ]);
     }
 
-
     public function create()
     {
         return view('roles.create', [
             'role' => null,
             'modules' => $this->assignableModules(),
             'selected' => [],
+            'generatedCode' => Role::generateSlug(),
         ]);
     }
 
- 
     public function store(Request $request)
     {
+        // Slug dibuat otomatis sebelum validasi; user bisa juga isi slug manual.
+        if (blank($request->input('slug'))) {
+            $request->merge(['slug' => Role::generateSlug()]);
+        }
+
         $validator = $this->makeRoleValidator($request);
 
         if ($validator->fails()) {
@@ -69,9 +74,14 @@ class RoleController extends Controller
             'is_active' => $data['status'] === 'aktif',
         ]);
 
-        $role->syncPermissions($data['permissions']);
+        // SuperAdmin selalu mendapat seluruh izin, terlepas dari checkbox.
+        $permissions = $role->isSuperAdmin()
+            ? Permission::pluck('name')->all()
+            : $data['permissions'];
 
-        ToastMagic::success('Berhasil', 'Peran "' . $role->name . '" berhasil disimpan.');
+        $role->syncPermissions($permissions);
+
+        ToastMagic::success('Berhasil', 'Peran "'.$role->name.'" berhasil disimpan.');
 
         return redirect()->route('data-role');
     }
@@ -80,14 +90,18 @@ class RoleController extends Controller
     {
         return view('roles.edit', [
             'role' => $role,
-            'modules' => $this->assignableModules(),
+            'modules' => $this->assignableModules($role),
             'selected' => $role->permissions->pluck('name')->all(),
         ]);
     }
 
- 
     public function update(Request $request, Role $role)
     {
+        if (blank($request->input('slug'))) {
+            // Di edit, slug lama tetap dipakai kalau field kosong (readonly).
+            $request->merge(['slug' => $role->slug ?: Role::generateSlug()]);
+        }
+
         $validator = $this->makeRoleValidator($request, $role);
 
         if ($validator->fails()) {
@@ -105,14 +119,18 @@ class RoleController extends Controller
             'is_active' => $data['status'] === 'aktif',
         ]);
 
-        $role->syncPermissions($data['permissions']);
+        // SuperAdmin selalu mendapat seluruh izin.
+        $permissions = ($data['name'] === 'SuperAdmin' || $role->isSuperAdmin())
+            ? Permission::pluck('name')->all()
+            : $data['permissions'];
 
-        ToastMagic::success('Berhasil', 'Peran "' . $role->name . '" berhasil diperbarui.');
+        $role->syncPermissions($permissions);
+
+        ToastMagic::success('Berhasil', 'Peran "'.$role->name.'" berhasil diperbarui.');
 
         return redirect()->route('data-role');
     }
 
- 
     public function destroy(Request $request, Role $role)
     {
         $wantsJson = $request->expectsJson();
@@ -132,7 +150,7 @@ class RoleController extends Controller
         $userCount = $role->users()->count();
 
         if ($userCount > 0) {
-            $message = 'Peran "' . $role->name . '" masih digunakan oleh ' . $userCount . ' pengguna.';
+            $message = 'Peran "'.$role->name.'" masih digunakan oleh '.$userCount.' pengguna.';
 
             if ($wantsJson) {
                 return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
@@ -146,7 +164,7 @@ class RoleController extends Controller
         $role->dropPermissions();
         $role->delete();
 
-        $message = 'Peran "' . $role->name . '" berhasil dihapus.';
+        $message = 'Peran "'.$role->name.'" berhasil dihapus.';
 
         if ($wantsJson) {
             return response()->json(['title' => 'Berhasil', 'message' => $message]);
@@ -157,34 +175,38 @@ class RoleController extends Controller
         return redirect()->route('data-role');
     }
 
- 
     /**
      * Daftar modul yang boleh ditampilkan sebagai pilihan hak akses di form.
      * Modul yang halamannya tidak ada (mis. "Izin") dibuang agar tidak muncul.
      *
      * @return array<int, array<string, mixed>>
      */
-    private function assignableModules(): array
+    private function assignableModules(?Role $role = null): array
     {
+        // SuperAdmin melihat & mengelola seluruh modul termasuk "Izin".
+        // Peran lain tetap tidak melihat modul yang disembunyikan.
+        $hidden = $role?->isSuperAdmin() ? [] : $this->hiddenModules;
+
         return array_values(array_filter(
             Permission::availableModules(),
-            fn (array $module) => ! in_array($module['key'], $this->hiddenModules, true)
+            fn (array $module) => ! in_array($module['key'], $hidden, true)
         ));
     }
 
     private function makeRoleValidator(Request $request, ?Role $role = null): \Illuminate\Validation\Validator
     {
         $rules = [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => FieldRules::personName(100),
             'slug' => [
                 'required',
                 'string',
+                'min:2',
                 'max:100',
-                'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
+                'regex:/^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/',
             ],
-            'description' => ['nullable', 'string', 'max:255'],
-            'status' => ['required', Rule::in(['aktif', 'nonaktif'])],
-            'permissions' => ['required', 'array', 'min:1'],
+            'description' => FieldRules::freeText(255, 2, false),
+            'status' => FieldRules::enum(['aktif', 'nonaktif']),
+            'permissions' => ['required', 'array', 'min:1', 'max:500'],
             'permissions.*' => [
                 'required',
                 'string',
@@ -205,7 +227,7 @@ class RoleController extends Controller
         $rules['slug'][] = $uniqueSlug;
 
         $validator = Validator::make($request->all(), $rules, [
-            'slug.regex' => 'Kode peran hanya boleh berisi huruf kecil, angka, dan tanda minus.',
+            'slug.regex' => 'Kode peran hanya boleh berisi huruf (besar/kecil), angka, dan tanda minus.',
             'permissions.required' => 'Pilih minimal satu halaman yang boleh diakses peran ini.',
             'permissions.*.in' => 'Terdapat halaman yang tidak dikenal pada daftar hak akses.',
         ]);

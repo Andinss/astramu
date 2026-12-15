@@ -12,23 +12,17 @@
 
         <!-- Left Column (8 cols) -->
         <div class="lg:col-span-8 flex flex-col gap-6">
-
             <!-- Card A: Informasi Ruangan -->
             @include('components.room.detail.card-a')
+
             <!-- Card B: Inventaris Ruangan -->
             @include('components.room.detail.card-b')
-
-
         </div>
 
         <!-- Right Column (4 cols) -->
         <div class="lg:col-span-4 flex flex-col gap-6">
-
-                      <!-- Card: Foto Ruangan -->
-         @include('components.room.detail.right-column')
-
-
-
+            <!-- Card: Foto Ruangan -->
+            @include('components.room.detail.card-c')
         </div>
     </div>
 @endsection

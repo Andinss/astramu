@@ -49,7 +49,7 @@
                     <td>{{ $booking->unit?->name ?? '-' }}</td>
                     <td>
                         @php
-                            $facilities = $booking->rooms->pluck('room.name')->filter()
+                            $facilities = $booking->rooms->pluck('room.code')->filter()
                                 ->merge($booking->items->pluck('inventory.name')->filter());
                         @endphp
                         {{ $facilities->isNotEmpty() ? $facilities->take(3)->implode(', ') : '-' }}

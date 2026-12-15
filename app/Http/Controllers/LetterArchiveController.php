@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\StoresSafeUploads;
 use App\Models\LetterArchive;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,6 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class LetterArchiveController extends Controller
 {
+    use StoresSafeUploads;
+
     public function index()
     {
           $archives = LetterArchive::query()
@@ -40,14 +44,14 @@ class LetterArchiveController extends Controller
         }
         try {
             $data = $request->validate([
-                'letter_number' => 'required|string|max:255|unique:letter_archives',
-                'letter_title' => 'required|string|max:255',
-                'date_archive' => 'required|date',
-                'letter_type' => 'required|in:SK,Usulan,Pengadaan,PCM,Ujian/Skripsi,Legalitas',
-                'letter_file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+                'letter_number' => FieldRules::code('letter_archives', 'letter_number', null, 50),
+                'letter_title' => FieldRules::label(150),
+                'date_archive' => FieldRules::date(),
+                'letter_type' => FieldRules::enum(['SK', 'Usulan', 'Pengadaan', 'PCM', 'Ujian/Skripsi', 'Legalitas']),
+                'letter_file' => FieldRules::document(),
             ]);
             if ($request->hasFile('letter_file')) {
-                $data['letter_file'] = $request->file('letter_file')->store('file-letter');
+                $data['letter_file'] = $this->storeSafeDocument($request->file('letter_file'), 'file-letter');
             }
             $data['user_id'] = $userId;
             LetterArchive::create($data);
@@ -56,10 +60,9 @@ class LetterArchiveController extends Controller
 
             return redirect()->route('data-archive');
         } catch (ValidationException $e) {
-            $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Error', 'Gagal Membuat Data Arsip ! ' . $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
-            return back()->withInput();
+            return back()->withErrors($e->validator)->withInput();
         }
     }
 
@@ -76,11 +79,11 @@ class LetterArchiveController extends Controller
     {
         try {
             $rules = [
-                'letter_number' => 'required|string|max:255',
-                'letter_title' => 'required|string|max:255',
-                'date_archive' => 'required|date',
-               'letter_type' => 'required|in:SK,Usulan,Pengadaan,PCM,Ujian/Skripsi,Legalitas',
-                'letter_file' => 'nullable|file|mimes:pdf,doc,docx|max:5120',
+                'letter_number' => FieldRules::code('letter_archives', 'letter_number', $archive->id, 50),
+                'letter_title' => FieldRules::label(150),
+                'date_archive' => FieldRules::date(),
+                'letter_type' => FieldRules::enum(['SK', 'Usulan', 'Pengadaan', 'PCM', 'Ujian/Skripsi', 'Legalitas']),
+                'letter_file' => FieldRules::document(),
             ];
             $validatedData = $request->validate($rules);
 
@@ -89,7 +92,7 @@ class LetterArchiveController extends Controller
                     Storage::delete($archive->letter_archive);
                 }
 
-                $validatedData['letter_file'] = $request->file('letter_file')->store('file-letter');
+                $validatedData['letter_file'] = $this->storeSafeDocument($request->file('letter_file'), 'file-letter');
             }
             $archive->update($validatedData);
 
@@ -98,19 +101,25 @@ class LetterArchiveController extends Controller
             return redirect()->route('data-archive');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         }
     }
 
-    public function destroy(LetterArchive $archive)
+    public function destroy(Request $request, LetterArchive $archive)
     {
         $name = $archive->name;
         Storage::delete($archive->letter_file);
         $archive->delete();
 
-        ToastMagic::success('Berhasil', 'Arsip "' . $name . '" Berhasil Dihapus.');
+        $message = 'Arsip "' . $name . '" Berhasil Dihapus.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-archive');
     }

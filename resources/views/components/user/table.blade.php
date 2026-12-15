@@ -1,4 +1,4 @@
-<div data-table-filters class="flex flex-wrap items-center gap-3">
+    <div data-table-filters class="flex flex-wrap items-center gap-3">
         <div class="flex items-center gap-2">
             <!-- Filter Role -->
             <div class="relative">
@@ -50,7 +50,7 @@
                     data-filter-status="{{ (int) $user->is_active }}">
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="text-xs font-semibold text-blue-700 bg-blue-50 px-2 py-1 rounded border border-blue-100/80">{{ $user->code_user }}</span>
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold text-slate-900 bg-yellow-400">#{{ $user->code_user }}</span>
                     </td>
                     <td class="py-3.5 px-5">
                         <div class="flex flex-col">
@@ -64,7 +64,7 @@
                     </td>
                     <td class="py-3.5 px-5 whitespace-nowrap">
                         <span
-                            class="px-2.5 py-0.5 bg-amber-50 border border-amber-200 rounded text-xs font-medium text-amber-800">
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
                             {{ $user->role->name ?? '-' }}
                         </span>
                     </td>
@@ -102,16 +102,13 @@
                                 title="Ubah Pengguna" href="{{ route('user.edit', $user) }}">
                                 <i class="ri-edit-line text-[18px]"></i>
                             </a>
-                            <form action="{{ route('user.destroy', $user) }}" method="POST">
-                                @csrf
-                                @method('DELETE')
-                                <button
-                                    class="btn-confirm-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
-                                    title="Hapus" type="submit"
-                                    data-confirm-message="Hapus Data Pengguna dan Relasinya?">
-                                    <i class="ri-delete-bin-line text-[18px]"></i>
-                                </button>
-                            </form>
+                            <button
+                                class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                title="Hapus" type="button"
+                                data-url="{{ route('user.destroy', $user) }}"
+                                data-confirm-message="Hapus Data Pengguna dan Relasinya?">
+                                <i class="ri-delete-bin-line text-[18px]"></i>
+                            </button>
                         </div>
                     </td>
                 </tr>

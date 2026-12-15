@@ -1,0 +1,132 @@
+<div data-table-filters class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <select id="period" name="period" data-slim data-table-filter="period"
+                    class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
+                    @forelse ($academicPeriods as $periodOption)
+                        <option value="{{ $periodOption->id }}" @selected($academicPeriod?->id === $periodOption->id)>
+                            {{ $periodOption->name }}{{ $periodOption->is_active ? ' (Aktif)' : '' }} | {{ $periodOption->semester_type === 'odd' ? 'Ganjil' : 'Genap' }}
+                        </option>
+                    @empty
+                        <option value="" disabled selected>Belum ada tahun ajaran</option>
+                    @endforelse
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="relative">
+                <select id="prodi" name="prodi" data-slim data-table-filter="prodi"
+                    class="h-10 pl-3.5 pr-9 bg-white border border-slate-200 rounded-xl text-[13px] text-slate-900 focus:outline-none focus:border-blue-600 focus:ring-1 focus:ring-blue-600 appearance-none cursor-pointer transition-all">
+                    <option value="" @selected(!$prodiFilter)>Semua Program Studi</option>
+                    @foreach ($studyPrograms as $prodiOption)
+                        <option value="{{ $prodiOption->code }}" @selected($prodiFilter?->code === $prodiOption->code)>
+                            {{ $prodiOption->name }} | {{ $prodiOption->semester }}
+                        </option>
+                    @endforeach
+                </select>
+                <i
+                    class="ri-arrow-down-s-line pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[18px] text-slate-500"></i>
+            </div>
+        </div>
+    </div>
+
+    <table data-table data-search-placeholder="Cari mata kuliah, program studi, dosen, ruangan ..." data-label="data-jadwal"
+        data-total-label="Jadwal" data-page-size="10" data-page-sizes="10,25,50,100"
+        class="w-full text-left border-collapse">
+        <thead>
+            <tr
+                class="bg-slate-50/80 border-b border-slate-200 text-slate-600 text-xs font-semibold uppercase tracking-wider">
+                <th class="py-3.5 px-5">Hari</th>
+                <th class="py-3.5 px-5">Jam</th>
+                <th class="py-3.5 px-5">Mata Kuliah</th>
+                <th class="py-3.5 px-5">Program Studi</th>
+                <th class="py-3.5 px-5">Dosen</th>
+                <th class="py-3.5 px-5">Ruangan</th>
+                <th class="py-3.5 px-5 text-right w-20">Aksi</th>
+            </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 text-sm text-slate-700">
+            @foreach ($schedules as $schedule)
+                <tr class="hover:bg-slate-50/60 transition-colors" data-filter-period="{{ $schedule->academic_period_id }}"
+                    data-filter-prodi="{{ $schedule->studyProgram?->code }}"
+                    @if ($academicPeriod && $schedule->academic_period_id !== $academicPeriod->id) hidden @endif>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <span
+                            class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ \App\Models\Schedule::dayColor($schedule->day_of_week) }}">
+                            {{ ucfirst($schedule->day_of_week) }}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap text-xs text-slate-600 font-medium">
+                        {{ $schedule->start_time->format('H:i') }} – {{ $schedule->end_time->format('H:i') }}
+                    </td>
+                    <td class="py-3.5 px-5">
+                        <span class="font-semibold text-slate-900 leading-snug">{{ $schedule->course }}</span>
+                    </td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        @if ($schedule->studyProgram)
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-white bg-blue-600">
+                                {{ $schedule->studyProgram->name }}
+                            </span>
+                        @else
+                            <span class="text-xs text-slate-400">—</span>
+                        @endif
+                    </td>
+                    <td class="py-3.5 px-5 text-slate-700">{{ $schedule->lecturer ?? '-' }}</td>
+                    <td class="py-3.5 px-5 whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
+
+                            <span
+                                class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium text-slate-700 bg-slate-100">{{ $schedule->room?->code ?? '-' }}</span>
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-5 text-right whitespace-nowrap">
+                        <div class="inline-flex items-center gap-1">
+                            @if (auth()->user()?->hasPermission('schedule.edit'))
+                                <a href="{{ route('schedule.edit', $schedule) }}"
+                                    class="p-1.5 rounded-md text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition-colors"
+                                    title="Ubah">
+                                    <i class="ri-edit-line text-[18px]"></i>
+                                </a>
+                            @endif
+                            @if (auth()->user()?->hasPermission('schedule.delete'))
+                                <button
+                                    class="btn-ajax-delete p-1.5 rounded-md text-slate-400 hover:text-red-600 hover:bg-red-50 transition-colors"
+                                    title="Hapus" type="button" data-url="{{ route('schedule.destroy', $schedule) }}"
+                                    data-confirm-message="Hapus jadwal &quot;{{ $schedule->course }}&quot; ({{ ucfirst($schedule->day_of_week) }}, {{ $schedule->start_time->format('H:i') }} – {{ $schedule->end_time->format('H:i') }}) di {{ $schedule->room?->code ?? '-' }}?">
+                                    <i class="ri-delete-bin-line text-[18px]"></i>
+                                </button>
+                            @endif
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+
+            {{-- Empty state: selalu ada di DOM, ditampilkan/disembunyikan oleh data-table.js --}}
+            <tr data-table-empty @if ($schedules->isNotEmpty()) hidden @endif>
+                <td colspan="7" class="py-16 px-5">
+                    <div class="flex flex-col items-center justify-center text-center gap-3">
+                        <div class="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center">
+                            <i class="ri-calendar-todo-line text-[32px] text-slate-400"></i>
+                        </div>
+                        <div class="flex flex-col">
+                            @if ($schedules->isEmpty())
+                                <span class="text-[14px] font-semibold text-slate-900">Belum ada jadwal di tahun
+                                    ajaran ini</span>
+                                <span class="text-[12px] text-slate-500">Tambahkan jadwal lewat tombol
+                                    "Tambah Jadwal" di atas.</span>
+                            @else
+                                <span class="text-[14px] font-semibold text-slate-900">Tidak ada jadwal yang
+                                    cocok</span>
+                                <span class="text-[12px] text-slate-500">Coba ubah kata kunci atau filter tahun
+                                    ajaran/program studi.</span>
+                            @endif
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>

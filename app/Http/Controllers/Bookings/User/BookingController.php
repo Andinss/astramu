@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Bookings\User;
 
+use App\Http\Controllers\Concerns\StoresSafeUploads;
 use App\Http\Controllers\Controller;
 use App\Models\AcademicPeriod;
 use App\Models\Booking;
@@ -12,16 +13,23 @@ use App\Models\Room;
 use App\Models\Schedule;
 use App\Models\StudyProgram;
 use App\Models\Unit;
+use App\Notifications\BookingStatusUpdated;
+use App\Notifications\BookingSubmitted;
+use App\Services\NotificationService;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class BookingController extends Controller
 {
+    use StoresSafeUploads;
+
     /**
      * Halaman "Peminjaman Saya" — statistik, tabel, dan kalender yang
      * mencampur jadwal mata kuliah (bisa difilter tahun ajaran /
@@ -48,16 +56,15 @@ class BookingController extends Controller
         $periodFilter = $academicPeriods->firstWhere('id', $request->query('period'));
 
         $studyPrograms = StudyProgram::where('is_active', true)->orderBy('name')->get();
-        $prodiFilter = $studyPrograms->firstWhere('code', $request->query('prodi'));
 
-        // Kalender mencampur DUA jenis event:
-        // 1. Jadwal mata kuliah (warna per program studi, sama dengan
-        //    halaman Peminjaman management) — disuntik untuk minggu
-        //    berjalan, mengikuti filter tahun ajaran / program studi di
-        //    atas kalender.
-        // 2. Booking milik user (warna per status) — disuntik juga,
-        //    ditampilkan DI ATAS jadwal (urutan akhir array) dan TIDAK
-        //    ikut difilter, supaya peminjaman user selalu terlihat.
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? ($studyPrograms->firstWhere('code', $prodiParam) ?? $studyPrograms->firstWhere('name', $prodiParam))
+            : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
+
         $now = now();
         $weekStart = $now->copy()->startOfWeek()->subDay();
         $weekEnd = $now->copy()->endOfWeek()->addDay();
@@ -65,7 +72,14 @@ class BookingController extends Controller
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodFilter, fn ($query) => $query->where('academic_period_id', $periodFilter->id))
-            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
+            ->when($prodiFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                fn ($prodiQuery) => $prodiQuery->where('name', $prodiFilter->name)
+            ))
+            ->when($semesterFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                fn ($prodiQuery) => $prodiQuery->where('semester', $semesterFilter)
+            ))
             ->get();
 
         $initialScheduleEvents = $schedules
@@ -73,8 +87,7 @@ class BookingController extends Controller
             ->values()
             ->all();
 
-        // Mode Jadwal adalah mode default: event awal HANYA jadwal kuliah.
-        // Peminjaman (semua unit) dimuat terpisah lewat mode "Peminjaman".
+
         $initialEvents = $initialScheduleEvents;
 
         // Rentang jam kalender mengikuti jadwal pada mode default.
@@ -92,6 +105,7 @@ class BookingController extends Controller
             'periodFilter'    => $periodFilter,
             'studyPrograms'   => $studyPrograms,
             'prodiFilter'     => $prodiFilter,
+            'semesterFilter'  => $semesterFilter,
             'units'           => Unit::orderBy('name')->get(),
             'schedules'       => $schedules,
             'initialEvents'   => $initialEvents,
@@ -100,12 +114,7 @@ class BookingController extends Controller
         ]);
     }
 
-    /**
-     * Event kalender "Peminjaman Saya" dengan DUA MODE yang terpisah:
-     * - jadwal     : hanya jadwal kuliah (filter tahun ajaran & prodi)
-     * - peminjaman : semua booking dari semua unit (filter unit),
-     *                status pending/approved/completed saja.
-     */
+
     public function events(Request $request)
     {
         $from = Carbon::parse($request->query('start') ?? now())->startOfDay();
@@ -150,15 +159,32 @@ class BookingController extends Controller
         $periodParam = (string) $request->query('period', '');
         $periodId = Str::isUuid($periodParam) ? $periodParam : null;
 
-        $prodiCode = (string) $request->query('prodi', '');
-        $prodiFilter = $prodiCode !== ''
-            ? StudyProgram::query()->where('code', $prodiCode)->first()
+        $prodiParam = (string) $request->query('prodi', '');
+        $prodiFilter = $prodiParam !== ''
+            ? StudyProgram::query()
+                ->where('code', $prodiParam)
+                ->orWhere('name', $prodiParam)
+                ->first()
             : null;
+
+        $semesterParam = $request->query('semester');
+        $semesterFilter = is_numeric($semesterParam) ? (int) $semesterParam : null;
 
         $schedules = Schedule::query()
             ->with(['room', 'studyProgram', 'academicPeriod'])
             ->when($periodId, fn ($query) => $query->where('academic_period_id', $periodId))
-            ->when($prodiFilter, fn ($query) => $query->where('study_program_id', $prodiFilter->id))
+            ->when($prodiFilter || $semesterFilter, fn ($query) => $query->whereHas(
+                'studyProgram',
+                function ($prodiQuery) use ($prodiFilter, $semesterFilter) {
+                    if ($prodiFilter) {
+                        $prodiQuery->where('name', $prodiFilter->name);
+                    }
+
+                    if ($semesterFilter) {
+                        $prodiQuery->where('semester', $semesterFilter);
+                    }
+                }
+            ))
             ->get();
 
         $events = $schedules
@@ -188,7 +214,15 @@ class BookingController extends Controller
 
     public function create()
     {
-        return view('bookings.user.create', $this->formData());
+        $view = request()->routeIs('booking.create')
+            ? 'bookings.management.create'
+            : 'bookings.user.create';
+
+        return view($view, [
+            'units'       => Unit::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('code')->get(),
+            'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
+        ]);
     }
 
     public function store(Request $request)
@@ -196,9 +230,29 @@ class BookingController extends Controller
         try {
             $this->normalizeTimes($request);
 
-            $validated = $request->validate($this->rules());
+            $rules = [
+                'unit_id'                => ['required', 'exists:units,id'],
+                'activity_name'          => FieldRules::label(255, true, 3),
+                'dates'                  => ['required', 'array', 'min:1', 'max:30'],
+                'dates.*'                => ['required', 'date', 'after_or_equal:today'],
+                'participants'           => FieldRules::number(1, 1000),
+                'start_time'             => ['required', 'date_format:H:i'],
+                'end_time'               => ['required', 'date_format:H:i', 'after:start_time'],
+                'booking_mode'           => FieldRules::enum(['room', 'item', 'both']),
+                // Ruangan hanya satu per peminjaman — bukan array lagi.
+                'room_id'                => ['required_if:booking_mode,room,both', 'nullable', 'exists:rooms,id'],
+                'inventory_ids'          => ['required_if:booking_mode,item,both', 'array', 'min:1', 'max:100'],
+                'inventory_ids.*'        => ['exists:inventories,id'],
+                'inventory_quantities'   => ['required_if:booking_mode,item,both', 'array'],
+                'inventory_quantities.*' => ['integer', 'min:1', 'max:1000'],
+                'notes'                  => FieldRules::freeText(500, 3, false),
+            ];
 
-            DB::transaction(function () use ($request, $validated) {
+            $validated = $request->validate($rules);
+
+            $this->ensureRoomGap($validated);
+
+            $booking = DB::transaction(function () use ($request, $validated) {
                 $dates = $this->normalizeDates($validated['dates']);
 
                 $booking = Booking::create([
@@ -217,17 +271,34 @@ class BookingController extends Controller
                 ]);
 
                 $this->syncDetails($booking, $validated);
+
+                return $booking;
             });
+
+            NotificationService::notifyByPermissions(['bookings.approve'], new BookingSubmitted([
+                'category' => 'booking',
+                'title' => 'Pengajuan peminjaman baru',
+                'message' => ($request->user()->name ?? 'Pengguna').' mengajukan peminjaman "'.$booking->activity_name.'" ('.$booking->booking_code.').',
+                'url' => route('booking.show', $booking),
+                'reference_code' => $booking->booking_code,
+                'status' => $booking->statusLabel(),
+                'actor_name' => $request->user()->name,
+                'icon' => 'ri-door-open-line',
+                'icon_bg' => 'bg-blue-50 text-blue-700 border-blue-200',
+            ]), $request->user()->id);
 
             ToastMagic::success('Berhasil', 'Pengajuan peminjaman dibuat dan menunggu persetujuan.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal membuat data! ' . $e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal membuat data. Coba lagi.');
 
             return back()->withInput();
         }
@@ -235,28 +306,63 @@ class BookingController extends Controller
 
     public function edit(Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.edit'),
+            403
+        );
 
-        return view('bookings.user.edit', array_merge($this->formData(), [
-            'booking' => $booking->load(['rooms', 'items']),
-        ]));
+        $view = request()->routeIs('booking.edit')
+            ? 'bookings.management.edit'
+            : 'bookings.user.edit';
+
+        return view($view, [
+            'units'       => Unit::orderBy('name')->get(),
+            'rooms'       => Room::orderBy('code')->get(),
+            'inventories' => Inventory::whereNull('room_id')->orderBy('name')->get(),
+            'booking'     => $booking->load(['rooms', 'items']),
+        ]);
     }
 
     public function update(Request $request, Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.edit'),
+            403
+        );
 
         // Hanya pengajuan yang masih menunggu yang boleh diubah.
         if ($booking->status !== 'pending') {
             ToastMagic::error('Tidak Bisa Diubah', 'Hanya pengajuan berstatus Pending yang dapat diubah.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         }
 
         try {
             $this->normalizeTimes($request);
 
-            $validated = $request->validate($this->rules());
+            $rules = [
+                'unit_id'                => ['required', 'exists:units,id'],
+                'activity_name'          => FieldRules::label(255, true, 3),
+                'dates'                  => ['required', 'array', 'min:1', 'max:30'],
+                'dates.*'                => ['required', 'date', 'after_or_equal:today'],
+                'participants'           => FieldRules::number(1, 1000),
+                'start_time'             => ['required', 'date_format:H:i'],
+                'end_time'               => ['required', 'date_format:H:i', 'after:start_time'],
+                'booking_mode'           => FieldRules::enum(['room', 'item', 'both']),
+                // Ruangan hanya satu per peminjaman — bukan array lagi.
+                'room_id'                => ['required_if:booking_mode,room,both', 'nullable', 'exists:rooms,id'],
+                'inventory_ids'          => ['required_if:booking_mode,item,both', 'array', 'min:1', 'max:100'],
+                'inventory_ids.*'        => ['exists:inventories,id'],
+                'inventory_quantities'   => ['required_if:booking_mode,item,both', 'array'],
+                'inventory_quantities.*' => ['integer', 'min:1', 'max:1000'],
+                'notes'                  => FieldRules::freeText(500, 3, false),
+            ];
+
+            $validated = $request->validate($rules);
+
+            $this->ensureRoomGap($validated, $booking);
 
             DB::transaction(function () use ($booking, $validated) {
                 $dates = $this->normalizeDates($validated['dates']);
@@ -277,38 +383,62 @@ class BookingController extends Controller
 
             ToastMagic::success('Berhasil', 'Pengajuan peminjaman berhasil diperbarui.');
 
-            return redirect()->route('data-my-booking');
+            return redirect($request->routeIs('booking.*') || $request->input('from') === 'management'
+                ? route('data-booking')
+                : route('data-my-booking'));
         } catch (ValidationException $e) {
-            ToastMagic::error('Validasi Gagal', implode("\n", $e->validator->errors()->all()));
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal memperbarui data! ' . $e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal memperbarui data. Coba lagi.');
 
             return back()->withInput();
         }
     }
 
-    public function destroy(Booking $booking)
+    public function destroy(Request $request, Booking $booking)
     {
-        abort_if($booking->user_id !== Auth::id(), 403);
+        $wantsJson = $request->expectsJson();
+
+        abort_if(
+            $booking->user_id !== Auth::id() && ! Auth::user()->hasPermission('bookings.delete'),
+            403
+        );
+
+        $redirectTo = $request->routeIs('booking.*') || $request->input('from') === 'management'
+            ? route('data-booking')
+            : route('data-my-booking');
 
         if ($booking->status !== 'pending') {
-            ToastMagic::error('Gagal Menghapus', 'Hanya pengajuan berstatus Pending yang dapat dihapus.');
+            $message = 'Hanya pengajuan berstatus Pending yang dapat dihapus.';
 
-            return redirect()->route('data-my-booking');
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
+
+            return redirect($redirectTo);
         }
 
+        $code = $booking->booking_code;
         $booking->delete();
 
-        ToastMagic::success('Berhasil', 'Pengajuan "' . $booking->booking_code . '" berhasil dihapus.');
+        $message = 'Pengajuan "' . $code . '" berhasil dihapus.';
 
-        return redirect()->route('data-my-booking');
+        if ($wantsJson) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
+
+        return redirect($redirectTo);
     }
 
     /**
-     * Bukti pengembalian ruangan — diinput PEMINJAM (user yang meminjam)
-     * setelah admin mencatat serah terima.
+     * Bukti pengembalian ruangan — diinput PEMINJAM (user yang meminjam).
      */
     public function returnRoom(Request $request, Booking $booking, BookingRoom $room)
     {
@@ -316,13 +446,12 @@ class BookingController extends Controller
             $request,
             $booking,
             $room,
-            'Bukti pengembalian ruangan "' . ($room->room?->name ?? '-') . '" tercatat.'
+            'Bukti pengembalian ruangan "' . ($room->room?->code ?? '-') . '" tercatat.'
         );
     }
 
     /**
-     * Bukti pengembalian barang — diinput PEMINJAM (user yang meminjam)
-     * setelah admin mencatat serah terima.
+     * Bukti pengembalian barang — diinput PEMINJAM (user yang meminjam).
      */
     public function returnItem(Request $request, Booking $booking, BookingInventory $item)
     {
@@ -356,16 +485,12 @@ class BookingController extends Controller
         $start = substr((string) $booking->start_time, 0, 5);
         $end = substr((string) $booking->end_time, 0, 5);
 
-        $roomNames = $booking->rooms->pluck('room.name')->filter();
+        // Kalender hanya menampilkan kode ruangan (bukan nama).
+        $roomCodes = $booking->rooms->pluck('room.code')->filter()->unique()->values();
         $itemCount = $booking->items->count();
 
-        $summary = $roomNames->implode(', ');
-
-        if ($itemCount > 0) {
-            $summary = $summary !== ''
-                ? $summary . ' • ' . $itemCount . ' barang'
-                : $itemCount . ' barang';
-        }
+        $summary = $roomCodes->implode(', ');
+        $itemLabel = $itemCount > 0 ? $itemCount . ' barang' : null;
 
         // Warna SOLID per status — sengaja dibedakan dari palet program studi
         // yang lembut (pastel) supaya event peminjaman mudah dikenali
@@ -379,7 +504,7 @@ class BookingController extends Controller
         };
 
         return collect($dates)
-            ->map(function ($date) use ($booking, $start, $end, $summary, $colors, $dates) {
+            ->map(function ($date) use ($booking, $start, $end, $summary, $itemLabel, $colors, $dates) {
                 $day = $date->format('Y-m-d');
 
                 return [
@@ -395,7 +520,8 @@ class BookingController extends Controller
                         'booking_code' => $booking->booking_code,
                         'unit'         => $booking->unit?->name,
                         'room'         => $summary !== '' ? $summary : '-',
-                        'extra'        => $booking->statusLabel(),
+                        'room_code'    => $summary !== '' ? $summary : '-',
+                        'extra'        => trim($booking->statusLabel() . ($itemLabel ? ' • ' . $itemLabel : '')),
                         'day'          => $date->translatedFormat('l'),
                         'time'         => $start . ' – ' . $end,
                         'days'         => count($dates),
@@ -406,7 +532,7 @@ class BookingController extends Controller
                             'title' => 'Kegiatan',
                             'unit'  => 'Unit',
                             'time'  => 'Waktu',
-                            'room'  => 'Peminjaman',
+                            'room'  => 'Ruangan',
                             'extra' => 'Status',
                         ],
                     ],
@@ -417,45 +543,69 @@ class BookingController extends Controller
     }
 
     /**
-     * Aturan validasi pengajuan (dipakai store & update).
+     * Jeda minimal (menit) antar peminjaman ruangan yang sama.
      */
-    private function rules(): array
+    private const ROOM_GAP_MINUTES = 60;
+
+    /** Ubah "HH:MM" / "HH:MM:SS" menjadi menit sejak tengah malam. */
+    private function minutesOfDay(string $time): int
     {
-        return [
-            'unit_id'                => 'required|exists:units,id',
-            'activity_name'          => 'required|string|max:255',
-            'dates'                  => 'required|array|min:1',
-            'dates.*'                => 'required|date|after_or_equal:today',
-            'participants'           => 'required|integer|min:1',
-            'start_time'             => 'required|date_format:H:i',
-            'end_time'               => 'required|date_format:H:i|after:start_time',
-            'booking_mode'           => 'required|in:room,item,both',
-            // Ruangan hanya satu per peminjaman — bukan array lagi.
-            'room_id'                => 'required_if:booking_mode,room,both|nullable|exists:rooms,id',
-            'inventory_ids'          => 'required_if:booking_mode,item,both|array|min:1',
-            'inventory_ids.*'        => 'exists:inventories,id',
-            'inventory_quantities'   => 'required_if:booking_mode,item,both|array',
-            'inventory_quantities.*' => 'integer|min:1',
-            'notes'                  => 'nullable|string|max:500',
-        ];
+        return ((int) substr($time, 0, 2)) * 60 + ((int) substr($time, 3, 2));
     }
 
     /**
-     * Data umum form tambah / ubah (unit, ruangan, inventaris).
+     * Tolak jadwal yang terlalu dekat dengan peminjaman ruangan lain pada
+     * tanggal yang sama. Antar peminjaman wajib berjarak minimal 1 jam
+     * (dihitung dua arah: sebelum maupun sesudah peminjaman lain).
      */
-    private function formData(): array
+    private function ensureRoomGap(array $validated, ?Booking $ignore = null): void
     {
-        return [
-            'units'       => Unit::orderBy('name')->get(),
-            'rooms'       => Room::orderBy('name')->get(),
-            'inventories' => Inventory::orderBy('name')->get(),
-        ];
+        if (! in_array($validated['booking_mode'], ['room', 'both'], true) || empty($validated['room_id'])) {
+            return;
+        }
+
+        $dates = $this->normalizeDates($validated['dates']);
+        $start = $this->minutesOfDay($validated['start_time']);
+        $end = $this->minutesOfDay($validated['end_time']);
+        $gap = self::ROOM_GAP_MINUTES;
+
+        $rows = BookingRoom::query()
+            ->with(['booking', 'room'])
+            ->where('room_id', $validated['room_id'])
+            ->where(function ($query) use ($dates) {
+                foreach ($dates as $date) {
+                    $query->orWhereDate('date', $date);
+                }
+            })
+            ->whereHas('booking', function ($query) use ($ignore) {
+                $query->whereIn('status', ['pending', 'approved', 'completed']);
+
+                if ($ignore) {
+                    $query->where('id', '!=', $ignore->getKey());
+                }
+            })
+            ->get();
+
+        foreach ($rows as $row) {
+            $existingStart = $this->minutesOfDay((string) $row->time_start);
+            $existingEnd = $this->minutesOfDay((string) $row->time_end);
+
+            $tooClose = $start < $existingEnd + $gap && $end + $gap > $existingStart;
+
+            if ($tooClose) {
+                $dateLabel = Carbon::parse($row->date)->translatedFormat('d F Y');
+
+                throw ValidationException::withMessages([
+                    'start_time' => 'Ruangan '.($row->room?->code ?? '-')
+                        .' sudah dipakai pada '.$dateLabel.' pukul '
+                        .substr((string) $row->time_start, 0, 5).'–'
+                        .substr((string) $row->time_end, 0, 5)
+                        .'. Beri jeda minimal 1 jam untuk persiapan.',
+                ]);
+            }
+        }
     }
 
-    /**
-     * Input <input type="time"> bisa mengirim "H:i:SS" — potong ke "H:i"
-     * supaya lolos validasi date_format:H:i.
-     */
     private function normalizeTimes(Request $request): void
     {
         foreach (['start_time', 'end_time'] as $field) {
@@ -467,10 +617,6 @@ class BookingController extends Controller
         }
     }
 
-    /**
-     * Simpan detail ruangan (booking_rooms) & barang (booking_item)
-     * sesuai booking_mode — dipakai store & update (dalam transaksi).
-     */
     private function syncDetails(Booking $booking, array $validated): void
     {
         $booking->rooms()->delete();
@@ -480,8 +626,7 @@ class BookingController extends Controller
         $start = $validated['start_time'];
         $end = $validated['end_time'];
 
-        // Satu baris booking_rooms / booking_item per (ruangan/barang × tanggal),
-        // sehingga Serah Terima & Pengembalian per hari berjalan independen.
+
         if (in_array($validated['booking_mode'], ['room', 'both'], true)) {
             foreach ($dates as $date) {
                 $booking->rooms()->create([
@@ -522,11 +667,6 @@ class BookingController extends Controller
             ->values();
     }
 
-    /**
-     * Proses unggah bukti pengembalian OLEH PEMINJAM (ruangan & barang).
-     * Status booking tetap Approved — admin yang menandai Completed setelah
-     * memeriksa bukti pengembalian lewat halaman Peminjaman.
-     */
     private function processReturn(Request $request, Booking $booking, BookingRoom|BookingInventory $detail, string $successMessage)
     {
         abort_if($booking->user_id !== Auth::id(), 403);
@@ -539,27 +679,28 @@ class BookingController extends Controller
         try {
             if ($booking->status !== 'approved') {
                 $message = 'Pengembalian hanya dapat diisi pada pengajuan yang sudah disetujui.';
-                ToastMagic::error('Gagal', $message);
+                if (! $request->expectsJson()) {
+                    ToastMagic::error('Gagal', $message);
+                }
 
                 return $request->expectsJson() ? $json($message) : $redirect;
             }
 
-            if (! $detail->isHandedOver()) {
-                $message = 'Baris ini belum diserahkan, sehingga belum dapat dikembalikan.';
-                ToastMagic::error('Gagal', $message);
+            $returnDate = $detail->date?->copy()->startOfDay();
 
-                return $request->expectsJson() ? $json($message) : $redirect;
-            }
+            if ($returnDate && $returnDate->greaterThan(now()->startOfDay())) {
+                $message = 'Pengembalian baru dapat diunggah pada tanggal '
+                    .$returnDate->translatedFormat('d F Y').'.';
 
-            if ($detail->isReturned()) {
-                $message = 'Baris ini sudah pernah dikembalikan.';
-                ToastMagic::error('Gagal', $message);
+                if (! $request->expectsJson()) {
+                    ToastMagic::error('Gagal', $message);
+                }
 
                 return $request->expectsJson() ? $json($message) : $redirect;
             }
 
             $validatedData = $request->validate([
-                'return_image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120',
+                'return_image' => FieldRules::image(true),
             ], [
                 'return_image.required' => 'Foto bukti pengembalian wajib diunggah.',
                 'return_image.image'    => 'File yang diunggah harus berupa gambar.',
@@ -567,7 +708,12 @@ class BookingController extends Controller
                 'return_image.max'      => 'Ukuran gambar maksimal 5 MB.',
             ]);
 
-            $validatedData['return_image'] = $request->file('return_image')->store('booking-img');
+            $validatedData['return_image'] = $this->storeSafeImage(
+                $request->file('return_image'),
+                'booking-img'
+            );
+
+            $oldImage = $detail->return_image;
 
             // Yang mengisi pengembalian adalah PEMINJAM.
             $detail->update([
@@ -576,7 +722,14 @@ class BookingController extends Controller
                 'return_image' => $validatedData['return_image'],
             ]);
 
-            ToastMagic::success('Berhasil', $successMessage);
+            // Hapus bukti lama bila ini penggantian agar tidak menumpuk.
+            if ($oldImage && $oldImage !== $validatedData['return_image']) {
+                Storage::delete($oldImage);
+            }
+
+            if (! $request->expectsJson()) {
+                ToastMagic::success('Berhasil', $successMessage);
+            }
 
             if ($request->expectsJson()) {
                 $detail->refresh();
@@ -604,7 +757,9 @@ class BookingController extends Controller
             return $redirect;
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            if (! $request->expectsJson()) {
+                ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
+            }
 
             if ($request->expectsJson()) {
                 return response()->json([
@@ -616,8 +771,11 @@ class BookingController extends Controller
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            $message = 'Gagal menyimpan bukti pengembalian! '.$e->getMessage();
-            ToastMagic::error('Error', $message);
+            report($e);
+            $message = 'Gagal menyimpan bukti pengembalian. Coba lagi.';
+            if (! $request->expectsJson()) {
+                ToastMagic::error('Error', $message);
+            }
 
             if ($request->expectsJson()) {
                 return $json($message, 500);

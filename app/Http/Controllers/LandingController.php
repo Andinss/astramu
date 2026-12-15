@@ -42,6 +42,7 @@ class LandingController extends Controller
 
         return view('welcome', [
             'studyPrograms' => $studyPrograms,
+            'activePeriod'  => $activePeriod,
         ]);
     }
 

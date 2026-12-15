@@ -25,6 +25,7 @@ class Inventory extends Model
         'code',
         'name',
         'quantity',
+        'unit',
         'category',
         'qr_token',
         'brand',
@@ -33,6 +34,10 @@ class Inventory extends Model
         'condition',
         'acquired_at',
         'price',
+        'other_expenses',
+        'acquisition_cost',
+        'book_value',
+        'use_life_months',
         'image_inventory',
     ];
 
@@ -40,6 +45,17 @@ class Inventory extends Model
         'quantity' => 'integer',
         'acquired_at' => 'date',
         'price' => 'decimal:2',
+        'other_expenses' => 'decimal:2',
+        'acquisition_cost' => 'decimal:2',
+        'book_value' => 'decimal:2',
+        'use_life_months' => 'integer',
+    ];
+
+    /** Opsi masa manfaat ekonomis (bulan => label). */
+    public const USE_LIFE_OPTIONS = [
+        48 => '4 Tahun (48 bulan)',
+        60 => '5 Tahun (60 bulan)',
+        240 => '20 Tahun (240 bulan)',
     ];
 
     public function user()
@@ -50,6 +66,11 @@ class Inventory extends Model
     public function room()
     {
         return $this->belongsTo(Room::class);
+    }
+
+    public function depreciations()
+    {
+        return $this->hasMany(Depreciation::class)->orderBy('depreciation_date');
     }
 
     /**
@@ -68,11 +89,14 @@ class Inventory extends Model
 
     /**
      * Path file QR tersimpan (satu file per inventaris).
-     * QR dibuat sekali lalu tampil permanen setiap buka detail.
+     * Nama file memuat hash URL scan, sehingga QR lama otomatis dianggap
+     * kedaluwarsa dan dibuat ulang ketika tujuan QR berubah.
      */
     public function qrStoragePath(): string
     {
-        return 'qr-inventories/' . $this->id . '.svg';
+        $version = substr(md5($this->qrScanUrl()), 0, 8);
+
+        return 'qr-inventories/' . $this->id . '-' . $version . '.svg';
     }
 
     public function hasQrFile(): bool
@@ -99,12 +123,12 @@ class Inventory extends Model
     }
 
     /**
-     * URL yang di-encode ke dalam QR. Saat token dipindai, browser
-     * membuka route scan dan di-redirect ke halaman tujuan.
+     * URL yang di-encode ke dalam QR. Memakai kode inventaris (bukan id
+     * internal), lalu browser membuka halaman informasi publik inventaris.
      */
     public function qrScanUrl(): string
     {
-        return route('inventory.qr.scan', $this->ensureQrToken());
+        return route('inventory.qr.scan', $this->code);
     }
 
     public static function generateCode(): string

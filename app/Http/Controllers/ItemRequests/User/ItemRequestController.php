@@ -5,6 +5,9 @@ namespace App\Http\Controllers\ItemRequests\User;
 use App\Http\Controllers\Controller;
 use App\Models\ItemRequest;
 use App\Models\Unit;
+use App\Notifications\ItemRequestSubmitted;
+use App\Services\NotificationService;
+use App\Support\Validation\FieldRules;
 use Devrabiul\ToastMagic\Facades\ToastMagic;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,21 +57,27 @@ class ItemRequestController extends Controller
     {
         try {
             $rules = [
-                'unit_id' => 'required|exists:units,id',
-                'name' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
-                'spesification' => 'required|string|max:255',
-                'price' => 'required|string|max:255',
-                'total_price' => 'required|string|max:255',
-                'item_type' => 'required|in:new,replacement',
-                'functional' => 'required|string|max:255',
-                'quantity' => 'required|string|max:255',
-                'uom' => 'required|string|max:50',
-                'date_request' => 'required|date',
-                'date_retrieved' => 'nullable|date|after_or_equal:date_request',
-                'urgency_level' => 'required|in:urgent_important,important,urgent,neither_urgent_not_important',
-                'reference_url' => 'nullable|url|max:500',
+                'unit_id' => ['required', 'exists:units,id'],
+                'name' => FieldRules::label(150),
+                'brand' => FieldRules::label(100, false),
+                'spesification' => FieldRules::freeText(255, 3),
+                'price' => FieldRules::money(),
+                'total_price' => FieldRules::money(),
+                'item_type' => FieldRules::enum(['new', 'replacement']),
+                'functional' => FieldRules::freeText(255, 3),
+                'quantity' => FieldRules::number(1, 100000),
+                'uom' => FieldRules::label(50),
+                'date_request' => FieldRules::date(),
+                'date_retrieved' => ['nullable', 'date', 'after_or_equal:date_request'],
+                'urgency_level' => FieldRules::enum(['urgent_important', 'important', 'urgent', 'neither_urgent_not_important']),
+                'reference_url' => FieldRules::url(),
             ];
+
+            // Quantity dikirim sebagai teks berformat ribuan ("10.000").
+            // Buang pemisah ribuan agar lolos validasi integer; huruf tetap ditolak rule.
+            $request->merge([
+                'quantity' => str_replace('.', '', (string) $request->input('quantity')),
+            ]);
 
             $validatedData = $request->validate($rules);
 
@@ -80,18 +89,31 @@ class ItemRequestController extends Controller
             // Kolom reference_url NOT NULL — kosongkan bila tidak diisi.
             $validatedData['reference_url'] = $validatedData['reference_url'] ?? '';
 
-            ItemRequest::create($validatedData);
+            $itemRequest = ItemRequest::create($validatedData);
+
+            NotificationService::notifyByPermissions(['item-requests.approve-step-1'], new ItemRequestSubmitted([
+                'category' => 'item_request',
+                'title' => 'Pengajuan pengadaan baru',
+                'message' => ($request->user()->name ?? 'Pengguna').' mengajukan pengadaan "'.($itemRequest->name ?: $itemRequest->spesification).'" ('.$itemRequest->code.').',
+                'url' => route('item-request.show', $itemRequest),
+                'reference_code' => $itemRequest->code,
+                'status' => $itemRequest->statusLabel(),
+                'actor_name' => $request->user()->name,
+                'icon' => 'ri-file-list-3-line',
+                'icon_bg' => 'bg-violet-50 text-violet-700 border-violet-200',
+            ]), $request->user()->id);
 
             ToastMagic::success('Success', 'Berhasil Membuat Pengajuan Barang!');
 
             return redirect()->route('data-my-item-request');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
-            ToastMagic::error('Error', 'Gagal membuat data! ' . $e->getMessage());
+            report($e);
+            ToastMagic::error('Error', 'Gagal membuat data. Coba lagi.');
 
             return back()->withInput();
         }
@@ -115,21 +137,26 @@ class ItemRequestController extends Controller
     {
         try {
             $rules = [
-                'unit_id' => 'required|exists:units,id',
-                'name' => 'required|string|max:255',
-                'brand' => 'nullable|string|max:255',
-                'spesification' => 'required|string|max:255',
-                'price' => 'required|string|max:255',
-                'total_price' => 'required|string|max:255',
-                'item_type' => 'required|in:new,replacement',
-                'functional' => 'required|string|max:255',
-                'quantity' => 'required|string|max:255',
-                'uom' => 'required|string|max:50',
-                'date_request' => 'required|date',
-                'date_retrieved' => 'nullable|date|after_or_equal:date_request',
-                'urgency_level' => 'required|in:urgent_important,important,urgent,neither_urgent_not_important',
-                'reference_url' => 'nullable|url|max:500',
+                'unit_id' => ['required', 'exists:units,id'],
+                'name' => FieldRules::label(150),
+                'brand' => FieldRules::label(100, false),
+                'spesification' => FieldRules::freeText(255, 3),
+                'price' => FieldRules::money(),
+                'total_price' => FieldRules::money(),
+                'item_type' => FieldRules::enum(['new', 'replacement']),
+                'functional' => FieldRules::freeText(255, 3),
+                'quantity' => FieldRules::number(1, 100000),
+                'uom' => FieldRules::label(50),
+                'date_request' => FieldRules::date(),
+                'date_retrieved' => ['nullable', 'date', 'after_or_equal:date_request'],
+                'urgency_level' => FieldRules::enum(['urgent_important', 'important', 'urgent', 'neither_urgent_not_important']),
+                'reference_url' => FieldRules::url(),
             ];
+
+            // Quantity dikirim sebagai teks berformat ribuan ("10.000").
+            $request->merge([
+                'quantity' => str_replace('.', '', (string) $request->input('quantity')),
+            ]);
 
             $validatedData = $request->validate($rules);
             // Kolom reference_url NOT NULL — kosongkan bila tidak diisi.
@@ -142,7 +169,7 @@ class ItemRequestController extends Controller
             return redirect()->route('data-my-item-request');
         } catch (ValidationException $e) {
             $message = implode("\n", $e->validator->errors()->all());
-            ToastMagic::error('Validasi Gagal', $message);
+            ToastMagic::error('Validasi Gagal', 'Periksa kembali field yang ditandai merah.');
 
             return back()->withErrors($e->validator)->withInput();
         } catch (\Exception $e) {
@@ -152,17 +179,32 @@ class ItemRequestController extends Controller
         }
     }
 
-    public function destroy(ItemRequest $itemRequest)
+    public function destroy(Request $request, ItemRequest $itemRequest)
     {
+        $wantsJson = $request->expectsJson();
+
         if ($itemRequest->status !== 'Pending') {
-            ToastMagic::error('Gagal Menghapus', 'Hanya pengajuan dengan status Pending yang dapat dihapus.');
+            $message = 'Hanya pengajuan dengan status Pending yang dapat dihapus.';
+
+            if ($wantsJson) {
+                return response()->json(['title' => 'Gagal Menghapus', 'message' => $message], 422);
+            }
+
+            ToastMagic::error('Gagal Menghapus', $message);
 
             return redirect()->route('data-my-item-request');
         }
 
+        $code = $itemRequest->code;
         $itemRequest->delete();
 
-        ToastMagic::success('Berhasil', 'Pengajuan "' . $itemRequest->code . '" Berhasil Dihapus.');
+        $message = 'Pengajuan "' . $code . '" Berhasil Dihapus.';
+
+        if ($wantsJson) {
+            return response()->json(['title' => 'Berhasil', 'message' => $message]);
+        }
+
+        ToastMagic::success('Berhasil', $message);
 
         return redirect()->route('data-my-item-request');
     }

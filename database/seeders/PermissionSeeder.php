@@ -21,7 +21,7 @@ class PermissionSeeder extends Seeder
 
         $modules = [
             'dashboard' => ['label' => 'Dashboard', 'actions' => ['view']],
-            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'approve', 'export', 'import']],
+            'bookings' => ['label' => 'Peminjaman', 'actions' => ['view', 'create', 'edit', 'delete', 'approve', 'export', 'import']],
             'my-bookings' => ['label' => 'Peminjaman Saya', 'actions' => ['view', 'create', 'edit', 'delete']],
             'schedule' => ['label' => 'Jadwal', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
             'inventories' => ['label' => 'Inventaris', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
@@ -29,7 +29,6 @@ class PermissionSeeder extends Seeder
             'my-supplies' => ['label' => 'Persediaan Saya', 'actions' => ['view']],
             'units' => ['label' => 'Unit', 'actions' => ['view', 'create', 'edit', 'delete']],
             'rooms' => ['label' => 'Ruangan', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
-            'categories' => ['label' => 'Kategori', 'actions' => ['view', 'create', 'edit', 'delete']],
             'complaints' => ['label' => 'Keluhan Masuk', 'actions' => ['view', 'update', 'export', 'import']],
             'my-complaints' => ['label' => 'Pengaduan Saya', 'actions' => ['view', 'create', 'delete']],
             'users' => ['label' => 'Pengguna', 'actions' => ['view', 'create', 'edit', 'delete', 'export', 'import']],
@@ -83,13 +82,32 @@ class PermissionSeeder extends Seeder
         }
         $orphanBookingIds = DB::table('permissions')
             ->where('module', 'bookings')
-            ->whereNotIn('action', ['view_bookings', 'approve_bookings', 'export_bookings', 'import_bookings'])
+            ->whereNotIn('action', [
+                'view_bookings',
+                'create_bookings',
+                'edit_bookings',
+                'delete_bookings',
+                'approve_bookings',
+                'export_bookings',
+                'import_bookings',
+            ])
             ->pluck('id');
 
         if ($orphanBookingIds->isNotEmpty()) {
             DB::table('role_permissions')->whereIn('permission_id', $orphanBookingIds)->delete();
             DB::table('permissions')->whereIn('id', $orphanBookingIds)->delete();
         }
+
+        // Modul Kategori tidak punya halaman aktif → hapus izin lama & relasinya.
+        $categoryIds = DB::table('permissions')
+            ->where('module', 'categories')
+            ->pluck('id');
+
+        if ($categoryIds->isNotEmpty()) {
+            DB::table('role_permissions')->whereIn('permission_id', $categoryIds)->delete();
+            DB::table('permissions')->whereIn('id', $categoryIds)->delete();
+        }
+
         DB::table('permissions')->upsert(
             $permissions,
             ['action'],

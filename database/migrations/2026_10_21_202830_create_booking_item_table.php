@@ -20,9 +20,6 @@ return new class extends Migration
             $table->time('time_end');
             $table->text('notes')->nullable();
             $table->integer('quantity');
-            $table->string('handed_by')->nullable();
-            $table->timestamp('handed_at')->nullable();
-            $table->string('handover_image')->nullable();
             $table->timestamp('returned_at')->nullable();
             $table->string('returned_by')->nullable();
             $table->string('return_image')->nullable();

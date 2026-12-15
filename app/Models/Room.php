@@ -20,7 +20,6 @@ class Room extends Model
 
     protected $fillable = [
         'user_id',
-        'name',
         'building',
         'type_code',
         'number',
@@ -30,15 +29,26 @@ class Room extends Model
         'length',
         'chair_total',
         'image_room',
-        'images',
         'is_active',
     ];
 
     protected $casts = [
-        'images' => 'array',
         'is_active' => 'boolean',
         'number' => 'integer',
     ];
+
+    /** Label tipe ruangan berdasarkan kode tipe. */
+    public const TYPE_LABELS = [
+        '1' => 'Ruang Kelas',
+        'R' => 'Ruang Rektor',
+        '3' => 'Ruang Fakultas',
+        '4' => 'Ruang Laboratorium',
+    ];
+
+    public function getTypeLabelAttribute(): string
+    {
+        return self::TYPE_LABELS[$this->type_code] ?? ($this->type_code ?: '-');
+    }
 
     protected static function booted(): void
     {
@@ -146,12 +156,19 @@ class Room extends Model
         return $this->belongsToMany(Booking::class, 'booking_rooms', 'room_id', 'booking_id');
     }
 
+    /**
+     * Semua foto ruangan. Kolom image_room menyimpan JSON array path foto.
+     *
+     * @return array<int, string>
+     */
     public function allImages(): array
     {
-        $images = $this->images ?? [];
-        if ($this->image_room && !in_array($this->image_room, $images, true)) {
-            array_unshift($images, $this->image_room);
+        $images = $this->image_room ?? [];
+
+        if (is_string($images)) {
+            $images = json_decode($images, true) ?: [];
         }
-        return array_values(array_filter($images));
+
+        return array_values(array_filter((array) $images));
     }
 }

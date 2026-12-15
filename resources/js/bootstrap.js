@@ -1,21 +1,15 @@
 import axios from 'axios';
+
+// Axios + CSRF
 window.axios = axios;
 
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
-// Header CSRF dari meta tag (jika ada) supaya permintaan AJAX
-// seperti DELETE selalu lolos validasi CSRF Laravel.
 const csrfMeta = document.querySelector('meta[name="csrf-token"]');
 
 if (csrfMeta) {
     window.axios.defaults.headers.common['X-CSRF-TOKEN']
         = csrfMeta.getAttribute('content');
 }
-
-/**
- * Echo exposes an expressive API for subscribing to channels and listening
- * for events that are broadcast by Laravel. Echo and event broadcasting
- * allow your team to quickly build robust real-time web applications.
- */
 
 import './echo';

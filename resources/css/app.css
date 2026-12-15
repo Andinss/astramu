@@ -6,6 +6,10 @@
    dan aturan bawaan `.ss-main:focus{box-shadow:0 0 5px ...}` akan
    menimpa fokus emas kita. */
 @import 'slim-select/styles';
+/* Sama seperti slim-select: CSS timepicker-ui diimpor di sini supaya
+   aturan tema AstraMU di bawah menang lewat urutan, bukan tertimpa
+   chunk CSS dari app.js. */
+@import 'timepicker-ui/main.css';
 
 @theme {
   --font-sans: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
@@ -57,31 +61,105 @@
       cursor: not-allowed;
     }
   }
+  /* Scrollbar seragam untuk halaman, sidebar, tabel, dan area scroll
+     lain: tipis 6px, track transparan, thumb abu muda — sama seperti
+     landing. Dulu semua disembunyikan; sekarang ditampilkan agar
+     scroll vertikal halaman dan sidebar terlihat. */
   ::-webkit-scrollbar {
-    display: none;
+    width: 6px;
+    height: 6px;
   }
-  /* Scrollbar hanya tampil di area tabel (data-table), mengikuti
-     gaya halus restu desain. Area lain tetap tersembunyi. */
-  .table-scroll {
-    scrollbar-width: thin;
-    scrollbar-color: #cbd5e1 transparent;
-  }
-  .table-scroll::-webkit-scrollbar {
-    display: block;
-    height: 8px;
-  }
-  .table-scroll::-webkit-scrollbar-track {
+  ::-webkit-scrollbar-track {
     background: transparent;
   }
-  .table-scroll::-webkit-scrollbar-thumb {
+  ::-webkit-scrollbar-thumb {
     background-color: #cbd5e1;
     border-radius: 9999px;
   }
-  .table-scroll::-webkit-scrollbar-thumb:hover {
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+  }
+
+  /* Firefox memakai properti standar (tidak mendukung ::-webkit-scrollbar). */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    body,
+    .custom-scrollbar,
+    .table-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+  }
+
+  /* Scrollbar halaman versi app: tampilan sama dengan landing.
+     JS (resources/js/app-scrollbar.js) menambahkan class ini ke <html>
+     lalu menggambar scrollbar sendiri, sehingga native html/body
+     disembunyikan. Kalau JS gagal dimuat, aturan native 6px di atas
+     tetap menjadi fallback. */
+  html.app-custom-scrollbars {
+    scrollbar-width: none;
+  }
+
+  html.app-custom-scrollbars::-webkit-scrollbar,
+  html.app-custom-scrollbars body::-webkit-scrollbar {
+    display: none;
+  }
+
+  #app-scrollbars {
+    position: fixed;
+    inset: 0;
+    z-index: 46; /* di atas topbar (40) & sidebar (45), di bawah modal */
+    pointer-events: none;
+  }
+
+  .app-sb-track {
+    position: fixed;
+    opacity: 0;
+    pointer-events: auto;
+    transition: opacity 0.18s ease;
+    touch-action: none;
+  }
+
+  .app-sb-track.is-visible {
+    opacity: 1;
+  }
+
+  .app-sb-thumb {
+    position: absolute;
+    background-color: #cbd5e1;
+    border-radius: 9999px;
+    will-change: transform;
+  }
+
+  .app-sb-track-y .app-sb-thumb {
+    width: 6px;
+    left: 2px;
+    top: 0;
+  }
+
+  .app-sb-track:hover .app-sb-thumb,
+  .app-sb-track.is-dragging .app-sb-thumb {
     background-color: #94a3b8;
   }
 
 @layer components {
+
+    /* Penanda error validasi. Memakai !important karena utility Tailwind v4
+       (mis. border-slate-200) berada di layer setelah components sehingga
+       akan menimpa border-red-400 biasa — akibatnya border tidak pernah merah. */
+    .field-invalid,
+    .field-invalid:focus,
+    .field-invalid:focus-visible {
+        border-color: #f87171 !important;
+        --tw-ring-color: #f87171;
+    }
+
+    /* Untuk field grup (radio/checkbox/dropzone) yang tidak punya satu
+       kotak input: beri garis merah pada wadahnya. */
+    .field-invalid-group {
+        box-shadow: 0 0 0 1px #f87171 !important;
+        border-radius: 0.75rem;
+    }
 
     #app-sidebar {
       transform: translateX(-100%);
@@ -281,11 +359,28 @@ html .ss-main {
     box-shadow 0.15s ease;
 }
 
-/* State gagal validasi: class `border-red-400` dari @error ikut
+/* Select di dalam form yang punya ikon kiri memakai pl-* lebih besar.
+   Utility Tailwind ikut tersalin ke .ss-main tapi kalah oleh aturan
+   `html .ss-main` di atas, jadi padding-nya ditegaskan ulang di sini.
+   Scoped ke `form` supaya filter tabel & modal export/import aman. */
+form .ss-main.pl-9 {
+  padding-left: 2.25rem;
+}
+form .ss-main.pl-10 {
+  padding-left: 2.5rem;
+}
+form .ss-main.pl-11 {
+  padding-left: 2.75rem;
+}
+form .ss-main.pl-12 {
+  padding-left: 3rem;
+}
+
+/* State gagal validasi: class `field-invalid` dari @error ikut
    disalin SlimSelect ke .ss-main, tapi utility Tailwind kalah
    prioritas terhadap aturan tanpa layer — jadi ditegaskan ulang. */
-.ss-main.border-red-400 {
-  border-color: #f87171;
+.ss-main.field-invalid {
+  border-color: #f87171 !important;
 }
 
 /* ------------------------------------------------------------------
@@ -360,8 +455,41 @@ html .ss-main {
 .ss-content {
   padding: 0;
 }
-.ss-content.border-red-400 {
-  border-color: var(--ss-border-color);
+.ss-content.field-invalid {
+  border-color: var(--ss-border-color) !important;
+}
+
+/* ------------------------------------------------------------------
+   timepicker-ui — tema AstraMU. Class `tp-astramu` dipasang lewat
+   option `ui.cssClass` saat instance dibuat (lihat app.js). Token
+   ditetapkan di wrapper supaya menimpa nilai bawaan theme `basic`.
+------------------------------------------------------------------ */
+.tp-ui-wrapper.tp-astramu {
+  --tp-primary: #f59e0b;
+  --tp-on-primary: #0f172a;
+  --tp-primary-container: #fef3c7;
+  --tp-on-primary-container: #78350f;
+  --tp-bg: #ffffff;
+  --tp-surface: #fffbeb;
+  --tp-surface-hover: #fde68a;
+  --tp-input-bg: #fef3c7;
+  --tp-text: #0f172a;
+  --tp-text-secondary: #475569;
+  --tp-outline: #f59e0b;
+  --tp-btn-text: #b45309;
+  --tp-border-radius: 0.75rem; /* rounded-xl */
+  --tp-radius-md: 0.75rem;
+  --tp-radius-lg: 0.5rem;
+  --tp-shadow: 0 10px 30px rgb(15 23 42 / 0.15);
+  font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Modal picker wajib di atas sidebar (z-index 10100). */
+.tp-ui-modal {
+  z-index: 10300;
+}
+.tp-ui-wrapper {
+  z-index: 10301;
 }
 
 /* ------------------------------------------------------------------

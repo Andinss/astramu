@@ -1,4 +1,8 @@
 
+@php
+    $landingProdis = ($studyPrograms ?? collect())->unique('name')->values();
+@endphp
+
 <section id="calendar" class="stack-section bg-brand-800 text-white">
     <div class="stack-inner">
         <div class="section-shell max-w-6xl mx-auto px-6 py-24 w-full">
@@ -26,19 +30,28 @@
                     </div>
 
 
-                    <div class="flex items-center justify-center md:justify-end">
+                    <div class="flex flex-wrap items-center justify-center gap-2 md:justify-end">
                         <div class="relative">
                             <label for="landing-cal-prodi" class="sr-only">Program Studi</label>
 
                             <select id="landing-cal-prodi"
                                 class="h-9 w-full max-w-[260px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600">
                                 <option value="">Semua Program Studi</option>
-                                @foreach (($studyPrograms ?? collect()) as $prodi)
-                                    {{-- Nilai = kode prodi (unik); nama bisa sama antar semester. --}}
-                                    <option value="{{ $prodi->code }}">
-                                        {{ $prodi->name }} | Semester {{ $prodi->semester }}
+                                @foreach ($landingProdis as $prodi)
+                                    {{-- Nilai = nama prodi; semester dipilih terpisah. --}}
+                                    <option value="{{ $prodi->name }}">
+                                        {{ $prodi->name }}
                                     </option>
                                 @endforeach
+                            </select>
+                        </div>
+
+                        <div class="relative">
+                            <label for="landing-cal-semester" class="sr-only">Semester</label>
+
+                            <select id="landing-cal-semester" disabled
+                                class="h-9 w-full max-w-[180px] pl-3 pr-8 bg-white border border-slate-200 rounded-lg text-xs font-medium text-slate-700 appearance-none cursor-pointer transition-colors focus:outline-none focus:border-brand-600">
+                                <option value="">Semua Semester</option>
                             </select>
                         </div>
                     </div>
@@ -46,7 +59,8 @@
 
                 <div class="p-3 sm:p-4 relative">
                     <div class="landing-cal-holder" data-lenis-prevent>
-                        <div id="landing-calendar" data-url="{{ route('landing.schedule') }}"></div>
+                        <div id="landing-calendar" data-url="{{ route('landing.schedule') }}"
+                            data-semester-type="{{ $activePeriod?->semester_type }}"></div>
                     </div>
                 </div>
 
@@ -55,3 +69,11 @@
         </div>
     </div>
 </section>
+
+<script type="application/json" id="landing-cal-prodi-data">
+{!! json_encode(($studyPrograms ?? collect())->map(fn ($prodi) => [
+        'name' => $prodi->name,
+        'code' => $prodi->code,
+        'semester' => $prodi->semester !== null ? (int) $prodi->semester : null,
+    ])->values(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}
+</script>

@@ -20,8 +20,8 @@ class RoomTemplateReferenceSheet implements FromArray, ShouldAutoSize, WithHeadi
     public function array(): array
     {
         return [
-            ['Gedung', 'A', 'Gedung Baru'],
-            ['Gedung', 'B', 'Gedung Lama'],
+            ['Gedung', 'A', 'Gedung Lama'],
+            ['Gedung', 'B', 'Gedung Baru'],
             ['Tipe Ruangan', '1', 'Ruang Kelas'],
             ['Tipe Ruangan', 'R', 'Ruang Rektor'],
             ['Tipe Ruangan', '3', 'Ruang Fakultas'],
@@ -30,7 +30,7 @@ class RoomTemplateReferenceSheet implements FromArray, ShouldAutoSize, WithHeadi
             ['Status', 'Nonaktif', 'Ruangan sedang dinonaktifkan'],
             [
                 'Format file',
-                'KODE, NAMA_RUANGAN, GEDUNG, TIPE_RUANGAN, KURSI, PANJANG, LEBAR, TINGGI, STATUS',
+                'KODE, GEDUNG, TIPE_RUANGAN, KURSI, PANJANG, LEBAR, TINGGI, STATUS',
                 'KODE kosong agar sistem generate otomatis dari GEDUNG + TIPE_RUANGAN. UKURAN dalam meter (mis. 8, 10, 3).',
             ],
         ];

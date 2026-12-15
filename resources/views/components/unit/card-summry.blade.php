@@ -1,4 +1,12 @@
-<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<!-- Stat Cards -->
+    @php
+        $totalUnits = $units->count();
+        $activeUnits = $units->where('is_active', true)->count();
+        $inactiveUnits = $units->where('is_active', false)->count();
+        $totalUsers = $units->sum('users_count');
+    @endphp
+
+    <div data-summary-cards="unit" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <!-- Card 1: Total Unit -->
         <div class="bg-white rounded-xl border border-blue-200 p-5 shadow-sm flex items-center justify-between">
             <div class="flex flex-col">
@@ -8,7 +16,7 @@
                     <i class="ri-building-line text-[14px]"></i>Unit terdaftar
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 border border-blue-200">
+            <div class="w-12 h-12 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
                 <i class="ri-building-line text-[24px]"></i>
             </div>
         </div>
@@ -22,7 +30,7 @@
                     <i class="ri-checkbox-circle-line text-[14px]"></i>Beroperasi
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-checkbox-circle-line text-[24px]"></i>
             </div>
         </div>
@@ -36,7 +44,7 @@
                     <i class="ri-close-circle-line text-[14px]"></i>Tidak beroperasi
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center shrink-0 border border-slate-200">
+            <div class="w-12 h-12 rounded-xl bg-slate-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-close-circle-line text-[24px]"></i>
             </div>
         </div>
@@ -50,7 +58,7 @@
                     <i class="ri-user-line text-[14px]"></i>Terdaftar di unit
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0 border border-amber-200">
+            <div class="w-12 h-12 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
                 <i class="ri-group-line text-[24px]"></i>
             </div>
         </div>

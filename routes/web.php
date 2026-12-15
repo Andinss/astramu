@@ -13,14 +13,16 @@ use App\Http\Controllers\ItemRequests\User\ItemRequestController as UserItemRequ
 use App\Http\Controllers\LandingController;
 use App\Http\Controllers\LetterArchiveController;
 use App\Http\Controllers\LogAuditController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PermissionController;
 use App\Http\Controllers\ResetController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\RoomController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\StudyProgramController;
-use App\Http\Controllers\Supplies\Management\SupplyController as ManagementSupplyController;
-use App\Http\Controllers\Supplies\User\SupplyController as UserSupplyController;
+use App\Http\Controllers\SupplyController as ManagementSupplyController;
+use App\Http\Controllers\SupplyRequests\Management\SupplyRequestController as ManagementSupplyRequestController;
+use App\Http\Controllers\SupplyRequests\User\SupplyRequestController as UserSupplyRequestController;
 use App\Http\Controllers\UnitController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -33,24 +35,30 @@ Route::get('/landing/jadwal', [LandingController::class, 'schedule'])
     ->middleware('throttle:30,1')
     ->name('landing.schedule');
 // Auth
-Route::get('/login', [AuthController::class, 'index'])->name('login.view');
+Route::get('/login', [AuthController::class, 'index'])->middleware('guest')->name('login.view');
 Route::post('/login/auth', [AuthController::class, 'login'])->middleware('throttle:login')->name('login');
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-// Tujuan scan QR inventaris (publik — token bersifat rahasia, tanpa login)
-// TODO: redirect di scanQr() saat ini masih sementara ke detail inventaris.
-Route::get('/scan-inventory/{token}', [InventoryController::class, 'scanQr'])->name('inventory.qr.scan');
+// Tujuan scan QR inventaris (publik — token bersifat rahasia, tanpa login).
+// Menampilkan halaman informasi inventaris publik, bukan dashboard.
+Route::get('/scan-inventory/{code}', [InventoryController::class, 'scanQr'])->name('inventory.qr.scan');
 
 // Lupa & reset password via email
 Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('password.email');
+Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])
+    ->middleware('throttle:forgot-password')
+    ->name('password.email');
 Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
-Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/reset-password/{token}', [AuthController::class, 'resetPassword'])
+    ->middleware('throttle:reset-password')
+    ->name('password.update');
 
 // Reset password wajib setelah login (mis. akun baru / direset admin)
 Route::middleware('auth')->group(function () {
     Route::get('/reset-password', [ResetController::class, 'index'])->name('reset-password');
-    Route::post('/reset-password', [ResetController::class, 'update'])->name('reset-password.update');
+    Route::post('/reset-password', [ResetController::class, 'update'])
+        ->middleware('throttle:reset-password')
+        ->name('reset-password.update');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
@@ -61,9 +69,20 @@ Route::prefix('dashboard')
     ->middleware(['auth'])
     ->group(function () {
 
-        Route::get('/notification', function () {
-            return view('notifications.index');
-        })->name('data-notification');
+        // Export rekap dashboard (Excel/PDF) — sebelum route /dashboard/{...}.
+        Route::post('/export', [DashboardController::class, 'export'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard.export');
+        Route::get('/print', [DashboardController::class, 'print'])
+            ->middleware('permission:dashboard.view')
+            ->name('dashboard.print');
+
+        Route::get('/notification', [NotificationController::class, 'index'])
+            ->name('data-notification');
+        Route::post('/notification/read-all', [NotificationController::class, 'markAllRead'])
+            ->name('notification.read-all');
+        Route::match(['GET', 'POST'], '/notification/{notification}/read', [NotificationController::class, 'markRead'])
+            ->name('notification.read');
         // Users
         Route::get('/users', [UserController::class, 'index'])
             ->middleware('permission:users.view')
@@ -74,6 +93,21 @@ Route::prefix('dashboard')
         Route::post('/users', [UserController::class, 'store'])
             ->middleware('permission:users.create')
             ->name('user.store');
+
+        // Users (Export/Import dari modal) — sebelum /users/{user}.
+        Route::post('/users/export', [UserController::class, 'export'])
+            ->middleware('permission:users.export')
+            ->name('user.export');
+        Route::get('/users/print', [UserController::class, 'print'])
+            ->middleware('permission:users.export')
+            ->name('user.print');
+        Route::get('/users/template', [UserController::class, 'template'])
+            ->middleware('permission:users.import')
+            ->name('user.template');
+        Route::post('/users/import', [UserController::class, 'import'])
+            ->middleware(['permission:users.import', 'throttle:imports'])
+            ->name('user.import');
+
         Route::get('/users/{user}/edit', [UserController::class, 'edit'])
             ->middleware('permission:users.edit')
             ->name('user.edit');
@@ -125,7 +159,25 @@ Route::prefix('dashboard')
             ->middleware('permission:bookings.export')
             ->name('booking.print');
 
-        // Bookings (Management) — detail, approve & serah terima
+        // Bookings (Management) — tambah/ubah/hapus tetap di halaman booking,
+        // memakai controller & form yang sama dengan pengajuan user.
+        Route::get('/bookings/create', [UserBookingController::class, 'create'])
+            ->middleware('permission:bookings.create')
+            ->name('booking.create');
+        Route::post('/bookings', [UserBookingController::class, 'store'])
+            ->middleware('permission:bookings.create')
+            ->name('booking.store');
+        Route::get('/bookings/{booking}/edit', [UserBookingController::class, 'edit'])
+            ->middleware('permission:bookings.edit')
+            ->name('booking.edit');
+        Route::put('/bookings/{booking}', [UserBookingController::class, 'update'])
+            ->middleware('permission:bookings.edit')
+            ->name('booking.update');
+        Route::delete('/bookings/{booking}', [UserBookingController::class, 'destroy'])
+            ->middleware('permission:bookings.delete')
+            ->name('booking.destroy');
+
+        // Bookings (Management) — detail, approve & pengembalian
         Route::get('/bookings/{booking}', [BookingController::class, 'show'])
             ->middleware('permission:bookings.view')
             ->name('booking.show');
@@ -135,12 +187,6 @@ Route::prefix('dashboard')
         Route::put('/bookings/{booking}/complete', [BookingController::class, 'complete'])
             ->middleware('permission:bookings.approve')
             ->name('booking.complete');
-        Route::put('/booking-rooms/{bookingRoom}/handover', [BookingController::class, 'handoverRoom'])
-            ->middleware('permission:bookings.approve')
-            ->name('booking-room.handover');
-        Route::put('/booking-items/{bookingItem}/handover', [BookingController::class, 'handoverItem'])
-            ->middleware('permission:bookings.approve')
-            ->name('booking-item.handover');
 
         // Bookings (User) — pengajuan peminjaman milik sendiri
         Route::prefix('my-booking')->group(function () {
@@ -148,31 +194,31 @@ Route::prefix('dashboard')
                 ->middleware('permission:my-bookings.view')
                 ->name('data-my-booking');
             Route::get('/create', [UserBookingController::class, 'create'])
-                ->middleware('permission:my-bookings.create')
+                ->middleware('permission:my-bookings.create,bookings.create')
                 ->name('my-booking.create');
             Route::get('/events', [UserBookingController::class, 'events'])
                 ->middleware('permission:my-bookings.view')
                 ->name('my-booking.events');
             Route::post('/', [UserBookingController::class, 'store'])
-                ->middleware('permission:my-bookings.create')
+                ->middleware('permission:my-bookings.create,bookings.create')
                 ->name('my-booking.store');
             Route::get('/{booking}', [UserBookingController::class, 'show'])
                 ->middleware('permission:my-bookings.view')
                 ->name('my-booking.show');
             Route::get('/{booking}/edit', [UserBookingController::class, 'edit'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware('permission:my-bookings.edit,bookings.edit')
                 ->name('my-booking.edit');
             Route::put('/{booking}', [UserBookingController::class, 'update'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware('permission:my-bookings.edit,bookings.edit')
                 ->name('my-booking.update');
             Route::delete('/{booking}', [UserBookingController::class, 'destroy'])
-                ->middleware('permission:my-bookings.delete')
+                ->middleware('permission:my-bookings.delete,bookings.delete')
                 ->name('my-booking.destroy');
             Route::put('/{booking}/rooms/{room}/return', [UserBookingController::class, 'returnRoom'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware(['permission:my-bookings.edit', 'throttle:uploads'])
                 ->name('my-booking.return-room');
             Route::put('/{booking}/items/{item}/return', [UserBookingController::class, 'returnItem'])
-                ->middleware('permission:my-bookings.edit')
+                ->middleware(['permission:my-bookings.edit', 'throttle:uploads'])
                 ->name('my-booking.return-item');
         });
 
@@ -204,8 +250,11 @@ Route::prefix('dashboard')
             ->middleware('permission:schedule.import')
             ->name('schedule.template');
         Route::post('/schedules/import', [ScheduleController::class, 'import'])
-            ->middleware('permission:schedule.import')
+            ->middleware(['permission:schedule.import', 'throttle:imports'])
             ->name('schedule.import');
+        Route::post('/schedules/import/validate', [ScheduleController::class, 'validateImport'])
+            ->middleware(['permission:schedule.import', 'throttle:imports'])
+            ->name('schedule.import.validate');
         Route::get('/schedules/print', [ScheduleController::class, 'print'])
             ->middleware('permission:schedule.export')
             ->name('schedule.print');
@@ -214,11 +263,20 @@ Route::prefix('dashboard')
         Route::get('/inventories', [InventoryController::class, 'index'])
             ->middleware('permission:inventories.view')
             ->name('data-inventory');
+
+        // Inventaris (Export dari modal) — daftarkan sebelum /inventories/{inventory}.
+        Route::post('/inventories/export', [InventoryController::class, 'export'])
+            ->middleware('permission:inventories.export')
+            ->name('inventory.export');
+        Route::get('/inventories/print', [InventoryController::class, 'print'])
+            ->middleware('permission:inventories.export')
+            ->name('inventory.print');
+
         Route::get('/inventories/create', [InventoryController::class, 'create'])
             ->middleware('permission:inventories.create')
             ->name('inventory.create');
         Route::post('/inventories', [InventoryController::class, 'store'])
-            ->middleware('permission:inventories.create')
+            ->middleware(['permission:inventories.create', 'throttle:uploads'])
             ->name('inventory.store');
         Route::get('/inventories/{inventory}', [InventoryController::class, 'show'])
             ->middleware('permission:inventories.view')
@@ -235,7 +293,7 @@ Route::prefix('dashboard')
             ->middleware('permission:inventories.edit')
             ->name('inventory.edit');
         Route::put('/inventories/{inventory}', [InventoryController::class, 'update'])
-            ->middleware('permission:inventories.edit')
+            ->middleware(['permission:inventories.edit', 'throttle:uploads'])
             ->name('inventory.update');
         Route::delete('/inventories/{inventory}', [InventoryController::class, 'destroy'])
             ->middleware('permission:inventories.delete')
@@ -249,22 +307,16 @@ Route::prefix('dashboard')
             ->middleware('permission:supplies.create')
             ->name('supplie.create');
         Route::post('/supplies', [ManagementSupplyController::class, 'store'])
-            ->middleware('permission:supplies.create')
+            ->middleware(['permission:supplies.create', 'throttle:uploads'])
             ->name('supplie.store');
 
-        // Supply & Supply Request (Export dari modal) — sebelum route show.
+        // Supply (Export dari modal) — sebelum route show.
         Route::post('/supplies/export', [ManagementSupplyController::class, 'exportSupplies'])
             ->middleware('permission:supplies.export')
             ->name('supplie.export');
         Route::get('/supplies/print', [ManagementSupplyController::class, 'printSupplies'])
             ->middleware('permission:supplies.export')
             ->name('supplie.print');
-        Route::post('/supply-requests/export', [ManagementSupplyController::class, 'exportRequests'])
-            ->middleware('permission:supplies.export')
-            ->name('supply-request.export');
-        Route::get('/supply-requests/print', [ManagementSupplyController::class, 'printRequests'])
-            ->middleware('permission:supplies.export')
-            ->name('supply-request.print');
 
         Route::get('/supplies/{supply}', [ManagementSupplyController::class, 'show'])
             ->middleware('permission:supplies.view')
@@ -273,7 +325,7 @@ Route::prefix('dashboard')
             ->middleware('permission:supplies.edit')
             ->name('supplie.edit');
         Route::put('/supplies/{supply}', [ManagementSupplyController::class, 'update'])
-            ->middleware('permission:supplies.edit')
+            ->middleware(['permission:supplies.edit', 'throttle:uploads'])
             ->name('supplie.update');
         Route::delete('/supplies/{supply}', [ManagementSupplyController::class, 'destroy'])
             ->middleware('permission:supplies.delete')
@@ -283,34 +335,40 @@ Route::prefix('dashboard')
             ->name('supplie.transaction');
 
         // Supply Request (Management)
-        Route::get('/supply-requests', [ManagementSupplyController::class, 'requestIndex'])
+        Route::get('/supply-requests', [ManagementSupplyRequestController::class, 'index'])
             ->middleware('permission:supplies.view')
-            ->name('data-supply-request');
-        Route::get('/supply-requests/{supplyRequest}', [ManagementSupplyController::class, 'requestShow'])
+            ->name('supply-request.index');
+        Route::post('/supply-requests/export', [ManagementSupplyRequestController::class, 'export'])
+            ->middleware('permission:supplies.export')
+            ->name('supply-request.export');
+        Route::get('/supply-requests/print', [ManagementSupplyRequestController::class, 'print'])
+            ->middleware('permission:supplies.export')
+            ->name('supply-request.print');
+        Route::get('/supply-requests/{supplyRequest}', [ManagementSupplyRequestController::class, 'show'])
             ->middleware('permission:supplies.view')
             ->name('supply-request.show');
-        Route::put('/supply-requests/{supplyRequest}/complete', [ManagementSupplyController::class, 'requestComplete'])
+        Route::put('/supply-requests/{supplyRequest}/complete', [ManagementSupplyRequestController::class, 'complete'])
             ->middleware('permission:supplies.edit')
             ->name('supply-request.complete');
 
         // Supply (User)
-        Route::prefix('my-supply')->group(function () {
-            Route::get('/', [UserSupplyController::class, 'index'])
+        Route::prefix('my-supplies')->group(function () {
+            Route::get('/', [UserSupplyRequestController::class, 'index'])
                 ->middleware('permission:my-supplies.view')
                 ->name('data-my-supply');
-            Route::get('/{supply}', [UserSupplyController::class, 'show'])
+            Route::get('/{supply}', [UserSupplyRequestController::class, 'show'])
                 ->middleware('permission:my-supplies.view')
                 ->name('my-supply.show');
-            Route::post('/{supply}/request', [UserSupplyController::class, 'requestStore'])
+            Route::post('/{supply}/request', [UserSupplyRequestController::class, 'requestStore'])
                 ->middleware('permission:my-supplies.view')
                 ->name('my-supply.request');
         });
 
         // Supply Request (User)
-        Route::get('/my-supply-requests', [UserSupplyController::class, 'requestIndex'])
+        Route::get('/my-supply-requests', [UserSupplyRequestController::class, 'requestIndex'])
             ->middleware('permission:my-supplies.view')
-            ->name('data-my-supply-request');
-        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyController::class, 'requestShow'])
+            ->name('my-supply-request.index');
+        Route::get('/my-supply-requests/{supplyRequest}', [UserSupplyRequestController::class, 'requestShow'])
             ->middleware('permission:my-supplies.view')
             ->name('my-supply-request.show');
 
@@ -353,7 +411,7 @@ Route::prefix('dashboard')
             ->middleware('permission:rooms.import')
             ->name('room.template');
         Route::post('/rooms/import', [RoomController::class, 'import'])
-            ->middleware('permission:rooms.import')
+            ->middleware(['permission:rooms.import', 'throttle:imports'])
             ->name('room.import');
         Route::get('/rooms/print', [RoomController::class, 'print'])
             ->middleware('permission:rooms.export')
@@ -378,7 +436,7 @@ Route::prefix('dashboard')
 
         // Room Image Management
         Route::post('/rooms/{room}/images/upload', [RoomController::class, 'uploadImage'])
-            ->middleware('permission:rooms.edit')
+            ->middleware(['permission:rooms.edit', 'throttle:uploads'])
             ->name('room.upload.image');
         Route::delete('/rooms/{room}/images', [RoomController::class, 'deleteImage'])
             ->middleware('permission:rooms.delete')
@@ -388,11 +446,20 @@ Route::prefix('dashboard')
         Route::get('/complaints', [ManagementComplaintController::class, 'index'])
             ->middleware('permission:complaints.view')
             ->name('data-complaint');
+
+        // Complaint (Export dari modal) — daftarkan sebelum /complaints/{complaint}.
+        Route::post('/complaints/export', [ManagementComplaintController::class, 'export'])
+            ->middleware('permission:complaints.export')
+            ->name('complaint.export');
+        Route::get('/complaints/print', [ManagementComplaintController::class, 'print'])
+            ->middleware('permission:complaints.export')
+            ->name('complaint.print');
+
         Route::get('/complaints/{complaint}', [ManagementComplaintController::class, 'show'])
             ->middleware('permission:complaints.view')
             ->name('complaint.show');
         Route::put('/complaints/{complaint}', [ManagementComplaintController::class, 'update'])
-            ->middleware('permission:complaints.update')
+            ->middleware(['permission:complaints.update', 'throttle:uploads'])
             ->name('complaint.update');
 
         // Complaint (User)
@@ -404,7 +471,7 @@ Route::prefix('dashboard')
                 ->middleware('permission:my-complaints.create')
                 ->name('my-complaint.create');
             Route::post('/', [UserComplaintController::class, 'store'])
-                ->middleware('permission:my-complaints.create')
+                ->middleware(['permission:my-complaints.create', 'throttle:uploads'])
                 ->name('my-complaint.store');
             Route::get('/{complaint}', [UserComplaintController::class, 'show'])
                 ->middleware('permission:my-complaints.view')
@@ -433,13 +500,13 @@ Route::prefix('dashboard')
             ->middleware('permission:archives.view')
             ->name('archive.show');
         Route::post('/archives', [LetterArchiveController::class, 'store'])
-            ->middleware('permission:archives.create')
+            ->middleware(['permission:archives.create', 'throttle:uploads'])
             ->name('archive.store');
         Route::get('/archives/{archive}/edit', [LetterArchiveController::class, 'edit'])
             ->middleware('permission:archives.edit')
             ->name('archive.edit');
         Route::put('/archives/{archive}', [LetterArchiveController::class, 'update'])
-            ->middleware('permission:archives.edit')
+            ->middleware(['permission:archives.edit', 'throttle:uploads'])
             ->name('archive.update');
         Route::delete('/archives/{archive}', [LetterArchiveController::class, 'destroy'])
             ->middleware('permission:archives.delete')
@@ -451,6 +518,15 @@ Route::prefix('dashboard')
         Route::get('/item-requests', [ManagementItemRequestController::class, 'index'])
             ->middleware('permission:item-requests.view')
             ->name('data-item-request');
+
+        // Item Requests (Export dari modal) — daftarkan sebelum /item-requests/{itemRequest}.
+        Route::post('/item-requests/export', [ManagementItemRequestController::class, 'export'])
+            ->middleware('permission:item-requests.export')
+            ->name('item-request.export');
+        Route::get('/item-requests/print', [ManagementItemRequestController::class, 'print'])
+            ->middleware('permission:item-requests.export')
+            ->name('item-request.print');
+
         Route::put('/item-requests/{itemRequest}/approve', [ManagementItemRequestController::class, 'approve'])
             ->where('itemRequest', '.*')
             ->middleware('permission:item-requests.approve-step-1,item-requests.approve-step-2')

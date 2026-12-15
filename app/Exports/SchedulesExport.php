@@ -24,7 +24,7 @@ class SchedulesExport implements FromCollection, ShouldAutoSize, WithHeadings, W
 
     public function headings(): array
     {
-        return ['KODE', 'TAHUN AJARAN', 'PROGRAM STUDI', 'RUANGAN', 'MATA KULIAH', 'DOSEN', 'HARI', 'JAM MULAI', 'JAM SELESAI'];
+        return ['KODE', 'TAHUN AJARAN', 'PROGRAM STUDI', 'RUANGAN', 'MATA KULIAH', 'DOSEN', 'HARI', 'JAM MULAI', 'JAM SELESAI', 'JUMLAH MAHASISWA'];
     }
 
     public function map(mixed $row): array
@@ -40,6 +40,7 @@ class SchedulesExport implements FromCollection, ShouldAutoSize, WithHeadings, W
             ucfirst($row->day_of_week),
             $row->start_time->format('H:i'),
             $row->end_time->format('H:i'),
+            $row->number_of_students,
         ];
     }
 }
